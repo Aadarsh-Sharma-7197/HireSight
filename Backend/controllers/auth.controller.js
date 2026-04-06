@@ -17,7 +17,7 @@ const registerUser = async (req, res) => {
     if (!validation.success) {
       return res.status(400).json({ errors: validation.error.format() });
     }
-
+    console.log(req.body);
     const { name, email, password, role } = validation.data;
 
     const userExists = await User.findOne({ email });
@@ -32,6 +32,15 @@ const registerUser = async (req, res) => {
       email,
       password: hashedPassword,
       role
+    });
+
+    generateToken(res, user._id, user.role);
+
+    res.status(201).json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
     });
 
   } catch (error) {
