@@ -2,34 +2,41 @@ import express from "express";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import mongoose from "mongoose";
+import dbConnection from "./config/dbConnection.js";
 import authRoutes from "./routes/auth.routes.js";
+import careerDnaRoutes from "./routes/careerDna.routes.js";
 
 dotenv.config();
 
 const app = express();
 
-app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    credentials: true
-}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(cors({
+    origin: function(origin, callback) {
+        if(!origin) return callback(null, true);
+        return callback(null, origin);
+    },
+    credentials: true
+}));
 
-
+// Connect to MongoDB
+dbConnection();
 
 app.get("/", (req, res) => {
-    res.send("API is running...");
+    res.send("HireSight API is running...");
 });
 
 app.get("/health", (req, res) => {
     res.status(200).json({ status: "OK", timestamp: new Date() });
 });
 
+// Routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/career-dna", careerDnaRoutes);
 
-
+// Error handler
 app.use((err, req, res, next) => {
     const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
     res.status(statusCode).json({
