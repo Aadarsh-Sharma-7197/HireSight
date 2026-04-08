@@ -6,11 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="HireSight — AI-powered campus placement intelligence. Discover your career path, verify your skills, and get placed." />
     <title>HireSight — Campus Placement Intelligence</title>
+
+    <!-- Font preconnects -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-</head>
+
+    <!-- Satoshi (display) + General Sans (body) from Fontshare -->
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400;500;700;900&f[]=general-sans@400;500;600&display=swap" rel="stylesheet" />
+
+    <!-- JetBrains Mono (code/data) from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
   <body>
+    <!-- Skip to content for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-accent focus:text-white focus:rounded-lg focus:text-sm focus:font-medium">
+      Skip to content
+    </a>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

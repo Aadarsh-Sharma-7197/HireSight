@@ -8,7 +8,7 @@ const roadmapStepSchema = new mongoose.Schema({
 const careerDnaSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
   answers: [{
-    questionId: Number, category: String, question: String, type: { type: String }, answer: mongoose.Schema.Types.Mixed,
+    questionId: String, category: String, question: String, type: { type: String }, answer: mongoose.Schema.Types.Mixed,
   }],
   report: {
     domainFit: { primaryDomain: String, confidence: Number, secondaryDomains: [String] },
