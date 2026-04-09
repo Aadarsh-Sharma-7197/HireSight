@@ -1,3 +1,4 @@
+// src/App.jsx  — updated with /curriculum route
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -9,6 +10,7 @@ import RegisterPage from './pages/RegisterPage';
 import StudentDashboard from './pages/StudentDashboard';
 import CareerDnaPage from './pages/CareerDnaPage';
 import CareerDnaReportPage from './pages/CareerDnaReportPage';
+import CurriculumInsightPage from './pages/CurriculumInsightPage';  // ← NEW
 
 const App = () => {
   return (
@@ -23,6 +25,7 @@ const App = () => {
           {/* Protected student routes with sidebar layout */}
           <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
             <Route path="/dashboard" element={<StudentDashboard />} />
+            <Route path="/curriculum" element={<CurriculumInsightPage />} />  {/* ← NEW */}
           </Route>
 
           {/* Career DNA — full-page (no sidebar) */}

@@ -27,4 +27,7 @@ const admin = (req, res, next) => {
   }
 };
 
-export { protect, admin };
+// alias used in curriculum routes
+const isAdmin = admin;
+
+export { protect, admin, isAdmin };
