@@ -5,6 +5,7 @@ import cors from "cors";
 import dbConnection from "./config/dbConnection.js";
 import authRoutes from "./routes/auth.routes.js";
 import careerDnaRoutes from "./routes/careerDna.routes.js";
+import curriculumRoutes from "./routes/curriculum.routes.js";
 
 dotenv.config();
 
@@ -32,6 +33,7 @@ app.get("/health", (req, res) => {
 // Routes
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/career-dna", careerDnaRoutes);
+app.use("/api/v1/curriculum", curriculumRoutes);
 
 app.use((err, req, res, next) => {
     const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
