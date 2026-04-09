@@ -4,11 +4,62 @@ import { RunnableSequence } from "@langchain/core/runnables";
 import { StringOutputParser } from "@langchain/core/output_parsers";
 
 const model = new ChatGoogleGenerativeAI({
-  model: "gemini-3-flash-preview",
+  model: "gemini-1.5-pro",
   temperature: 0.7,
   apiKey: process.env.GOOGLE_API_KEY,
 });
 const outputParser = new StringOutputParser();
+
+// -------------------------------------------------------------
+// AI Dynamic Question Generator (New)
+// -------------------------------------------------------------
+const questionPrompt = PromptTemplate.fromTemplate(`
+Generate 10 highly engaging, psychometric assessment questions for a technical career placement test.
+The questions must evaluate cognitive styles, work environment preferences, and technical interests to determine if the candidate is better suited for Frontend, Backend, UI/UX, Data Science, DevOps, etc.
+
+Return EXACTLY valid JSON format matching this schema:
+[
+  {{
+    "id": "q1",
+    "category": "Thinking Style",
+    "question": "When debugging a complex system failure, what is your first instinct?",
+    "type": "single",
+    "options": [
+      {{ "value": "a", "label": "Review the full architecture diagrams" }},
+      {{ "value": "b", "label": "Dive straight into the console logs" }}
+    ]
+  }},
+  {{
+    "id": "q2",
+    "category": "Work Preference",
+    "question": "How do you feel about strict code review processes?",
+    "type": "scale",
+    "scaleLabels": {{ "1": "Too restrictive", "5": "Absolutely necessary" }}
+  }}
+]
+
+Make sure:
+- There are exactly 10 questions.
+- 8 are "single" choice (each with exactly 4 distinct, scenario-based options).
+- 2 are "scale" type (1 to 5).
+- Do not use markdown backticks in the final output. Pure JSON array only.
+`);
+
+export async function generateDynamicQuestions() {
+  try {
+    const chain = RunnableSequence.from([questionPrompt, model, outputParser]);
+    const response = await chain.invoke({});
+    const cleaned = response.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+    return JSON.parse(cleaned);
+  } catch (err) {
+    console.error("AI Question Generation Failed:", err.message);
+    throw new Error("Failed to generate questions");
+  }
+}
+
+// -------------------------------------------------------------
+// Analysis Chains
+// -------------------------------------------------------------
 
 // Layer 1: Extract thinking patterns
 const layer1Prompt = PromptTemplate.fromTemplate(`
@@ -43,6 +94,9 @@ CONFIDENCE: [0-100]
 SECONDARY_DOMAINS: [domain1], [domain2], [domain3]
 STRENGTHS: [s1], [s2], [s3], [s4]
 THINKING_STYLE: [one-line summary]
+CULTURE_FIT: [short description of ideal work culture based on traits]
+POTENTIAL_ROLES: [role1], [role2], [role3]
+MARKET_OUTLOOK: [1-2 sentences on current field demand]
 `);
 
 // Layer 3: Generate full report as JSON
@@ -58,6 +112,9 @@ Return ONLY valid JSON (no markdown code blocks):
   "domainFit": {{ "primaryDomain": "string", "confidence": number, "secondaryDomains": ["string"] }},
   "thinkingStyle": "2-3 sentence description",
   "strengths": ["string", "string", "string", "string"],
+  "cultureFit": "2-3 sentence description of the ideal work environment for this person",
+  "potentialRoles": ["job role 1", "job role 2", "job role 3"],
+  "marketOutlook": "1-2 sentence industry demand perspective for these roles",
   "reasoning": "3-4 sentences explaining why this domain fits",
   "roadmap": [{{ "title": "string", "description": "1-2 sentence step" }}]
 }}
@@ -80,12 +137,15 @@ export async function analyzeCareerDna(answers) {
     const cleaned = reportText.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
     return JSON.parse(cleaned);
   } catch (error) {
-    console.error("LangChain API / Parsing Error:", error.message);
-    console.log("Using intelligent mock fallback report due to quota limits.");
+    console.error("LangChain API / Parsing Error:", error);
+    console.log("Using intelligent mock fallback report due to quota limits or parsing structural errors.");
     return {
       domainFit: { primaryDomain: "Full-Stack Development", confidence: 92, secondaryDomains: ["Backend Development", "System Design"] },
       thinkingStyle: "You display a highly analytical and structured thought process. You natural instinct is to break down complex, ambiguous problems into logical steps, while keeping the big picture in mind.",
       strengths: ["Logical Breakdown", "System Architecture", "Continuous Learner", "Problem Decomposition"],
+      cultureFit: "You thrive in fast-paced, cross-functional teams with a high degree of autonomy where you can take ownership of entire features.",
+      potentialRoles: ["Full-Stack Engineer", "Backend Developer", "Technical Lead"],
+      marketOutlook: "Full-stack engineers with strong systems design fundamentals remain highly sought-after, particularly in scaling startups and robust enterprise tech teams.",
       reasoning: "Your preference for building from scratch and your comfort with ambiguity make you a strong fit for full-stack engineering. You enjoy the satisfaction of tracing logic bugs but also care deeply about end-user impact.",
       roadmap: [
         { title: "Frontend Architecture", description: "Deep dive into React state management and component composition." },
@@ -104,6 +164,9 @@ function parseFallback(domainMapping, thinkingPatterns) {
     domainFit: { primaryDomain: get("PRIMARY_DOMAIN:") || "Software Development", confidence: parseInt(get("CONFIDENCE:")) || 75, secondaryDomains: get("SECONDARY_DOMAINS:").split(",").map((s) => s.trim()).filter(Boolean) },
     thinkingStyle: get("THINKING_STYLE:") || "Analytical thinker with a practical approach.",
     strengths: get("STRENGTHS:").split(",").map((s) => s.trim()).filter(Boolean),
+    cultureFit: get("CULTURE_FIT:") || "Adaptable to various tech environments and team structures.",
+    potentialRoles: get("POTENTIAL_ROLES:") ? get("POTENTIAL_ROLES:").split(",").map((s) => s.trim()).filter(Boolean) : ["Software Developer", "Technical Analyst"],
+    marketOutlook: get("MARKET_OUTLOOK:") || "Consistent industry demand for versatile problem solvers.",
     reasoning: thinkingPatterns.slice(0, 500),
     roadmap: [{ title: "Foundation", description: "Review core fundamentals." }, { title: "Build Projects", description: "Create guided projects." }, { title: "Practice", description: "Solve daily challenges." }],
   };

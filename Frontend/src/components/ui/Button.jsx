@@ -2,38 +2,69 @@ import { clsx } from 'clsx';
 import { Loader2 } from 'lucide-react';
 
 const variants = {
-  primary: 'bg-primary text-white hover:bg-primary-700 active:bg-primary-800 shadow-sm',
-  secondary: 'bg-primary-50 text-primary-700 hover:bg-primary-100 active:bg-primary-200',
-  outline: 'border border-border text-text hover:bg-surface-secondary active:bg-surface-tertiary',
-  ghost: 'text-text-light hover:bg-surface-secondary hover:text-text active:bg-surface-tertiary',
-  danger: 'bg-error text-white hover:bg-red-600 active:bg-red-700',
+  primary:
+    'bg-accent text-white shadow-sm hover:bg-accent-hover active:bg-accent-active',
+  secondary:
+    'bg-accent-subtle text-primary-700 hover:bg-primary-100 active:bg-primary-200',
+  outline:
+    'border border-border-strong bg-surface text-text hover:bg-surface-secondary hover:border-accent/30 active:bg-surface-tertiary',
+  ghost:
+    'text-text-light hover:bg-surface-raised hover:text-text active:bg-surface-tertiary',
+  danger:
+    'bg-error text-white hover:bg-red-600 active:bg-red-700 shadow-sm',
 };
 
 const sizes = {
-  sm: 'px-3 py-1.5 text-sm rounded-md gap-1.5',
-  md: 'px-5 py-2.5 text-sm rounded-lg gap-2',
-  lg: 'px-6 py-3 text-base rounded-lg gap-2',
-  xl: 'px-8 py-3.5 text-base rounded-xl gap-2.5',
+  sm: 'h-8 px-3.5 text-sm rounded-[var(--radius-md)] gap-1.5',
+  md: 'h-10 px-5 text-sm rounded-[var(--radius-lg)] gap-2',
+  lg: 'h-12 px-7 text-base rounded-[var(--radius-lg)] gap-2',
+  xl: 'h-13 px-8 text-base rounded-[var(--radius-xl)] gap-2.5',
 };
 
 export default function Button({
-  children, variant = 'primary', size = 'md', loading = false,
-  disabled = false, icon: Icon, iconRight: IconRight, className = '', ...props
+  children,
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  disabled = false,
+  icon: Icon,
+  iconRight: IconRight,
+  className = '',
+  ...props
 }) {
+  const isDisabled = disabled || loading;
+
   return (
     <button
-      disabled={disabled || loading}
+      disabled={isDisabled}
       className={clsx(
-        'inline-flex items-center justify-center font-medium transition-all duration-200 cursor-pointer',
-        'disabled:opacity-50 disabled:cursor-not-allowed',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-        variants[variant], sizes[size], className
+        'relative inline-flex items-center justify-center font-semibold cursor-pointer',
+        'font-[family-name:var(--font-display)]',
+        'transition-all duration-[var(--duration-base)] ease-[var(--ease-out)]',
+        'hover:scale-[1.02] active:scale-[0.98]',
+        'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/25',
+        'disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100',
+        variants[variant],
+        sizes[size],
+        className
       )}
       {...props}
     >
-      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : Icon ? <Icon className="w-4 h-4" /> : null}
-      {children}
-      {IconRight && !loading && <IconRight className="w-4 h-4" />}
+      {loading && (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <Loader2 className="w-4 h-4 animate-spin" />
+        </span>
+      )}
+      <span
+        className={clsx(
+          'inline-flex items-center gap-inherit',
+          loading && 'invisible'
+        )}
+      >
+        {Icon && <Icon className="w-4 h-4 shrink-0" />}
+        {children}
+        {IconRight && <IconRight className="w-4 h-4 shrink-0" />}
+      </span>
     </button>
   );
 }
