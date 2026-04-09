@@ -7,7 +7,7 @@ import generateToken from "../utils/generateToken.js";
 const registerUser = async (req, res) => {
   const registerSchema = z.object({
     name: z.string().min(3, "Name must be at least 3 characters"),
-    email: z.string().email("Invalid email"),
+    email: z.string().email("Invalid email").refine((val) => val.endsWith("@its.edu.in"), { message: "Only @its.edu.in emails are allowed" }),
     password: z.string().min(8, "Password must be at least 8 characters"),
     role: z.enum(["user", "admin", "student", "placement_officer", "recruiter", "interviewer"]).default("user")
   });
