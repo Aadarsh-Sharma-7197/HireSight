@@ -23,6 +23,10 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!email.endsWith('@its.edu.in')) {
+      setError('Registration is restricted to @its.edu.in emails only.');
+      return;
+    }
     setError('');
     setLoading(true);
     try {
@@ -144,7 +148,7 @@ export default function RegisterPage() {
             <Input
               label="Email"
               type="email"
-              placeholder="you@example.com"
+              placeholder="you@its.edu.in"
               icon={Mail}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
