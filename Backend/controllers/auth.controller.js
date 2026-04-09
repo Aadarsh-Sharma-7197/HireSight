@@ -17,7 +17,6 @@ const registerUser = async (req, res) => {
     if (!validation.success) {
       return res.status(400).json({ errors: validation.error.format() });
     }
-    console.log(req.body);
     const { name, email, password, role } = validation.data;
 
     const userExists = await User.findOne({ email });

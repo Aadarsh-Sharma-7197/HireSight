@@ -33,7 +33,7 @@ const featureCards = [
     icon: BadgeCheck,
     title: 'Skill Verification',
     description: 'Empirical skill validation through isolated challenges.',
-    to: '/dashboard/skills',
+    to: '/dashboard/skill-verification',
     badge: 'Coming Soon',
     colorClass: 'group-hover:text-blue-500 group-hover:bg-blue-500/10',
     comingSoon: true,

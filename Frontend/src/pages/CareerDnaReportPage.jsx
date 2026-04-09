@@ -244,7 +244,7 @@ export default function CareerDnaReportPage() {
               Retake Assessment
             </Button>
           </Link>
-          <Link to="/dashboard/skills">
+          <Link to="/dashboard/skill-verification">
             <Button iconRight={Target}>Start Skill Verification</Button>
           </Link>
         </div>

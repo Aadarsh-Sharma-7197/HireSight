@@ -10,6 +10,7 @@ import StudentDashboard from './pages/StudentDashboard';
 import CareerDnaPage from './pages/CareerDnaPage';
 import CareerDnaReportPage from './pages/CareerDnaReportPage';
 import ProfilePage from './pages/ProfilePage';
+import SkillVerification from './pages/SkillVerification';
 
 const App = () => {
   return (
@@ -27,6 +28,7 @@ const App = () => {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="career-dna" element={<CareerDnaPage />} />
             <Route path="career-dna/report" element={<CareerDnaReportPage />} />
+            <Route path="skill-verification" element={<SkillVerification />} />
             {/* Future routes could be added here as needed */}
           </Route>
         </Routes>
