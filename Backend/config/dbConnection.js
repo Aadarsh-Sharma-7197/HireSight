@@ -4,10 +4,11 @@ dotenv.config();
 
 const dbConnection = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI);
-        console.log("MongoDB connected");
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log("MongoDB connected successfully");
     } catch (error) {
-        console.log(`Error: ${error.message}`);
+        console.error(`MongoDB connection error: ${error.message}`);
+        throw error; 
     }
 }
 
