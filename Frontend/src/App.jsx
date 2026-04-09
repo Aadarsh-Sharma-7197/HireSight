@@ -9,6 +9,7 @@ import RegisterPage from './pages/RegisterPage';
 import StudentDashboard from './pages/StudentDashboard';
 import CareerDnaPage from './pages/CareerDnaPage';
 import CareerDnaReportPage from './pages/CareerDnaReportPage';
+import ProfilePage from './pages/ProfilePage';
 
 const App = () => {
   return (
@@ -21,13 +22,13 @@ const App = () => {
           <Route path="/register" element={<RegisterPage />} />
 
           {/* Protected student routes with sidebar layout */}
-          <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
-            <Route path="/dashboard" element={<StudentDashboard />} />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+            <Route index element={<StudentDashboard />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="career-dna" element={<CareerDnaPage />} />
+            <Route path="career-dna/report" element={<CareerDnaReportPage />} />
+            {/* Future routes could be added here as needed */}
           </Route>
-
-          {/* Career DNA — full-page (no sidebar) */}
-          <Route path="/career-dna" element={<ProtectedRoute><CareerDnaPage /></ProtectedRoute>} />
-          <Route path="/career-dna/report" element={<ProtectedRoute><CareerDnaReportPage /></ProtectedRoute>} />
         </Routes>
       </Router>
     </AuthProvider>
