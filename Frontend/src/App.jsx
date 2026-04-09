@@ -31,7 +31,7 @@ const App = () => {
             <Route path="career-dna" element={<CareerDnaPage />} />
             <Route path="career-dna/report" element={<CareerDnaReportPage />} />
             <Route path="skill-verification" element={<SkillVerification />} />
-            <Route path="/curriculum" element={<CurriculumInsightPage />} />  {/* ← NEW */}
+            <Route path="curriculum" element={<CurriculumInsightPage />} />  {/* ← NEW */}
             {/* Future routes could be added here as needed */}
           </Route>
         </Routes>
