@@ -19,6 +19,7 @@ const sidebarLinks = [
   { label: 'Home Page', to: '/', exact: true, icon: Home },
   { label: 'Dashboard', to: '/dashboard', exact: true, icon: LayoutDashboard },
   { label: 'Career DNA', to: '/dashboard/career-dna', icon: Dna },
+  { label: 'Curriculum Analysis', to: '/dashboard/curriculum', icon: FileText },
   { label: 'Skill Verification', to: '/dashboard/skill-verification', icon: BadgeCheck },
   { label: 'Mock Interview', to: '/dashboard/mock-interview', icon: MessageSquare },
   { label: 'Reports', to: '/dashboard/reports', icon: FileText },

@@ -4,7 +4,7 @@ import { RunnableSequence } from "@langchain/core/runnables";
 import { StringOutputParser } from "@langchain/core/output_parsers";
 
 const model = new ChatGoogleGenerativeAI({
-  model: "gemini-1.5-pro",
+  model: "gemini-3-flash-preview",
   temperature: 0.7,
   apiKey: process.env.GOOGLE_API_KEY,
 });
