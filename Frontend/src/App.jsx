@@ -1,8 +1,9 @@
-// src/App.jsx  — updated with /curriculum route
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import TPOLayout from "./components/layout/TPOLayout";
+import CompanyLayout from "./components/layout/CompanyLayout";
 
 import LandingPage from "./pages/LandingPages";
 import LoginPage from "./pages/LoginPage";
@@ -11,9 +12,43 @@ import StudentDashboard from "./pages/StudentDashboard";
 import CareerDnaPage from "./pages/CareerDnaPage";
 import CareerDnaQuestionsPage from "./pages/CareerDnaQuestionsPage";
 import CareerDnaReportPage from "./pages/CareerDnaReportPage";
-import CurriculumInsightPage from "./pages/CurriculumInsightPage"; // ← NEW
+import CurriculumInsightPage from "./pages/CurriculumInsightPage";
 import ProfilePage from "./pages/ProfilePage";
 import SkillVerification from "./pages/SkillVerification";
+
+import TPODashboardPage from "./pages/TPODashboardPage";
+import PitchReportPage from "./pages/PitchReportPage";
+import GapReportPage from "./pages/GapReportPage";
+
+import CompanyFeedbackPage from "./pages/CompanyFeedbackPage";
+
+import PitchReportPublicPage from "./pages/PitchReportPublicPage";
+import PlacementCompaniesPage from "./pages/PlacementCompaniesPage";
+
+function RoleBasedRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.role === "placement_officer" || user.role === "admin") return <Navigate to="/tpo" replace />;
+  if (user.role === "recruiter") return <Navigate to="/company/feedback" replace />;
+  return <Navigate to="/dashboard" replace />;
+}
+
+function TPOProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!["placement_officer", "admin"].includes(user.role)) return <Navigate to="/dashboard" replace />;
+  return children;
+}
+
+function CompanyProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!["recruiter", "admin"].includes(user.role)) return <Navigate to="/dashboard" replace />;
+  return children;
+}
 
 const App = () => {
   return (
@@ -24,8 +59,12 @@ const App = () => {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/pitch/:token" element={<PitchReportPublicPage />} />
 
-          {/* Protected student routes with sidebar layout */}
+          {/* Role-based redirect after login */}
+          <Route path="/redirect" element={<RoleBasedRedirect />} />
+
+          {/* Student routes */}
           <Route
             path="/dashboard"
             element={
@@ -37,16 +76,41 @@ const App = () => {
             <Route index element={<StudentDashboard />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="career-dna" element={<CareerDnaPage />} />
-            <Route
-              path="career-dna/questions"
-              element={<CareerDnaQuestionsPage />}
-            />
+            <Route path="career-dna/questions" element={<CareerDnaQuestionsPage />} />
             <Route path="career-dna/report" element={<CareerDnaReportPage />} />
             <Route path="skill-verification" element={<SkillVerification />} />
-            <Route path="curriculum" element={<CurriculumInsightPage />} />{" "}
-            {/* ← NEW */}
-            {/* Future routes could be added here as needed */}
+            <Route path="curriculum" element={<CurriculumInsightPage />} />
           </Route>
+
+          {/* TPO routes */}
+          <Route
+            path="/tpo"
+            element={
+              <TPOProtectedRoute>
+                <TPOLayout />
+              </TPOProtectedRoute>
+            }
+          >
+            <Route index element={<TPODashboardPage />} />
+            <Route path="companies" element={<PlacementCompaniesPage />} />
+            <Route path="pitch-report" element={<PitchReportPage />} />
+            <Route path="gap-report" element={<GapReportPage />} />
+          </Route>
+
+          {/* Company routes */}
+          <Route
+            path="/company"
+            element={
+              <CompanyProtectedRoute>
+                <CompanyLayout />
+              </CompanyProtectedRoute>
+            }
+          >
+            <Route path="feedback" element={<CompanyFeedbackPage />} />
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
     </AuthProvider>

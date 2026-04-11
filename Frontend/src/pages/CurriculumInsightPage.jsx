@@ -39,10 +39,10 @@ async function extractPdfData(file) {
 
 // ─── Priority config ─────────────────────────────────────────────────────────
 const PRIORITY = {
-  Critical: { badge: 'error', bar: 'bg-red-500', label: 'Critical' },
-  High:     { badge: 'warning', bar: 'bg-amber-500', label: 'High' },
-  Medium:   { badge: 'info', bar: 'bg-blue-500', label: 'Medium' },
-  Low:      { badge: 'neutral', bar: 'bg-gray-300', label: 'Low' },
+  Critical: { badge: 'error', bar: 'border-red-600 bg-red-50', label: 'Critical' },
+  High:     { badge: 'warning', bar: 'border-amber-500 bg-amber-50', label: 'High' },
+  Medium:   { badge: 'info', bar: 'border-blue-600 bg-blue-50', label: 'Medium' },
+  Low:      { badge: 'neutral', bar: 'border-gray-400 bg-gray-50', label: 'Low' },
 };
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -64,10 +64,10 @@ function UploadZone({ file, onFile, onClear, disabled }) {
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       onClick={() => !file && !disabled && inputRef.current?.click()}
-      className={`relative rounded-xl border-2 border-dashed transition-all duration-200 cursor-pointer
-        ${file ? 'border-primary bg-primary-50 cursor-default' : dragging
-          ? 'border-primary bg-primary-50 scale-[1.01]'
-          : 'border-border hover:border-primary-300 hover:bg-surface-secondary'
+      className={`relative border-2 border-dashed transition-colors cursor-pointer rounded-sm
+        ${file ? 'border-primary-600 bg-primary-50 cursor-default' : dragging
+          ? 'border-primary-600 bg-primary-50'
+          : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
         }
         ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
       `}
@@ -82,32 +82,28 @@ function UploadZone({ file, onFile, onClear, disabled }) {
       />
 
       {file ? (
-        <div className="flex items-center gap-4 p-5">
-          <div className="w-11 h-11 rounded-xl bg-primary-100 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-4 p-4">
+          <div className="w-10 h-10 border border-primary-200 bg-white flex items-center justify-center shrink-0 rounded-sm">
             <FileText className="w-5 h-5 text-primary-700" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-text truncate">{file.name}</p>
-            <p className="text-xs text-text-lighter mt-0.5">{(file.size / 1024).toFixed(0)} KB · PDF</p>
+            <p className="text-sm font-semibold text-slate-800 truncate">{file.name}</p>
+            <p className="text-xs text-slate-500 mt-0.5 font-mono">{(file.size / 1024).toFixed(0)} KB</p>
           </div>
           {!disabled && (
             <button
               onClick={(e) => { e.stopPropagation(); onClear(); }}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-text-lighter hover:bg-red-50 hover:text-error transition-colors"
+              className="w-8 h-8 rounded-sm flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors border border-transparent hover:border-red-200"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-3 py-10 px-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-surface-tertiary flex items-center justify-center">
-            <Upload className="w-5 h-5 text-text-lighter" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-text">Drop your syllabus PDF here</p>
-            <p className="text-xs text-text-lighter mt-1">or click to browse · PDF only</p>
-          </div>
+        <div className="flex flex-col items-center justify-center gap-2 py-10 px-6 text-center">
+          <Upload className="w-6 h-6 text-slate-400 mb-1" />
+          <p className="text-sm font-semibold text-slate-700">Select Syllabus Document</p>
+          <p className="text-xs text-slate-500">PDF format only. Drag & Drop or Browse.</p>
         </div>
       )}
     </div>
@@ -118,14 +114,14 @@ function UploadZone({ file, onFile, onClear, disabled }) {
 
 function ScoreBar({ score }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="flex-1 h-1.5 rounded-full bg-surface-tertiary overflow-hidden">
+    <div className="flex items-center gap-2 mt-1">
+      <div className="w-32 h-1.5 bg-gray-200">
         <div
-          className="h-full rounded-full bg-primary transition-all duration-700"
+          className="h-full bg-slate-800 transition-all duration-300"
           style={{ width: `${score * 10}%` }}
         />
       </div>
-      <span className="text-xs font-semibold text-text-light w-6 text-right">{score}/10</span>
+      <span className="text-[11px] font-mono font-medium text-slate-500 w-8">{score}/10</span>
     </div>
   );
 }
@@ -135,24 +131,16 @@ function SubjectCard({ subject, index }) {
   const p = PRIORITY[subject.priorityLevel] || PRIORITY.Medium;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04 }}
-      className="bg-surface rounded-xl border border-border overflow-hidden"
-    >
+    <div className="bg-white border border-gray-200 rounded-sm">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-surface-secondary transition-colors"
+        className={`w-full flex items-center gap-4 px-4 py-3 text-left hover:bg-gray-50 border-l-4 transition-colors ${p.bar.split(' ')[0]} ${open ? p.bar.split(' ')[1] : ''}`}
       >
-        {/* Priority bar */}
-        <div className={`w-1 h-10 rounded-full shrink-0 ${p.bar}`} />
-
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold text-text">{subject.subjectName}</span>
+            <span className="text-sm font-semibold text-slate-800">{subject.subjectName}</span>
             {subject.subjectCode && (
-              <span className="text-xs text-text-lighter font-mono bg-surface-tertiary px-1.5 py-0.5 rounded">
+              <span className="text-[10px] text-slate-500 font-mono border border-gray-200 bg-white px-1.5 py-0.5 rounded-sm">
                 {subject.subjectCode}
               </span>
             )}
@@ -161,8 +149,8 @@ function SubjectCard({ subject, index }) {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <Badge variant={p.badge}>{p.label}</Badge>
-          {open ? <ChevronUp className="w-4 h-4 text-text-lighter" /> : <ChevronDown className="w-4 h-4 text-text-lighter" />}
+          <Badge variant={p.badge} className="rounded-sm border uppercase text-[10px] tracking-wide font-bold">{p.label}</Badge>
+          {open ? <ChevronUp className="w-4 h-4 text-gray-500" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
         </div>
       </button>
 
@@ -172,21 +160,21 @@ function SubjectCard({ subject, index }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
+            transition={{ duration: 0.15 }}
+            className="overflow-hidden border-t border-gray-100 bg-gray-50/50"
           >
-            <div className="px-5 pb-5 pt-1 border-t border-border space-y-4">
-              <p className="text-sm text-text-light leading-relaxed">{subject.reason}</p>
+            <div className="p-4 space-y-4">
+              <p className="text-sm text-slate-600 leading-relaxed font-medium">{subject.reason}</p>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 {subject.focusTopics?.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-text uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-primary" /> Focus on
+                    <p className="text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2 flex items-center gap-1.5 opacity-80">
+                       Focus Topics
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {subject.focusTopics.map((t, i) => (
-                        <span key={i} className="text-xs bg-primary-50 text-primary-700 border border-primary-200 px-2 py-0.5 rounded-full">
+                        <span key={i} className="text-[11px] font-semibold bg-white text-slate-800 border border-gray-300 px-2.5 py-0.5 rounded-sm">
                           {t}
                         </span>
                       ))}
@@ -195,12 +183,12 @@ function SubjectCard({ subject, index }) {
                 )}
                 {subject.skipTopics?.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-text-lighter uppercase tracking-wide mb-2 flex items-center gap-1.5">
-                      <ChevronDown className="w-3.5 h-3.5 text-text-lighter" /> De-prioritize
+                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5 opacity-80">
+                      De-prioritize
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {subject.skipTopics.map((t, i) => (
-                        <span key={i} className="text-xs bg-surface-tertiary text-text-lighter border border-border px-2 py-0.5 rounded-full">
+                        <span key={i} className="text-[11px] font-semibold bg-gray-100 text-slate-500 border border-gray-200 px-2.5 py-0.5 rounded-sm line-through decoration-slate-300">
                           {t}
                         </span>
                       ))}
@@ -212,7 +200,7 @@ function SubjectCard({ subject, index }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 
@@ -451,50 +439,50 @@ export default function CurriculumInsightPage() {
 
               {/* Right — info panel */}
               <div className="lg:col-span-2 space-y-4">
-                <div className="bg-surface rounded-xl border border-border p-5">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Info className="w-4 h-4 text-primary" />
-                    <h3 className="text-sm font-semibold text-text">How it works</h3>
+                <div className="bg-white rounded-sm border border-slate-200 p-5">
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <Info className="w-4 h-4 text-slate-800" />
+                    <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest text-[11px]">How it works</h3>
                   </div>
-                  <ol className="space-y-3">
+                  <ol className="space-y-4">
                     {[
                       ['Upload your syllabus PDF', 'The official PDF from your university / institute.'],
                       ['AI analyses your curriculum', 'Every subject is mapped to your career goal from Career DNA.'],
                       ['Get your focus guide', 'Know exactly which subjects and topics to prioritise.'],
                     ].map(([title, desc], i) => (
-                      <li key={i} className="flex gap-3">
-                        <span className="w-5 h-5 rounded-full bg-primary-50 text-primary text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      <li key={i} className="flex gap-3 items-start">
+                        <span className="w-5 h-5 rounded-sm bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 border border-slate-200">
                           {i + 1}
                         </span>
                         <div>
-                          <p className="text-sm font-medium text-text">{title}</p>
-                          <p className="text-xs text-text-lighter mt-0.5">{desc}</p>
+                          <p className="text-[13px] font-bold text-slate-800 leading-tight">{title}</p>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">{desc}</p>
                         </div>
                       </li>
                     ))}
                   </ol>
                 </div>
 
-                <div className="bg-primary-50 border border-primary-200 rounded-xl p-5">
+                <div className="bg-slate-50 border border-slate-200 rounded-sm p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <Target className="w-4 h-4 text-primary-700" />
-                    <p className="text-sm font-semibold text-primary-700">Career-aligned analysis</p>
+                    <Target className="w-4 h-4 text-slate-600" />
+                    <p className="text-xs font-bold text-slate-700 uppercase tracking-widest">Career-aligned analysis</p>
                   </div>
-                  <p className="text-xs text-primary-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed font-medium mt-2">
                     The analysis uses the career domain from your Career DNA report to give you a personalised, targeted guide — not generic study tips.
                   </p>
-                  <Link to="/career-dna/report" className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
-                    View your Career DNA report <ArrowLeft className="w-3 h-3 rotate-180" />
+                  <Link to="/career-dna/report" className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 hover:text-primary-800 uppercase tracking-wide">
+                    View Career DNA <ArrowLeft className="w-3 h-3 rotate-180" />
                   </Link>
                 </div>
 
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
+                <div className="bg-red-50/50 border border-red-100 rounded-sm p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <AlertCircle className="w-4 h-4 text-amber-700" />
-                    <p className="text-sm font-semibold text-amber-700">PDF requirement</p>
+                    <AlertCircle className="w-4 h-4 text-red-600" />
+                    <p className="text-xs font-bold text-red-700 uppercase tracking-widest">PDF requirement</p>
                   </div>
-                  <p className="text-xs text-amber-600 leading-relaxed">
-                    The PDF must have a text layer. Scanned image-only PDFs cannot be processed. Most official university syllabi are text-based.
+                  <p className="text-xs text-red-600/90 leading-relaxed font-medium">
+                    The PDF must have a text layer. Scanned image-only PDFs cannot be processed.
                   </p>
                 </div>
               </div>
@@ -531,28 +519,17 @@ export default function CurriculumInsightPage() {
             </div>
 
             {/* Stats row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
               {[
-                { label: 'Subjects analysed', value: sortedSubjects.length, icon: BookOpen, color: 'text-primary' },
-                { label: 'Critical subjects', value: criticalCount, icon: Target, color: 'text-error' },
-                { label: 'High priority', value: highCount, icon: TrendingUp, color: 'text-amber-500' },
-                { label: 'Quick wins', value: insight.analysis?.quickWins?.length ?? 0, icon: Zap, color: 'text-primary' },
+                { label: 'Subjects Analysed', value: sortedSubjects.length, color: 'text-slate-800' },
+                { label: 'Critical Subjects', value: criticalCount, color: 'text-red-600' },
+                { label: 'High Priority', value: highCount, color: 'text-amber-600' },
+                { label: 'Quick Wins', value: insight.analysis?.quickWins?.length ?? 0, color: 'text-blue-600' },
               ].map((stat, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08 }}
-                  className="bg-surface rounded-xl border border-border p-4 flex items-center gap-3"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-surface-secondary flex items-center justify-center shrink-0">
-                    <stat.icon className={`w-4 h-4 ${stat.color}`} />
-                  </div>
-                  <div>
-                    <p className="text-xl font-bold text-text">{stat.value}</p>
-                    <p className="text-xs text-text-lighter leading-tight">{stat.label}</p>
-                  </div>
-                </motion.div>
+                <div key={i} className="bg-white rounded-sm border border-gray-200 p-4">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">{stat.label}</p>
+                  <p className={`text-2xl font-bold font-mono ${stat.color}`}>{stat.value}</p>
+                </div>
               ))}
             </div>
 
@@ -593,56 +570,36 @@ export default function CurriculumInsightPage() {
               <div className="space-y-4">
                 {/* General advice */}
                 {insight.analysis?.generalAdvice && (
-                  <motion.div
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="bg-surface rounded-xl border border-border p-5"
-                  >
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-                        <Info className="w-4 h-4 text-blue-600" />
-                      </div>
-                      <h4 className="text-sm font-semibold text-text">Strategic Advice</h4>
-                    </div>
-                    <p className="text-sm text-text-light leading-relaxed">{insight.analysis.generalAdvice}</p>
-                  </motion.div>
+                  <div className="bg-slate-50 border border-slate-200 rounded-sm p-5">
+                    <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-3 pb-2 border-b border-slate-200">Strategic Advice</h4>
+                    <p className="text-[13px] text-slate-600 leading-relaxed font-medium">{insight.analysis.generalAdvice}</p>
+                  </div>
                 )}
 
                 {/* Quick wins */}
                 {insight.analysis?.quickWins?.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="bg-surface rounded-xl border border-border p-5"
-                  >
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
-                        <Lightbulb className="w-4 h-4 text-amber-600" />
-                      </div>
-                      <h4 className="text-sm font-semibold text-text">Quick Wins</h4>
-                    </div>
-                    <ul className="space-y-2.5">
+                  <div className="bg-slate-50 border border-slate-200 rounded-sm p-5">
+                    <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-3 pb-2 border-b border-slate-200">Quick Wins</h4>
+                    <ul className="space-y-3">
                       {insight.analysis.quickWins.map((tip, i) => (
-                        <li key={i} className="flex gap-2.5">
-                          <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                          <p className="text-sm text-text-light leading-snug">{tip}</p>
+                        <li key={i} className="flex gap-3 items-start">
+                          <CheckCircle className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
+                          <p className="text-[13px] text-slate-600 leading-normal font-medium">{tip}</p>
                         </li>
                       ))}
                     </ul>
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Priority legend */}
-                <div className="bg-surface rounded-xl border border-border p-5">
-                  <h4 className="text-xs font-semibold text-text-lighter uppercase tracking-wide mb-3">Priority Legend</h4>
-                  <div className="space-y-2">
+                <div className="bg-white rounded-sm border border-gray-200 p-5">
+                  <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Legend</h4>
+                  <div className="space-y-3 bg-gray-50 border border-gray-100 rounded-sm p-3">
                     {Object.entries(PRIORITY).map(([key, val]) => (
-                      <div key={key} className="flex items-center gap-2.5">
-                        <div className={`w-2.5 h-2.5 rounded-full ${val.bar}`} />
-                        <span className="text-xs text-text-light">{key}</span>
-                        <span className="text-xs text-text-lighter ml-auto">
+                      <div key={key} className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-sm border ${val.bar.split(' ')[0]}`} />
+                        <span className="text-xs font-semibold text-slate-700">{key}</span>
+                        <span className="text-[10px] font-mono text-slate-500 ml-auto bg-white border border-gray-200 px-1.5 py-0.5 rounded-sm">
                           {key === 'Critical' ? '8–10' : key === 'High' ? '6–7' : key === 'Medium' ? '4–5' : '1–3'} / 10
                         </span>
                       </div>

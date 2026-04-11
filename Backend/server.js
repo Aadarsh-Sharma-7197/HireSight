@@ -6,6 +6,7 @@ import dbConnection from "./config/dbConnection.js";
 import authRoutes from "./routes/auth.routes.js";
 import careerDnaRoutes from "./routes/careerDna.routes.js";
 import curriculumRoutes from "./routes/curriculum.routes.js";
+import placementRoutes from "./routes/placement.routes.js";
 
 dotenv.config();
 
@@ -38,6 +39,7 @@ app.get("/health", (req, res) => {
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/career-dna", careerDnaRoutes);
 app.use("/api/v1/curriculum", curriculumRoutes);
+app.use("/api/v1/placement", placementRoutes);
 
 
 app.use((err, req, res, next) => {
