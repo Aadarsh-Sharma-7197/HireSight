@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FileText, RefreshCw, Sparkles, Target } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
