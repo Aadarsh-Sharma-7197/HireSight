@@ -1,141 +1,137 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Send } from 'lucide-react';
-import useCareerDna from '../hooks/useCareerDna';
-import QuestionCard from '../components/careerDna/QuestionCard';
-import ProgressBar from '../components/ui/ProgressBar';
-import Button from '../components/ui/Button';
-import { AlertCircle } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FileText, RefreshCw, Sparkles, Target } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import Button from "../components/ui/Button";
 
 export default function CareerDnaPage() {
-  const {
-    questions,
-    loadingQuestions,
-    currentStep,
-    currentQuestion,
-    currentAnswer,
-    totalQuestions,
-    isFirstStep,
-    isLastStep,
-    canProceed,
-    progress,
-    submitting,
-    error,
-    setAnswer,
-    goNext,
-    goPrev,
-    submit,
-  } = useCareerDna();
+  const { api } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [report, setReport] = useState(null);
 
-  if (loadingQuestions) {
+  useEffect(() => {
+    const loadReport = async () => {
+      try {
+        const { data } = await api.get("/career-dna/report");
+        setReport(data.report || null);
+      } catch {
+        setReport(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadReport();
+  }, [api]);
+
+  if (loading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center min-h-[calc(100vh-80px)]">
-        <motion.div
-           animate={{ rotate: 360 }}
-           transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-           className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full mb-4"
-        />
-        <h2 className="text-xl font-bold font-[family-name:var(--font-display)] text-text">Loading Assessment</h2>
-        <p className="text-text-lighter text-sm font-[family-name:var(--font-mono)] text-center mt-2">
-           Initializing dynamic AI question generation...<br/>
-           This may take up to 6 seconds.
-        </p>
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <div className="w-10 h-10 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
-  if (questions.length === 0) return null;
-
   return (
-    <div className="h-[calc(100vh-80px)] bg-bg overflow-hidden flex flex-col">
-      <div className="max-w-2xl mx-auto w-full px-4 py-6 flex flex-col h-full">
-        {/* Header and Progress */}
-        <div className="mb-6 shrink-0">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="font-[family-name:var(--font-mono)] text-text-light text-xs tracking-widest uppercase">
-              Career DNA Mapping
-            </h1>
-            <div className="px-2.5 py-0.5 bg-surface-secondary border border-border rounded-full text-[10px] font-[family-name:var(--font-mono)] text-text-lighter">
-              Phase {currentStep + 1} / {totalQuestions}
+    <div className="min-h-[calc(100vh-110px)]">
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ease: [0.16, 1, 0.3, 1] }}
+        className="rounded-2xl border border-border bg-surface p-6 sm:p-8"
+      >
+        <p className="label-caps text-text-lighter mb-3">Career DNA</p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-text font-display tracking-tight">
+          Know Your Best Tech Domain
+        </h1>
+        <p className="mt-3 text-text-light max-w-2xl">
+          This assessment is beginner-friendly. You can review your latest
+          report or generate a new one anytime. Generating a new report will
+          replace your previous Career DNA report.
+        </p>
+
+        {report ? (
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-2 rounded-xl border border-border-strong bg-surface-secondary p-5">
+              <p className="text-xs uppercase tracking-widest text-text-lighter font-mono">
+                Current Suggested Domain
+              </p>
+              <p className="mt-2 text-2xl font-bold text-text font-display">
+                {report.domainFit?.primaryDomain || "Not Available"}
+              </p>
+              <p className="mt-1 text-sm text-text-light">
+                Confidence: {report.domainFit?.confidence || 0}%
+              </p>
+              <p className="mt-3 text-sm text-text-light line-clamp-3">
+                {report.reasoning ||
+                  report.thinkingStyle ||
+                  "Your report summary will appear here."}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-border bg-bg p-5 flex flex-col gap-2">
+              <p className="text-sm font-semibold text-text">
+                What do you want to do?
+              </p>
+              <Link to="/dashboard/career-dna/report" className="w-full">
+                <Button icon={FileText} className="w-full">
+                  View Report
+                </Button>
+              </Link>
+              <Link to="/dashboard/career-dna/questions" className="w-full">
+                <Button variant="outline" icon={RefreshCw} className="w-full">
+                  Generate New Report
+                </Button>
+              </Link>
             </div>
           </div>
-          <ProgressBar currentStep={currentStep} totalSteps={totalQuestions} height="h-0.5" />
-        </div>
-
-        {/* Central Question Area */}
-        <div className="flex-1 flex flex-col justify-center min-h-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full flex-1 flex flex-col justify-center"
-            >
-              <p className="text-accent text-[10px] mb-2 uppercase tracking-widest font-[family-name:var(--font-mono)]">
-                {currentQuestion.category}
+        ) : (
+          <div className="mt-8 rounded-xl border border-border bg-surface-secondary p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <p className="text-base font-semibold text-text">
+                No Career DNA report yet
               </p>
-              <h2 className="text-xl sm:text-2xl font-bold text-text font-[family-name:var(--font-display)] mb-6 tracking-tight leading-snug">
-                {currentQuestion.question}
-              </h2>
-              
-              <div className="max-w-2xl">
-                <QuestionCard
-                  question={currentQuestion}
-                  answer={currentAnswer}
-                  onAnswer={setAnswer}
-                />
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* Error */}
-        {error && (
-          <div className="mb-4 p-2.5 rounded-[var(--radius-md)] bg-error-subtle border border-red-200 flex items-start gap-2">
-            <AlertCircle className="w-3.5 h-3.5 text-error shrink-0 mt-0.5" />
-            <span className="text-xs text-red-700">{error}</span>
+              <p className="text-sm text-text-light mt-1">
+                Start a short assessment and get your domain suggestion with a
+                roadmap.
+              </p>
+            </div>
+            <Link to="/dashboard/career-dna/questions">
+              <Button iconRight={Sparkles}>Start Assessment</Button>
+            </Link>
           </div>
         )}
+      </motion.section>
 
-        {/* Navigation Footer */}
-        <div className="shrink-0 mt-6 pt-4 border-t border-border flex items-center justify-between">
-          <Button
-            variant="ghost"
-            onClick={goPrev}
-            disabled={isFirstStep}
-            icon={ArrowLeft}
-            className="text-text-light text-sm py-1.5 px-3"
-          >
-            Back
-          </Button>
-          
-          {isLastStep ? (
-            <Button
-              onClick={submit}
-              loading={submitting}
-              disabled={!canProceed}
-              icon={Send}
-              className="py-1.5 px-4 text-sm"
-            >
-              Finalize
-            </Button>
-          ) : (
-            <div className="flex items-center gap-3">
-               <span className="text-[10px] text-text-lighter font-[family-name:var(--font-mono)] hidden sm:inline-block">/ PRESS NEXT TO CONTINUE</span>
-               <Button
-                 onClick={goNext}
-                 disabled={!canProceed}
-                 iconRight={ArrowRight}
-                 variant={canProceed ? "primary" : "secondary"}
-                 className="py-1.5 px-4 text-sm"
-               >
-                 Next
-               </Button>
-            </div>
-          )}
+      <section className="mt-6 grid sm:grid-cols-3 gap-4">
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <Target className="w-4 h-4 text-accent" />
+          <p className="mt-2 text-sm font-semibold text-text">
+            Simple Language
+          </p>
+          <p className="text-xs text-text-light mt-1">
+            Questions are designed for beginners with clear wording.
+          </p>
         </div>
-      </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <Sparkles className="w-4 h-4 text-accent" />
+          <p className="mt-2 text-sm font-semibold text-text">
+            One Active Report
+          </p>
+          <p className="text-xs text-text-light mt-1">
+            New analysis replaces the old report for clarity.
+          </p>
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <FileText className="w-4 h-4 text-accent" />
+          <p className="mt-2 text-sm font-semibold text-text">
+            Professional Export
+          </p>
+          <p className="text-xs text-text-light mt-1">
+            Download your report as a polished PDF.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

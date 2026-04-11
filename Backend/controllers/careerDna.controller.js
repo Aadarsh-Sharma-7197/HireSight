@@ -1,17 +1,116 @@
 import { CareerDna } from "../models/careerDna.model.js";
-import { analyzeCareerDna, generateDynamicQuestions } from "../services/careerDnaChain.js";
+import {
+  analyzeCareerDna,
+  generateDynamicQuestions,
+} from "../services/careerDnaChain.js";
 
 const fallbackQuestions = [
-  { id: 'fq1', category: 'Thinking Style', question: 'When faced with a complex problem, what is your first instinct?', type: 'single', options: [ { value: 'a', label: 'Break it into smaller parts' }, { value: 'b', label: 'Look at the big picture' }, { value: 'c', label: 'Research how others have solved it' }, { value: 'd', label: 'Jump in and experiment' } ]},
-  { id: 'fq2', category: 'Thinking Style', question: 'How do you prefer to organize information?', type: 'single', options: [ { value: 'a', label: 'Spreadsheets and lists' }, { value: 'b', label: 'Mind maps and diagrams' }, { value: 'c', label: 'Written notes' }, { value: 'd', label: 'I keep it in my head' } ]},
-  { id: 'fq3', category: 'Work Environment', question: 'What type of team setup do you perform best in?', type: 'single', options: [ { value: 'a', label: 'Working independently' }, { value: 'b', label: 'Small team (2-4 people)' }, { value: 'c', label: 'Large structured team' }, { value: 'd', label: 'Flexible / Cross-functional' } ]},
-  { id: 'fq4', category: 'Problem Solving', question: 'How comfortable are you with ambiguous, open-ended problems?', type: 'scale', scaleLabels: { 1: 'Very uncomfortable', 5: 'Thrive in ambiguity' }},
-  { id: 'fq5', category: 'Subject Interest', question: 'Which of these subjects excited you the most?', type: 'single', options: [ { value: 'a', label: 'Data Structures' }, { value: 'b', label: 'UI/UX Design' }, { value: 'c', label: 'Operating Systems' }, { value: 'd', label: 'Databases' } ]},
-  { id: 'fq6', category: 'Problem Preference', question: 'What kind of problems energize you?', type: 'single', options: [ { value: 'a', label: 'Logic puzzles' }, { value: 'b', label: 'Creative design' }, { value: 'c', label: 'Business real-world issues' }, { value: 'd', label: 'Infrastructure optimization' } ]},
-  { id: 'fq7', category: 'Subject Interest', question: 'How interested are you in visual product creation?', type: 'scale', scaleLabels: { 1: 'Not at all', 5: 'Extremely interested' }},
-  { id: 'fq8', category: 'Career Focus', question: 'When working, which part do you naturally gravitate toward?', type: 'single', options: [ { value: 'a', label: 'Frontend visuals' }, { value: 'b', label: 'Backend APIs' }, { value: 'c', label: 'Data analysis' }, { value: 'd', label: 'DevOps / Deployment' } ]},
-  { id: 'fq9', category: 'System Architecture', question: 'How do you approach database performance optimization?', type: 'single', options: [ { value: 'a', label: 'Add indexes to slow queries' }, { value: 'b', label: 'Implement caching layers like Redis' }, { value: 'c', label: 'Restructure the data models entirely' }, { value: 'd', label: 'Scale the hardware vertically' } ]},
-  { id: 'fq10', category: 'Team Dynamics', question: 'How do you prefer to receive feedback?', type: 'scale', scaleLabels: { 1: 'In private only', 5: 'Open public code review' }},
+  {
+    id: "fq1",
+    category: "Thinking Style",
+    question: "When a task feels difficult, what do you usually do first?",
+    type: "single",
+    options: [
+      { value: "a", label: "Break it into smaller steps" },
+      { value: "b", label: "Look at the full picture first" },
+      { value: "c", label: "Search for examples and learn" },
+      { value: "d", label: "Try different ideas quickly" },
+    ],
+  },
+  {
+    id: "fq2",
+    category: "Thinking Style",
+    question: "How do you like to keep your ideas organized?",
+    type: "single",
+    options: [
+      { value: "a", label: "Lists and checkboxes" },
+      { value: "b", label: "Diagrams and flow charts" },
+      { value: "c", label: "Simple written notes" },
+      { value: "d", label: "I usually remember mentally" },
+    ],
+  },
+  {
+    id: "fq3",
+    category: "Work Environment",
+    question: "Which team style suits you most?",
+    type: "single",
+    options: [
+      { value: "a", label: "Mostly working alone" },
+      { value: "b", label: "Small team (2-4 people)" },
+      { value: "c", label: "Bigger structured team" },
+      { value: "d", label: "Flexible mixed team" },
+    ],
+  },
+  {
+    id: "fq4",
+    category: "Problem Solving",
+    question: "How comfortable are you with ambiguous, open-ended problems?",
+    type: "scale",
+    scaleLabels: { 1: "Very uncomfortable", 5: "Thrive in ambiguity" },
+  },
+  {
+    id: "fq5",
+    category: "Subject Interest",
+    question: "Which activity sounds most exciting to you?",
+    type: "single",
+    options: [
+      { value: "a", label: "Solving logic-heavy challenges" },
+      { value: "b", label: "Designing app screens and user flow" },
+      { value: "c", label: "Building app features behind the scenes" },
+      { value: "d", label: "Working with data and patterns" },
+    ],
+  },
+  {
+    id: "fq6",
+    category: "Problem Preference",
+    question: "What kind of problem gives you the most energy?",
+    type: "single",
+    options: [
+      { value: "a", label: "Step-by-step logic problems" },
+      { value: "b", label: "Creative design decisions" },
+      { value: "c", label: "Real-life user needs" },
+      { value: "d", label: "Making systems reliable and smooth" },
+    ],
+  },
+  {
+    id: "fq7",
+    category: "Subject Interest",
+    question: "How interested are you in creating visual parts of apps?",
+    type: "scale",
+    scaleLabels: { 1: "Not interested", 5: "Very interested" },
+  },
+  {
+    id: "fq8",
+    category: "Career Focus",
+    question: "In a group project, which part would you choose first?",
+    type: "single",
+    options: [
+      { value: "a", label: "App look and interactions" },
+      { value: "b", label: "App logic and data handling" },
+      { value: "c", label: "Data insights and reporting" },
+      { value: "d", label: "Making deployment smooth" },
+    ],
+  },
+  {
+    id: "fq9",
+    category: "System Thinking",
+    question:
+      "When a website feels slow, what sounds like the best first step?",
+    type: "single",
+    options: [
+      { value: "a", label: "Find which part is slow and improve it" },
+      { value: "b", label: "Store frequent results for faster loading" },
+      { value: "c", label: "Simplify how information is stored" },
+      { value: "d", label: "Use a stronger server" },
+    ],
+  },
+  {
+    id: "fq10",
+    category: "Team Dynamics",
+    question: "How do you prefer to get feedback?",
+    type: "scale",
+    scaleLabels: { 1: "Only one-to-one", 5: "Open group feedback is fine" },
+  },
 ];
 
 const getQuestions = async (req, res) => {
@@ -32,31 +131,66 @@ const submitAnswers = async (req, res) => {
       return res.status(400).json({ message: "Answers are required." });
     }
 
-    let careerDna = await CareerDna.findOne({ userId });
+    let careerDna = await CareerDna.findOne({ userId }).sort({ updatedAt: -1 });
     if (careerDna) {
-      careerDna.answers = answers; careerDna.status = "pending"; careerDna.report = {}; await careerDna.save();
+      careerDna.answers = answers;
+      careerDna.status = "pending";
+      careerDna.report = {};
+      await careerDna.save();
     } else {
-      careerDna = await CareerDna.create({ userId, answers, status: "pending" });
+      careerDna = await CareerDna.create({
+        userId,
+        answers,
+        status: "pending",
+      });
     }
 
+    // Keep exactly one report document per user by removing stale duplicates.
+    await CareerDna.deleteMany({ userId, _id: { $ne: careerDna._id } });
+
     const report = await analyzeCareerDna(answers);
-    careerDna.report = report; careerDna.status = "completed"; await careerDna.save();
+    careerDna.report = report;
+    careerDna.status = "completed";
+    await careerDna.save();
 
     res.status(200).json({ message: "Career DNA analysis complete.", report });
   } catch (error) {
     console.error("====== CRITICAL CAREER DNA SUBMISSION ERROR ======");
     console.error(error);
-    res.status(500).json({ message: error.message || "Analysis failed due to backend error." });
+    res
+      .status(500)
+      .json({
+        message: error.message || "Analysis failed due to backend error.",
+      });
   }
 };
 
 const getReport = async (req, res) => {
   try {
-    const careerDna = await CareerDna.findOne({ userId: req.user._id }).sort({ createdAt: -1 });
-    if (!careerDna) return res.status(404).json({ message: "No Career DNA report found." });
-    if (careerDna.status === "pending") return res.status(202).json({ message: "Analysis in progress.", status: "pending" });
-    res.status(200).json({ report: careerDna.report, answeredAt: careerDna.createdAt, status: careerDna.status });
-  } catch (error) { res.status(500).json({ message: error.message }); }
+    const userId = req.user._id;
+    const reports = await CareerDna.find({ userId }).sort({ updatedAt: -1 });
+    const careerDna = reports[0];
+
+    if (reports.length > 1) {
+      await CareerDna.deleteMany({ userId, _id: { $ne: careerDna._id } });
+    }
+
+    if (!careerDna)
+      return res.status(404).json({ message: "No Career DNA report found." });
+    if (careerDna.status === "pending")
+      return res
+        .status(202)
+        .json({ message: "Analysis in progress.", status: "pending" });
+    res
+      .status(200)
+      .json({
+        report: careerDna.report,
+        answeredAt: careerDna.createdAt,
+        status: careerDna.status,
+      });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 export { getQuestions, submitAnswers, getReport };

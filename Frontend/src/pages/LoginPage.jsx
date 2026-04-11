@@ -1,30 +1,30 @@
-import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
+import { useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle } from "lucide-react";
+import Button from "../components/ui/Button";
+import Input from "../components/ui/Input";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/dashboard';
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
     try {
       await login(email, password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed.');
+      setError(err.response?.data?.message || "Login failed.");
     } finally {
       setLoading(false);
     }
@@ -33,7 +33,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex">
       {/* Left — Brand panel */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-accent via-primary-600 to-primary-800 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-linear-to-br from-accent via-primary-600 to-primary-800 relative overflow-hidden">
         {/* Decorative elements */}
         <div className="absolute inset-0">
           <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-white/[0.07] rounded-full blur-3xl" />
@@ -42,27 +42,29 @@ export default function LoginPage() {
           <div
             className="absolute inset-0 opacity-[0.06]"
             style={{
-              backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1px)',
-              backgroundSize: '28px 28px',
+              backgroundImage:
+                "radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1px)",
+              backgroundSize: "28px 28px",
             }}
           />
         </div>
 
         <div className="relative z-10 flex flex-col justify-center px-16">
           <div className="flex items-center gap-3 mb-14">
-            <div className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-[var(--radius-lg)] flex items-center justify-center border border-white/10">
-              <span className="text-white font-bold font-[family-name:var(--font-display)]">
-                H
-              </span>
+            <div className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-lg flex items-center justify-center border border-white/10">
+              <span className="text-white font-bold font-display">H</span>
             </div>
-            <span className="text-xl font-bold text-white font-[family-name:var(--font-display)] tracking-tight">
+            <span className="text-xl font-bold text-white font-display tracking-tight">
               HireSight
             </span>
           </div>
 
           <h2
-            className="font-[family-name:var(--font-display)] font-bold text-white leading-[1.1] mb-5"
-            style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', letterSpacing: '-0.03em' }}
+            className="font-display font-bold text-white leading-[1.1] mb-5"
+            style={{
+              fontSize: "clamp(2rem, 3.5vw, 2.75rem)",
+              letterSpacing: "-0.03em",
+            }}
           >
             Welcome back.
             <br />
@@ -82,21 +84,21 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2.5 mb-12">
-            <div className="w-8 h-8 bg-gradient-to-br from-accent to-primary-600 rounded-[var(--radius-md)] flex items-center justify-center shadow-sm">
-              <span className="text-white font-bold text-sm font-[family-name:var(--font-display)]">
+            <div className="w-8 h-8 bg-linear-to-br from-accent to-primary-600 rounded-md flex items-center justify-center shadow-sm">
+              <span className="text-white font-bold text-sm font-display">
                 H
               </span>
             </div>
-            <span className="text-lg font-bold text-text font-[family-name:var(--font-display)] tracking-tight">
+            <span className="text-lg font-bold text-text font-display tracking-tight">
               HireSight
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold text-text font-[family-name:var(--font-display)] tracking-tight mb-1.5">
+          <h1 className="text-2xl font-bold text-text font-display tracking-tight mb-1.5">
             Sign In
           </h1>
           <p className="text-text-light mb-8">
-            Don&apos;t have an account?{' '}
+            Don&apos;t have an account?{" "}
             <Link
               to="/register"
               className="text-accent font-medium hover:underline underline-offset-2"
@@ -107,7 +109,7 @@ export default function LoginPage() {
 
           {/* Error banner */}
           {error && (
-            <div className="mb-6 p-3.5 rounded-[var(--radius-lg)] bg-error-subtle border border-red-200 flex items-start gap-2.5">
+            <div className="mb-6 p-3.5 rounded-lg bg-error-subtle border border-red-200 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
               <span className="text-sm text-red-700">{error}</span>
             </div>
@@ -127,7 +129,7 @@ export default function LoginPage() {
             <div className="relative">
               <Input
                 label="Password"
-                type={showPw ? 'text' : 'password'}
+                type={showPw ? "text" : "password"}
                 placeholder="Enter your password"
                 icon={Lock}
                 value={password}
@@ -137,8 +139,8 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
-                className="absolute right-3.5 top-[2.35rem] text-text-lighter hover:text-text-light transition-colors duration-[var(--duration-base)] cursor-pointer p-0.5"
-                aria-label={showPw ? 'Hide password' : 'Show password'}
+                className="absolute right-3.5 top-[2.35rem] text-text-lighter hover:text-text-light transition-colors duration-(--duration-base) cursor-pointer p-0.5"
+                aria-label={showPw ? "Hide password" : "Show password"}
               >
                 {showPw ? (
                   <EyeOff className="w-4 h-4" />
