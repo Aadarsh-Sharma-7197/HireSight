@@ -86,6 +86,45 @@ export default function StudentDetailModal({ student, detail, loading, onClose }
                 )}
               </div>
 
+              {/* Social Links */}
+              {student.socialLinks && (Object.values(student.socialLinks).some(link => !!link)) && (
+                <div>
+                  <SectionHeader icon={ExternalLink} label="Professional Profiles" color="text-text" />
+                  <div className="grid grid-cols-3 gap-2">
+                    {student.socialLinks.github && (
+                      <a 
+                        href={student.socialLinks.github.startsWith("http") ? student.socialLinks.github : `https://github.com/${student.socialLinks.github.replace(/^\/+/, "")}`}
+                        target="_blank" rel="noreferrer"
+                        className="flex flex-col items-center gap-1.5 p-2.5 rounded-[var(--radius-lg)] border border-border bg-surface-raised hover:bg-surface hover:border-text transition-all group"
+                      >
+                        <Trophy className="w-4 h-4 text-text-lighter group-hover:text-text" />
+                        <span className="text-[10px] font-bold text-text-lighter uppercase">GitHub</span>
+                      </a>
+                    )}
+                    {student.socialLinks.leetcode && (
+                      <a 
+                        href={student.socialLinks.leetcode.startsWith("http") ? student.socialLinks.leetcode : `https://leetcode.com/${student.socialLinks.leetcode.replace(/^\/+/, "")}`}
+                        target="_blank" rel="noreferrer"
+                        className="flex flex-col items-center gap-1.5 p-2.5 rounded-[var(--radius-lg)] border border-border bg-surface-raised hover:bg-surface hover:border-[#FFA116] transition-all group"
+                      >
+                        <Brain className="w-4 h-4 text-text-lighter group-hover:text-[#FFA116]" />
+                        <span className="text-[10px] font-bold text-text-lighter uppercase">LeetCode</span>
+                      </a>
+                    )}
+                    {student.socialLinks.linkedin && (
+                      <a 
+                        href={student.socialLinks.linkedin.startsWith("http") ? student.socialLinks.linkedin : `https://linkedin.com/in/${student.socialLinks.linkedin.replace(/^\/+/, "").replace(/^in\//, "")}`}
+                        target="_blank" rel="noreferrer"
+                        className="flex flex-col items-center gap-1.5 p-2.5 rounded-[var(--radius-lg)] border border-border bg-surface-raised hover:bg-surface hover:border-[#0A66C2] transition-all group"
+                      >
+                        <BadgeCheck className="w-4 h-4 text-text-lighter group-hover:text-[#0A66C2]" />
+                        <span className="text-[10px] font-bold text-text-lighter uppercase">LinkedIn</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Thinking style */}
               <div>
                 <SectionHeader icon={Brain} label="Thinking Style" color="text-feat-purple" />

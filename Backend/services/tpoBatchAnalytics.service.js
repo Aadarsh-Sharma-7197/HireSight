@@ -4,7 +4,7 @@ import { User } from "../models/user.model.js";
 export async function getBatchStatsData({ branch, year, domain } = {}) {
   console.log("Fetching TPO Batch Analytics for domain:", domain || "All");
   const studentQuery = { role: "student" };
-  const students = await User.find(studentQuery).select("_id name email").lean();
+  const students = await User.find(studentQuery).select("_id name email socialLinks metrics").lean();
   const studentIds = students.map((s) => s._id);
 
   const careerDnaRecords = await CareerDna.find({
@@ -42,6 +42,8 @@ export async function getBatchStatsData({ branch, year, domain } = {}) {
       hasCareerDna,
       strengths: dna?.report?.strengths || [],
       thinkingStyle: dna?.report?.thinkingStyle || null,
+      socialLinks: student.socialLinks || {},
+      metrics: student.metrics || { githubRepos: 0, leetcodeSolved: 0, linkedinConnections: 0 },
     };
   });
 

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import NarrativeSections from "../components/pitchReport/NarrativeSections";
 import BatchHighlightCards from "../components/pitchReport/BatchHighlightCards";
+import StudentPitchList from "../components/pitchReport/StudentPitchList";
 import { Zap, Calendar, AlertCircle, Shield } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
@@ -148,6 +149,10 @@ export default function PitchReportPublicPage() {
               })}
             </div>
           </div>
+        )}
+
+        {report.batchStats?.students?.length > 0 && (
+          <StudentPitchList students={report.batchStats.students} />
         )}
 
         {/* Footer */}

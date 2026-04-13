@@ -4,6 +4,7 @@ import PitchReportHeader from "../components/pitchReport/PitchReportHeader";
 import NarrativeSections from "../components/pitchReport/NarrativeSections";
 import BatchHighlightCards from "../components/pitchReport/BatchHighlightCards";
 import ShareableLink from "../components/pitchReport/ShareableLink";
+import StudentPitchList from "../components/pitchReport/StudentPitchList";
 import { Clock, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function PitchReportPage() {
@@ -127,6 +128,10 @@ export default function PitchReportPage() {
                 })}
               </div>
             </div>
+          )}
+
+          {active?.batchStats?.students?.length > 0 && (
+            <StudentPitchList students={active.batchStats.students} />
           )}
         </>
       )}
