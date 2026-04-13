@@ -48,6 +48,11 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, default: "" },
     bio: { type: String, default: "" },
     skills: [{ type: String }],
+    metrics: {
+      githubRepos: { type: Number, default: 0 },
+      leetcodeSolved: { type: Number, default: 0 },
+      linkedinConnections: { type: Number, default: 0 },
+    },
   },
   {
     timestamps: true,
