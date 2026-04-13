@@ -38,7 +38,7 @@ function TPOProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  if (!["placement_officer", "admin"].includes(user.role)) return <Navigate to="/dashboard" replace />;
+  if (!["placement_officer", "admin"].includes(user.role)) return <Navigate to="/tpo" replace />;
   return children;
 }
 
