@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ErrorBoundary from "./components/ErrorBoundary";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import TPOLayout from "./components/layout/TPOLayout";
 import CompanyLayout from "./components/layout/CompanyLayout";
@@ -19,8 +20,9 @@ import CareerDnaQuestionsPage from "./pages/CareerDnaQuestionsPage";
 import CareerDnaReportPage from "./pages/CareerDnaReportPage";
 import CurriculumInsightPage from "./pages/CurriculumInsightPage";
 import ProfilePage from "./pages/ProfilePage";
-import SkillVerification from "./pages/SkillVerification";
-import MockInterviewPage from "./pages/MockInterviewPage";
+import SkillVerificationPage from "./pages/SkillVerificationPage";
+import InterviewerDashboard from "./pages/InterviewerDashboard";
+import InterviewRoom from "./pages/InterviewRoom";
 import DossierAnalyticsPage from "./pages/DossierAnalyticsPage";
 
 import TPODashboardPage from "./pages/TPODashboardPage";
@@ -40,6 +42,8 @@ function RoleBasedRedirect() {
     return <Navigate to="/tpo" replace />;
   if (user.role === "recruiter")
     return <Navigate to="/company/feedback" replace />;
+  if (user.role === "interviewer")
+    return <Navigate to="/interviewer" replace />;
   return <Navigate to="/dashboard" replace />;
 }
 
@@ -48,6 +52,15 @@ function TPOProtectedRoute({ children }) {
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
   if (!["placement_officer", "admin"].includes(user.role))
+    return <Navigate to="/dashboard" replace />;
+  return children;
+}
+
+function InterviewerProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!["interviewer", "admin"].includes(user.role))
     return <Navigate to="/dashboard" replace />;
   return children;
 }
@@ -63,73 +76,100 @@ function CompanyProtectedRoute({ children }) {
 
 const App = () => {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          {/* Public routes */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/pitch/:token" element={<PitchReportPublicPage />} />
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/pitch/:token" element={<PitchReportPublicPage />} />
 
-          {/* Role-based redirect after login */}
-          <Route path="/redirect" element={<RoleBasedRedirect />} />
+            {/* Role-based redirect after login */}
+            <Route path="/redirect" element={<RoleBasedRedirect />} />
 
-          {/* Student routes */}
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <DashboardLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<StudentDashboard />} />
-            <Route path="profile" element={<ProfilePage />} />
-            <Route path="career-dna" element={<CareerDnaPage />} />
+            {/* Student routes */}
             <Route
-              path="career-dna/questions"
-              element={<CareerDnaQuestionsPage />}
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<StudentDashboard />} />
+              <Route path="profile" element={<ProfilePage />} />
+              <Route path="career-dna" element={<CareerDnaPage />} />
+              <Route
+                path="career-dna/questions"
+                element={<CareerDnaQuestionsPage />}
+              />
+              <Route
+                path="career-dna/report"
+                element={<CareerDnaReportPage />}
+              />
+              <Route
+                path="skill-verification"
+                element={<SkillVerificationPage />}
+              />
+              <Route path="curriculum" element={<CurriculumInsightPage />} />
+              <Route path="reports" element={<DossierAnalyticsPage />} />
+            </Route>
+
+            {/* TPO routes */}
+            <Route
+              path="/tpo"
+              element={
+                <TPOProtectedRoute>
+                  <TPOLayout />
+                </TPOProtectedRoute>
+              }
+            >
+              <Route index element={<TPODashboardPage />} />
+              <Route path="companies" element={<PlacementCompaniesPage />} />
+              <Route path="pitch-report" element={<PitchReportPage />} />
+              <Route path="gap-report" element={<GapReportPage />} />
+            </Route>
+
+            {/* Interviewer routes */}
+            <Route
+              path="/interviewer"
+              element={
+                <InterviewerProtectedRoute>
+                  <DashboardLayout />
+                </InterviewerProtectedRoute>
+              }
+            >
+              <Route index element={<InterviewerDashboard />} />
+            </Route>
+            <Route
+              path="/interview/:requestId"
+              element={
+                <ProtectedRoute>
+                  <InterviewRoom />
+                </ProtectedRoute>
+              }
             />
-            <Route path="career-dna/report" element={<CareerDnaReportPage />} />
-            <Route path="skill-verification" element={<SkillVerification />} />
-            <Route path="curriculum" element={<CurriculumInsightPage />} />
-            <Route path="mock-interview" element={<MockInterviewPage />} />
-            <Route path="reports" element={<DossierAnalyticsPage />} />
-          </Route>
 
-          {/* TPO routes */}
-          <Route
-            path="/tpo"
-            element={
-              <TPOProtectedRoute>
-                <TPOLayout />
-              </TPOProtectedRoute>
-            }
-          >
-            <Route index element={<TPODashboardPage />} />
-            <Route path="companies" element={<PlacementCompaniesPage />} />
-            <Route path="pitch-report" element={<PitchReportPage />} />
-            <Route path="gap-report" element={<GapReportPage />} />
-          </Route>
+            {/* Company routes */}
+            <Route
+              path="/company"
+              element={
+                <CompanyProtectedRoute>
+                  <CompanyLayout />
+                </CompanyProtectedRoute>
+              }
+            >
+              <Route path="feedback" element={<CompanyFeedbackPage />} />
+            </Route>
 
-          {/* Company routes */}
-          <Route
-            path="/company"
-            element={
-              <CompanyProtectedRoute>
-                <CompanyLayout />
-              </CompanyProtectedRoute>
-            }
-          >
-            <Route path="feedback" element={<CompanyFeedbackPage />} />
-          </Route>
-
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Router>
-    </AuthProvider>
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Router>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 };
 
