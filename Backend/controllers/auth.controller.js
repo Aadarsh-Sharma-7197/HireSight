@@ -2,6 +2,7 @@ import { User } from "../models/user.model.js";
 import { z } from "zod";
 import bcrypt from "bcrypt";
 import generateToken from "../utils/generateToken.js";
+import { ActivityLog } from "../models/activityLog.model.js";
 
 const registerUser = async (req, res) => {
   const registerSchema = z.object({
@@ -107,12 +108,38 @@ const updateProfile = async (req, res) => {
     const user = await User.findById(req.user._id);
 
     if (user) {
+      // Update social links
       if (req.body.socialLinks) {
         user.socialLinks = {
           ...user.socialLinks,
           ...req.body.socialLinks,
         };
+
+        // Log social link activity
+        const links = Object.entries(req.body.socialLinks)
+          .filter(([_, value]) => value)
+          .map(([key]) => key);
+
+        if (links.length > 0) {
+          await ActivityLog.create({
+            userId: user._id,
+            activityType: "social_link_added",
+            title: `Updated ${links.join(", ")} profile(s)`,
+            description: `Connected ${links.length} social profile(s)`,
+            metadata: { links },
+          });
+        }
       }
+
+      // Update profile fields
+      if (req.body.name) user.name = req.body.name;
+      if (req.body.college !== undefined) user.college = req.body.college;
+      if (req.body.branch !== undefined) user.branch = req.body.branch;
+      if (req.body.year !== undefined) user.year = req.body.year;
+      if (req.body.semester !== undefined) user.semester = req.body.semester;
+      if (req.body.phone !== undefined) user.phone = req.body.phone;
+      if (req.body.bio !== undefined) user.bio = req.body.bio;
+      if (req.body.skills !== undefined) user.skills = req.body.skills;
 
       const updatedUser = await user.save();
 
@@ -122,6 +149,13 @@ const updateProfile = async (req, res) => {
         email: updatedUser.email,
         role: updatedUser.role,
         socialLinks: updatedUser.socialLinks,
+        college: updatedUser.college,
+        branch: updatedUser.branch,
+        year: updatedUser.year,
+        semester: updatedUser.semester,
+        phone: updatedUser.phone,
+        bio: updatedUser.bio,
+        skills: updatedUser.skills,
       });
     } else {
       res.status(404).json({ message: "User not found" });

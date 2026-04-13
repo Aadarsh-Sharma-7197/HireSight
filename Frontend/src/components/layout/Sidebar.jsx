@@ -1,10 +1,9 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
   LayoutDashboard,
   Dna,
   BadgeCheck,
-  MessageSquare,
   FileText,
   LogOut,
   ChevronLeft,
@@ -22,11 +21,6 @@ const sidebarLinks = [
     to: "/dashboard/skill-verification",
     icon: BadgeCheck,
   },
-  {
-    label: "Mock Interview",
-    to: "/dashboard/mock-interview",
-    icon: MessageSquare,
-  },
   { label: "Reports", to: "/dashboard/reports", icon: FileText },
 ];
 
@@ -34,6 +28,16 @@ export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Check if user is in CareerDNA questionnaire
+  const isCareerDnaActive =
+    location.pathname === "/dashboard/career-dna/questions";
+
+  // Hide sidebar during CareerDNA questionnaire
+  if (isCareerDnaActive) {
+    return null;
+  }
 
   const handleLogout = async () => {
     await logout();

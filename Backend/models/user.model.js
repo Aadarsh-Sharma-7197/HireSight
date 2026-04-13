@@ -41,6 +41,13 @@ const userSchema = new mongoose.Schema(
       linkedin: { type: String, default: "" },
       leetcode: { type: String, default: "" },
     },
+    college: { type: String, default: "" },
+    branch: { type: String, default: "" },
+    year: { type: Number, default: 1, min: 1, max: 4 },
+    semester: { type: Number, default: 1, min: 1, max: 8 },
+    phone: { type: String, default: "" },
+    bio: { type: String, default: "" },
+    skills: [{ type: String }],
     metrics: {
       githubRepos: { type: Number, default: 0 },
       leetcodeSolved: { type: Number, default: 0 },

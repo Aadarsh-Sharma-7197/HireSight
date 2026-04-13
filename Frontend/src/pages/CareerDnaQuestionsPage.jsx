@@ -1,10 +1,18 @@
-import { ArrowLeft, ArrowRight, Send, AlertCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Send,
+  AlertCircle,
+  XCircle,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import useCareerDna from "../hooks/useCareerDna";
 import QuestionCard from "../components/careerDna/QuestionCard";
 import ProgressBar from "../components/ui/ProgressBar";
 import Button from "../components/ui/Button";
 
 export default function CareerDnaQuestionsPage() {
+  const navigate = useNavigate();
   const {
     questions,
     loadingQuestions,
@@ -22,6 +30,16 @@ export default function CareerDnaQuestionsPage() {
     goPrev,
     submit,
   } = useCareerDna();
+
+  const handleQuit = () => {
+    if (
+      window.confirm(
+        "Are you sure you want to quit? Your progress will be lost.",
+      )
+    ) {
+      navigate("/dashboard/career-dna");
+    }
+  };
 
   if (loadingQuestions) {
     return (
@@ -47,8 +65,17 @@ export default function CareerDnaQuestionsPage() {
             <h1 className="font-mono text-text-light text-xs tracking-widest uppercase">
               Career DNA Assessment
             </h1>
-            <div className="px-2.5 py-0.5 bg-surface-secondary border border-border rounded-full text-[10px] font-mono text-text-lighter">
-              Question {currentStep + 1} / {totalQuestions}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleQuit}
+                className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-error hover:text-error/80 transition-colors"
+              >
+                <XCircle className="w-3.5 h-3.5" />
+                Quit
+              </button>
+              <div className="px-2.5 py-0.5 bg-surface-secondary border border-border rounded-full text-[10px] font-mono text-text-lighter">
+                Question {currentStep + 1} / {totalQuestions}
+              </div>
             </div>
           </div>
           <ProgressBar
@@ -103,7 +130,7 @@ export default function CareerDnaQuestionsPage() {
               icon={Send}
               className="py-1.5 px-4 text-sm"
             >
-              Generate Report
+              {submitting ? "Generating Report..." : "Generate Report"}
             </Button>
           ) : (
             <div className="flex items-center gap-3">

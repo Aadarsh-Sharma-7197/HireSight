@@ -3,6 +3,7 @@ import {
   analyzeCareerDna,
   generateDynamicQuestions,
 } from "../services/careerDnaChain.js";
+import { ActivityLog } from "../models/activityLog.model.js";
 
 const fallbackQuestions = [
   {
@@ -154,6 +155,18 @@ const submitAnswers = async (req, res) => {
     careerDna.report = report;
     careerDna.status = "completed";
     await careerDna.save();
+
+    // Log activity
+    await ActivityLog.create({
+      userId,
+      activityType: "career_dna_completed",
+      title: "Completed Career DNA Assessment",
+      description: `Primary Domain: ${report.domainFit?.primaryDomain} (${report.domainFit?.confidence}% confidence)`,
+      metadata: {
+        primaryDomain: report.domainFit?.primaryDomain,
+        confidence: report.domainFit?.confidence,
+      },
+    });
 
     res.status(200).json({ message: "Career DNA analysis complete.", report });
   } catch (error) {

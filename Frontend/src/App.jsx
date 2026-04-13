@@ -1,4 +1,9 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
@@ -15,6 +20,8 @@ import CareerDnaReportPage from "./pages/CareerDnaReportPage";
 import CurriculumInsightPage from "./pages/CurriculumInsightPage";
 import ProfilePage from "./pages/ProfilePage";
 import SkillVerification from "./pages/SkillVerification";
+import MockInterviewPage from "./pages/MockInterviewPage";
+import DossierAnalyticsPage from "./pages/DossierAnalyticsPage";
 
 import TPODashboardPage from "./pages/TPODashboardPage";
 import PitchReportPage from "./pages/PitchReportPage";
@@ -29,8 +36,10 @@ function RoleBasedRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role === "placement_officer" || user.role === "admin") return <Navigate to="/tpo" replace />;
-  if (user.role === "recruiter") return <Navigate to="/company/feedback" replace />;
+  if (user.role === "placement_officer" || user.role === "admin")
+    return <Navigate to="/tpo" replace />;
+  if (user.role === "recruiter")
+    return <Navigate to="/company/feedback" replace />;
   return <Navigate to="/dashboard" replace />;
 }
 
@@ -38,7 +47,8 @@ function TPOProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  if (!["placement_officer", "admin"].includes(user.role)) return <Navigate to="/tpo" replace />;
+  if (!["placement_officer", "admin"].includes(user.role))
+    return <Navigate to="/dashboard" replace />;
   return children;
 }
 
@@ -46,7 +56,8 @@ function CompanyProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  if (!["recruiter", "admin"].includes(user.role)) return <Navigate to="/dashboard" replace />;
+  if (!["recruiter", "admin"].includes(user.role))
+    return <Navigate to="/dashboard" replace />;
   return children;
 }
 
@@ -76,10 +87,15 @@ const App = () => {
             <Route index element={<StudentDashboard />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="career-dna" element={<CareerDnaPage />} />
-            <Route path="career-dna/questions" element={<CareerDnaQuestionsPage />} />
+            <Route
+              path="career-dna/questions"
+              element={<CareerDnaQuestionsPage />}
+            />
             <Route path="career-dna/report" element={<CareerDnaReportPage />} />
             <Route path="skill-verification" element={<SkillVerification />} />
             <Route path="curriculum" element={<CurriculumInsightPage />} />
+            <Route path="mock-interview" element={<MockInterviewPage />} />
+            <Route path="reports" element={<DossierAnalyticsPage />} />
           </Route>
 
           {/* TPO routes */}
