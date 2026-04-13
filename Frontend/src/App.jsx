@@ -6,6 +6,10 @@ import TPOLayout from "./components/layout/TPOLayout";
 import CompanyLayout from "./components/layout/CompanyLayout";
 
 import LandingPage from "./pages/LandingPages";
+import AboutPage from "./pages/AboutPage";
+import FeaturesPage from "./pages/FeaturesPage";
+import HeroPage from "./pages/HeroPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import StudentDashboard from "./pages/StudentDashboard";
@@ -57,6 +61,10 @@ const App = () => {
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<LandingPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/hero" element={<HeroPage />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/pitch/:token" element={<PitchReportPublicPage />} />
