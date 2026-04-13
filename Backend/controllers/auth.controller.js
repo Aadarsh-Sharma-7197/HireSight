@@ -3,13 +3,26 @@ import { z } from "zod";
 import bcrypt from "bcrypt";
 import generateToken from "../utils/generateToken.js";
 
-
 const registerUser = async (req, res) => {
   const registerSchema = z.object({
     name: z.string().min(3, "Name must be at least 3 characters"),
-    email: z.string().email("Invalid email").refine((val) => val.endsWith("@its.edu.in"), { message: "Only @its.edu.in emails are allowed" }),
+    email: z
+      .string()
+      .email("Invalid email")
+      .refine((val) => val.endsWith("@its.edu.in"), {
+        message: "Only @its.edu.in emails are allowed",
+      }),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    role: z.enum(["user", "admin", "student", "placement_officer", "recruiter", "interviewer"]).default("user")
+    role: z
+      .enum([
+        "user",
+        "admin",
+        "student",
+        "placement_officer",
+        "recruiter",
+        "interviewer",
+      ])
+      .default("user"),
   });
 
   try {
@@ -30,7 +43,7 @@ const registerUser = async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      role
+      role,
     });
 
     generateToken(res, user._id, user.role);
@@ -41,12 +54,10 @@ const registerUser = async (req, res) => {
       email: user.email,
       role: user.role,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
@@ -71,24 +82,53 @@ const loginUser = async (req, res) => {
 };
 
 const logoutUser = (req, res) => {
-  res.cookie('jwt', '', {
+  res.cookie("jwt", "", {
     httpOnly: true,
     expires: new Date(0),
   });
-  res.status(200).json({ message: 'Logged out successfully' });
+  res.status(200).json({ message: "Logged out successfully" });
 };
 
 const getProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('-password');
+    const user = await User.findById(req.user._id).select("-password");
     if (user) {
       res.json(user);
     } else {
-      res.status(404).json({ message: 'User not found' });
+      res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-export { registerUser, loginUser, logoutUser, getProfile };
+const updateProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (user) {
+      if (req.body.socialLinks) {
+        user.socialLinks = {
+          ...user.socialLinks,
+          ...req.body.socialLinks,
+        };
+      }
+
+      const updatedUser = await user.save();
+
+      res.json({
+        _id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        socialLinks: updatedUser.socialLinks,
+      });
+    } else {
+      res.status(404).json({ message: "User not found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export { registerUser, loginUser, logoutUser, getProfile, updateProfile };
