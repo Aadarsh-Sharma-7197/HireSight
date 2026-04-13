@@ -16,6 +16,7 @@ export default function TPODashboardPage() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [studentDetail, setStudentDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const fetchStats = async (domainFilter = "") => {
     setLoading(true);
@@ -27,6 +28,18 @@ export default function TPODashboardPage() {
       setStats(null);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSync = async () => {
+    setSyncing(true);
+    try {
+      await api.post("/placement/sync-metrics");
+      await fetchStats(domain); // Refresh to see new metrics
+    } catch (err) {
+      alert("Failed to sync metrics: " + (err.response?.data?.message || err.message));
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -70,14 +83,25 @@ export default function TPODashboardPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => fetchStats(domain)}
-          disabled={loading}
-          className="flex items-center gap-2 h-9 px-4 text-sm font-medium text-text-light bg-surface border border-border rounded-[var(--radius-lg)] hover:bg-surface-raised hover:text-text hover:border-border-strong transition-all duration-200 cursor-pointer disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleSync}
+            disabled={syncing || loading}
+            className="flex items-center gap-2 h-9 px-4 text-sm font-semibold text-white bg-linear-to-r from-feat-purple to-accent border border-accent/20 rounded-[var(--radius-lg)] hover:shadow-lg hover:shadow-accent/20 transition-all duration-200 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+            {syncing ? "Syncing Batch..." : "Sync Student Data"}
+          </button>
+
+          <button
+            onClick={() => fetchStats(domain)}
+            disabled={loading || syncing}
+            className="flex items-center gap-2 h-9 px-4 text-sm font-medium text-text-light bg-surface border border-border rounded-[var(--radius-lg)] hover:bg-surface-raised hover:text-text hover:border-border-strong transition-all duration-200 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* KPI cards */}

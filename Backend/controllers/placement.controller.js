@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import { getBatchStatsData } from "../services/tpoBatchAnalytics.service.js";
 import { generatePitchNarrative } from "../services/pitchNarrative.service.js";
 import { analyzeGapReport } from "../services/gapAnalysis.service.js";
+import { syncBatchMetrics } from "../services/studentMetrics.service.js";
 import { TpoReport } from "../models/tpoReport.model.js";
 import { CompanyFeedback } from "../models/companyFeedback.model.js";
 import { GapReport } from "../models/gapReport.model.js";
@@ -69,6 +70,7 @@ export const generatePitchReport = async (req, res) => {
         verifiedPercentage: stats.verifiedPercentage,
         avgReadiness: stats.avgReadiness,
         domainDistribution: stats.domainDistribution,
+        students: stats.students,
       },
       shareToken: token,
     });
@@ -163,5 +165,15 @@ export const getGapReport = async (req, res) => {
   } catch (err) {
     console.error("getGapReport Error:", err);
     res.status(500).json({ message: "Failed to fetch gap report." });
+  }
+};
+
+export const syncBatchMetricsData = async (req, res) => {
+  try {
+    const results = await syncBatchMetrics();
+    res.status(200).json({ message: "Sync complete", results });
+  } catch (err) {
+    console.error("Batch Sync Error:", err);
+    res.status(500).json({ message: "Failed to sync batch metrics." });
   }
 };

@@ -11,6 +11,7 @@ import {
   submitFeedback,
   triggerGapAnalysis,
   getGapReport,
+  syncBatchMetricsData,
 } from "../controllers/placement.controller.js";
 
 const router = express.Router();
@@ -44,5 +45,8 @@ router.post("/feedback", protect, isRecruiter, submitFeedback);
 // Gap report
 router.post("/gap-analysis", protect, isTPO, triggerGapAnalysis);
 router.get("/gap-report", protect, isTPO, getGapReport);
+
+// Sync metrics
+router.post('/sync-metrics', protect, isTPO, syncBatchMetricsData);
 
 export default router;
