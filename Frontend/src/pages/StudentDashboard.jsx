@@ -4,12 +4,10 @@ import { useAuth } from "../context/AuthContext";
 import {
   Dna,
   BadgeCheck,
-  MessageSquare,
   FileText,
   ArrowRight,
   CheckCircle2,
   Clock,
-  Search,
   Bell,
   MoreVertical,
   Activity,
@@ -23,44 +21,6 @@ import {
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
-
-const featureCards = [
-  {
-    icon: Dna,
-    title: "Career DNA Report",
-    description: "Cognitive mapping & automated domain alignment.",
-    to: "/dashboard/career-dna",
-    badge: "Available",
-    colorClass: "group-hover:text-accent group-hover:bg-accent-subtle",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Skill Verification",
-    description: "Empirical skill validation through isolated challenges.",
-    to: "/dashboard/skill-verification",
-    badge: "Coming Soon",
-    colorClass: "group-hover:text-blue-500 group-hover:bg-blue-500/10",
-    comingSoon: true,
-  },
-  {
-    icon: MessageSquare,
-    title: "Mock Interview",
-    description: "Dynamic neural-driven technical interview simulation.",
-    to: "/dashboard/mock-interview",
-    badge: "Coming Soon",
-    colorClass: "group-hover:text-amber-500 group-hover:bg-amber-500/10",
-    comingSoon: true,
-  },
-  {
-    icon: FileText,
-    title: "Dossier & Analytics",
-    description: "Exportable progress reports and gap analysis.",
-    to: "/dashboard/reports",
-    badge: "Coming Soon",
-    colorClass: "group-hover:text-purple-500 group-hover:bg-purple-500/10",
-    comingSoon: true,
-  },
-];
 
 function ConnectedProfiles({ api, user, setUser }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -251,7 +211,12 @@ function ConnectedProfiles({ api, user, setUser }) {
           <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
             {links.github ? (
               <>
-                <a href={`https://github.com/${links.github}`} target="_blank" rel="noreferrer" className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20">
+                <a
+                  href={`https://github.com/${links.github}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20"
+                >
                   <ArrowRight className="w-3 h-3 -rotate-45" />
                 </a>
                 {githubData?.avatar_url ? (
@@ -275,17 +240,23 @@ function ConnectedProfiles({ api, user, setUser }) {
                       <span className="font-bold text-text text-sm">
                         {githubData.public_repos}
                       </span>
-                      <span className="text-[10px] uppercase tracking-wider opacity-80">Repos</span>
+                      <span className="text-[10px] uppercase tracking-wider opacity-80">
+                        Repos
+                      </span>
                     </div>
                     <div className="flex flex-col items-center">
                       <span className="font-bold text-text text-sm">
                         {githubData.followers}
                       </span>
-                      <span className="text-[10px] uppercase tracking-wider opacity-80">Followers</span>
+                      <span className="text-[10px] uppercase tracking-wider opacity-80">
+                        Followers
+                      </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-2 text-xs text-text-light font-mono px-3 py-1 bg-surface-secondary rounded border border-border">Linked</div>
+                  <div className="mt-2 text-xs text-text-light font-mono px-3 py-1 bg-surface-secondary rounded border border-border">
+                    Linked
+                  </div>
                 )}
                 <a
                   href={`https://github.com/${links.github}`}
@@ -307,7 +278,12 @@ function ConnectedProfiles({ api, user, setUser }) {
           <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
             {links.linkedin ? (
               <>
-                <a href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`} target="_blank" rel="noreferrer" className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20">
+                <a
+                  href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20"
+                >
                   <ArrowRight className="w-3 h-3 -rotate-45" />
                 </a>
                 <div className="w-12 h-12 rounded-full bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center mb-3">
@@ -318,7 +294,8 @@ function ConnectedProfiles({ api, user, setUser }) {
                   {links.linkedin}
                 </p>
                 <div className="mt-2 text-[10px] text-text-light font-mono px-3 py-1 bg-surface-secondary rounded-full border border-border flex items-center gap-1.5 uppercase font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Identity Linked
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>{" "}
+                  Identity Linked
                 </div>
                 <a
                   href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`}
@@ -340,7 +317,12 @@ function ConnectedProfiles({ api, user, setUser }) {
           <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
             {links.leetcode ? (
               <>
-                <a href={`https://leetcode.com/${links.leetcode}`} target="_blank" rel="noreferrer" className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20">
+                <a
+                  href={`https://leetcode.com/${links.leetcode}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20"
+                >
                   <ArrowRight className="w-3 h-3 -rotate-45" />
                 </a>
                 <div className="w-12 h-12 rounded-full bg-[#FFA116]/10 text-[#FFA116] flex items-center justify-center mb-3">
@@ -371,7 +353,9 @@ function ConnectedProfiles({ api, user, setUser }) {
                   </div>
                 ) : (
                   <div className="mt-2 text-xs text-text-light font-mono px-3 py-1 bg-surface-secondary rounded border border-border">
-                    {leetcodeData ? "User data hidden/invalid" : "Loading stats..."}
+                    {leetcodeData
+                      ? "User data hidden/invalid"
+                      : "Loading stats..."}
                   </div>
                 )}
                 <a
@@ -399,6 +383,8 @@ export default function StudentDashboard() {
   const { user, api } = useAuth();
   const [dnaStatus, setDnaStatus] = useState(null);
   const [domainSummary, setDomainSummary] = useState(null);
+  const [dashboardStats, setDashboardStats] = useState(null);
+  const [localUser, setLocalUser] = useState(user);
 
   useEffect(() => {
     const checkDna = async () => {
@@ -424,27 +410,48 @@ export default function StudentDashboard() {
     checkDna();
   }, [api]);
 
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const { data } = await api.get("/dossier/stats");
+        setDashboardStats(data.stats);
+      } catch (err) {
+        console.error("Failed to fetch dashboard stats:", err);
+      }
+    };
+    fetchStats();
+  }, [api]);
+
   const stats = [
     {
       label: "Career DNA",
-      value: dnaStatus === "completed" ? "Synchronized" : "Pending",
-      icon: dnaStatus === "completed" ? CheckCircle2 : Clock,
-      active: true,
+      value: dashboardStats?.careerDna?.completed ? "Synchronized" : "Pending",
+      icon: dashboardStats?.careerDna?.completed ? CheckCircle2 : Clock,
+      active: dashboardStats?.careerDna?.completed || false,
     },
     {
-      label: "Skills Verified",
-      value: "—",
-      icon: BadgeCheck,
+      label: "Curriculum",
+      value: dashboardStats?.curriculumInsight?.completed
+        ? "Analyzed"
+        : "Pending",
+      icon: dashboardStats?.curriculumInsight?.completed ? CheckCircle2 : Clock,
+      active: dashboardStats?.curriculumInsight?.completed || false,
     },
     {
-      label: "Simulations",
-      value: "—",
-      icon: MessageSquare,
+      label: "Activities",
+      value: dashboardStats?.recentActivities?.length
+        ? `${dashboardStats.recentActivities.length} Logged`
+        : "—",
+      icon: Activity,
+      active: dashboardStats?.recentActivities?.length > 0,
     },
     {
       label: "Readiness Index",
-      value: "N/A",
+      value: dashboardStats?.readinessScore
+        ? `${dashboardStats.readinessScore}%`
+        : "N/A",
       icon: FileText,
+      active: dashboardStats?.readinessScore > 0,
     },
   ];
 
@@ -453,18 +460,6 @@ export default function StudentDashboard() {
       <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
         {/* MAIN COLUMN */}
         <div className="flex flex-col">
-          {/* Top Nav (Mocked) */}
-          <div className="flex items-center justify-between mb-8">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-lighter" />
-              <input
-                type="text"
-                placeholder="Search subsystems..."
-                className="w-full bg-surface-secondary border border-border rounded-full pl-10 pr-4 py-2 text-sm text-text focus:outline-none focus:border-text transition-colors"
-              />
-            </div>
-          </div>
-
           {/* Hero Banner */}
           <div className="bg-white border border-border rounded-2xl p-6 sm:p-7 text-text mb-8 relative overflow-hidden">
             {/* Subtle light flares */}
@@ -530,59 +525,11 @@ export default function StudentDashboard() {
             ))}
           </div>
 
-          {/* Section label */}
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-text font-display">
-              Action Subsystems
-            </h2>
-          </div>
-
-          {/* Feature cards layout */}
-          <div className="grid sm:grid-cols-2 gap-4">
-            {featureCards
-              .filter((f) => f.title !== "Career DNA Report")
-              .map((card, i) => (
-                <div key={i}>
-                  <div className="group border border-border bg-surface rounded-2xl p-5 hover:border-text/20 transition-all duration-300 cursor-pointer overflow-hidden flex flex-col h-full relative">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-transparent group-hover:bg-accent transition-colors duration-300" />
-
-                    <div className="flex items-center justify-between mb-4">
-                      <div
-                        className={`w-10 h-10 rounded-lg bg-surface-secondary border border-border flex items-center justify-center shrink-0 transition-all duration-300 ${card.colorClass}`}
-                      >
-                        <card.icon className="w-5 h-5" />
-                      </div>
-                      <Badge
-                        variant="neutral"
-                        className="bg-surface-secondary border-none text-[0.65rem] py-0.5 px-2"
-                      >
-                        {card.badge}
-                      </Badge>
-                    </div>
-
-                    <h3 className="font-semibold text-text mb-1">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs text-text-light mb-6 flex-1">
-                      {card.description}
-                    </p>
-
-                    <Link
-                      to={card.to}
-                      className={`w-full flex items-center justify-center gap-2 py-2 rounded-lg border text-sm font-medium transition-all duration-300 ${
-                        card.comingSoon
-                          ? "border-transparent text-text-lighter bg-surface-secondary pointer-events-none"
-                          : "border-border text-text hover:bg-text hover:text-surface"
-                      }`}
-                    >
-                      Access <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-          </div>
-
-          <ConnectedProfiles api={api} user={user} setUser={(user) => {}} />
+          <ConnectedProfiles
+            api={api}
+            user={localUser}
+            setUser={setLocalUser}
+          />
 
           {/* Lower section table placeholder */}
           <div className="mt-10">
@@ -590,16 +537,50 @@ export default function StudentDashboard() {
               <h2 className="text-lg font-semibold text-text font-display">
                 Your Activity
               </h2>
-              <span className="text-xs text-accent font-medium cursor-pointer">
+              <Link
+                to="/dashboard/reports"
+                className="text-xs text-accent font-medium cursor-pointer hover:underline"
+              >
                 See all
-              </span>
+              </Link>
             </div>
-            <div className="w-full border border-border rounded-xl bg-surface p-6 flex flex-col items-center justify-center text-center min-h-37.5">
-              <Activity className="w-6 h-6 text-text-lighter mb-2" />
-              <p className="text-sm text-text-light">
-                No recent activity found.
-              </p>
-            </div>
+            {!dashboardStats?.recentActivities ||
+            dashboardStats.recentActivities.length === 0 ? (
+              <div className="w-full border border-border rounded-xl bg-surface p-6 flex flex-col items-center justify-center text-center min-h-37.5">
+                <Activity className="w-6 h-6 text-text-lighter mb-2" />
+                <p className="text-sm text-text-light">
+                  No recent activity found. Start with Career DNA!
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {dashboardStats.recentActivities
+                  .slice(0, 5)
+                  .map((activity, i) => (
+                    <div
+                      key={i}
+                      className="flex items-start gap-4 p-4 bg-surface border border-border rounded-xl"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
+                        <Activity className="w-5 h-5 text-accent" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-semibold text-text text-sm">
+                          {activity.title}
+                        </p>
+                        {activity.description && (
+                          <p className="text-xs text-text-light mt-1">
+                            {activity.description}
+                          </p>
+                        )}
+                        <p className="text-xs text-text-lighter mt-1">
+                          {new Date(activity.date).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -630,14 +611,14 @@ export default function StudentDashboard() {
           </div>
 
           <div className="flex flex-col items-center mb-8">
-            {/* Placeholder for Circular Chart */}
+            {/* Circular Chart */}
             <div className="w-32 h-32 rounded-full border-[6px] border-surface-secondary border-t-accent border-r-accent flex items-center justify-center mb-4 relative">
               <div className="absolute -top-1 -right-1 bg-accent text-white text-[10px] font-bold px-1.5 rounded-full border-2 border-surface">
-                32%
+                {dashboardStats?.readinessScore || 0}%
               </div>
               <div className="w-20 h-20 bg-surface border border-border rounded-full flex items-center justify-center">
                 <span className="text-2xl font-bold font-mono text-text">
-                  32%
+                  {dashboardStats?.readinessScore || 0}%
                 </span>
               </div>
             </div>
@@ -648,7 +629,11 @@ export default function StudentDashboard() {
               </span>
             </h4>
             <p className="text-xs text-text-light text-center px-4">
-              Continue your readiness to achieve your target!
+              {dashboardStats?.readinessScore >= 70
+                ? "Great progress! Keep it up!"
+                : dashboardStats?.readinessScore >= 40
+                  ? "You're making progress. Keep going!"
+                  : "Start your assessments to boost readiness!"}
             </p>
           </div>
 
@@ -670,29 +655,59 @@ export default function StudentDashboard() {
           </div>
 
           <div className="flex flex-col gap-3">
-            {[1, 2, 3].map((_, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between p-3 border border-border rounded-xl"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-surface-secondary flex items-center justify-center">
-                    <Users className="w-4 h-4 text-text-lighter" />
+            {dashboardStats?.careerDna?.primaryDomain ? (
+              <>
+                <div className="flex items-center justify-between p-3 border border-border rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-surface-secondary flex items-center justify-center">
+                      <Users className="w-4 h-4 text-text-lighter" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-text mt-1">
+                        {dashboardStats.careerDna.primaryDomain}
+                      </p>
+                      <p className="text-[10px] text-text-light uppercase tracking-widest font-mono">
+                        Your Primary Domain
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-text mt-1">
-                      Domain Architect
-                    </p>
-                    <p className="text-[10px] text-text-light uppercase tracking-widest font-mono">
-                      System Design
-                    </p>
-                  </div>
+                  <span className="text-xs font-semibold text-accent border border-accent/20 bg-accent/5 px-2 py-1 rounded-lg">
+                    {dashboardStats.careerDna.confidence}%
+                  </span>
                 </div>
-                <span className="text-xs font-semibold text-accent border border-accent/20 bg-accent/5 px-2 py-1 rounded-lg">
-                  Follow
-                </span>
+                {dashboardStats.careerDna.secondaryDomains
+                  ?.slice(0, 2)
+                  .map((domain, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-between p-3 border border-border rounded-xl"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-surface-secondary flex items-center justify-center">
+                          <Users className="w-4 h-4 text-text-lighter" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-text mt-1">
+                            {domain}
+                          </p>
+                          <p className="text-[10px] text-text-light uppercase tracking-widest font-mono">
+                            Alternative Path
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs font-semibold text-text-lighter border border-border bg-surface-secondary px-2 py-1 rounded-lg">
+                        Explore
+                      </span>
+                    </div>
+                  ))}
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-sm text-text-lighter">
+                  Complete Career DNA to see suggested paths
+                </p>
               </div>
-            ))}
+            )}
           </div>
         </div>
       </div>
