@@ -115,11 +115,13 @@ const fallbackQuestions = [
 
 const getQuestions = async (req, res) => {
   try {
-    const questions = await generateDynamicQuestions();
-    res.status(200).json({ questions });
-  } catch (error) {
-    console.error("Falling back to static questions:", error);
+    // Return static questions directly
     res.status(200).json({ questions: fallbackQuestions });
+  } catch (error) {
+    console.error("Error returning static questions:", error);
+    res
+      .status(500)
+      .json({ message: "Failed to fetch questions.", error: error.message });
   }
 };
 
@@ -157,11 +159,9 @@ const submitAnswers = async (req, res) => {
   } catch (error) {
     console.error("====== CRITICAL CAREER DNA SUBMISSION ERROR ======");
     console.error(error);
-    res
-      .status(500)
-      .json({
-        message: error.message || "Analysis failed due to backend error.",
-      });
+    res.status(500).json({
+      message: error.message || "Analysis failed due to backend error.",
+    });
   }
 };
 
@@ -181,13 +181,11 @@ const getReport = async (req, res) => {
       return res
         .status(202)
         .json({ message: "Analysis in progress.", status: "pending" });
-    res
-      .status(200)
-      .json({
-        report: careerDna.report,
-        answeredAt: careerDna.createdAt,
-        status: careerDna.status,
-      });
+    res.status(200).json({
+      report: careerDna.report,
+      answeredAt: careerDna.createdAt,
+      status: careerDna.status,
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

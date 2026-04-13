@@ -14,6 +14,12 @@ import {
   MoreVertical,
   Activity,
   Users,
+  Github,
+  Linkedin,
+  Code2,
+  Edit2,
+  Check,
+  X,
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
@@ -55,6 +61,339 @@ const featureCards = [
     comingSoon: true,
   },
 ];
+
+function ConnectedProfiles({ api, user, setUser }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [links, setLinks] = useState({
+    github: user?.socialLinks?.github || "",
+    linkedin: user?.socialLinks?.linkedin || "",
+    leetcode: user?.socialLinks?.leetcode || "",
+  });
+
+  const [githubData, setGithubData] = useState(null);
+  const [leetcodeData, setLeetcodeData] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (user?.socialLinks) {
+      setLinks({
+        github: user.socialLinks.github || "",
+        linkedin: user.socialLinks.linkedin || "",
+        leetcode: user.socialLinks.leetcode || "",
+      });
+    }
+  }, [user]);
+
+  useEffect(() => {
+    const fetchGithub = async () => {
+      if (!links.github) {
+        setGithubData(null);
+        return;
+      }
+      try {
+        const res = await fetch(`https://api.github.com/users/${links.github}`);
+        if (res.ok) {
+          const data = await res.json();
+          setGithubData(data);
+        } else {
+          setGithubData(null);
+        }
+      } catch {
+        setGithubData(null);
+      }
+    };
+    fetchGithub();
+  }, [links.github, isEditing]);
+
+  useEffect(() => {
+    const fetchLeetcode = async () => {
+      if (!links.leetcode) {
+        setLeetcodeData(null);
+        return;
+      }
+      try {
+        const res = await fetch(
+          `https://leetcode-stats-api.herokuapp.com/${links.leetcode}`,
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === "success") {
+            setLeetcodeData(data);
+          } else {
+            setLeetcodeData(null);
+          }
+        } else {
+          setLeetcodeData(null);
+        }
+      } catch {
+        setLeetcodeData(null);
+      }
+    };
+    fetchLeetcode();
+  }, [links.leetcode, isEditing]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const { data } = await api.put("/auth/profile", { socialLinks: links });
+      if (setUser) setUser(data); // update global context if possible, or just local
+      setIsEditing(false);
+    } catch (error) {
+      console.error("Failed to update profile", error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mt-10">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold text-text font-display">
+          Linked Profiles
+        </h2>
+        {!isEditing ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsEditing(true)}
+            icon={Edit2}
+            className="py-1 px-2 text-xs"
+          >
+            Edit Connections
+          </Button>
+        ) : (
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsEditing(false)}
+              icon={X}
+              className="py-1 px-2 text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleSave}
+              loading={saving}
+              icon={Check}
+              className="py-1 px-2 text-xs"
+            >
+              Save
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {isEditing ? (
+        <div className="grid gap-4 bg-surface border border-border rounded-2xl p-5">
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-1 block">
+                GitHub Username
+              </label>
+              <div className="flex items-center bg-bg border border-border rounded-lg overflow-hidden">
+                <div className="px-3 py-2 text-text-lighter border-r border-border bg-surface">
+                  <Github className="w-4 h-4" />
+                </div>
+                <input
+                  value={links.github}
+                  onChange={(e) =>
+                    setLinks({ ...links, github: e.target.value })
+                  }
+                  placeholder="e.g. torvalds"
+                  className="flex-1 bg-transparent px-3 py-2 text-sm text-text outline-none focus:bg-surface-secondary"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-1 block">
+                LinkedIn Username
+              </label>
+              <div className="flex items-center bg-bg border border-border rounded-lg overflow-hidden">
+                <div className="px-3 py-2 text-text-lighter border-r border-border bg-surface">
+                  <Linkedin className="w-4 h-4" />
+                </div>
+                <input
+                  value={links.linkedin}
+                  onChange={(e) =>
+                    setLinks({ ...links, linkedin: e.target.value })
+                  }
+                  placeholder="e.g. in/johndoe"
+                  className="flex-1 bg-transparent px-3 py-2 text-sm text-text outline-none focus:bg-surface-secondary"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-1 block">
+                LeetCode Username
+              </label>
+              <div className="flex items-center bg-bg border border-border rounded-lg overflow-hidden">
+                <div className="px-3 py-2 text-text-lighter border-r border-border bg-surface">
+                  <Code2 className="w-4 h-4" />
+                </div>
+                <input
+                  value={links.leetcode}
+                  onChange={(e) =>
+                    setLinks({ ...links, leetcode: e.target.value })
+                  }
+                  placeholder="e.g. johndoe"
+                  className="flex-1 bg-transparent px-3 py-2 text-sm text-text outline-none focus:bg-surface-secondary"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* GITHUB */}
+          <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
+            {links.github ? (
+              <>
+                <a href={`https://github.com/${links.github}`} target="_blank" rel="noreferrer" className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20">
+                  <ArrowRight className="w-3 h-3 -rotate-45" />
+                </a>
+                {githubData?.avatar_url ? (
+                  <img
+                    src={githubData.avatar_url}
+                    alt="github avatar"
+                    className="w-12 h-12 rounded-full mb-3 border border-border"
+                  />
+                ) : (
+                  <Github className="w-8 h-8 text-text mb-3" />
+                )}
+                <h4 className="font-semibold text-text">
+                  {githubData?.name || links.github}
+                </h4>
+                <p className="text-text-lighter text-xs mb-2">
+                  @{links.github}
+                </p>
+                {githubData ? (
+                  <div className="flex gap-4 mt-2 text-xs text-text-light font-mono">
+                    <div className="flex flex-col items-center">
+                      <span className="font-bold text-text text-sm">
+                        {githubData.public_repos}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider opacity-80">Repos</span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="font-bold text-text text-sm">
+                        {githubData.followers}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider opacity-80">Followers</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-2 text-xs text-text-light font-mono px-3 py-1 bg-surface-secondary rounded border border-border">Linked</div>
+                )}
+                <a
+                  href={`https://github.com/${links.github}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="absolute inset-0 z-10"
+                />
+              </>
+            ) : (
+              <>
+                <Github className="w-8 h-8 text-text-lighter mb-3 opacity-50" />
+                <h4 className="font-medium text-text-lighter mb-1">GitHub</h4>
+                <p className="text-xs text-text-lighter/60">Not connected</p>
+              </>
+            )}
+          </div>
+
+          {/* LINKEDIN */}
+          <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
+            {links.linkedin ? (
+              <>
+                <a href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`} target="_blank" rel="noreferrer" className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20">
+                  <ArrowRight className="w-3 h-3 -rotate-45" />
+                </a>
+                <div className="w-12 h-12 rounded-full bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center mb-3">
+                  <Linkedin className="w-6 h-6" />
+                </div>
+                <h4 className="font-semibold text-text">LinkedIn Profile</h4>
+                <p className="text-text-lighter text-xs mb-2 truncate max-w-full px-2">
+                  {links.linkedin}
+                </p>
+                <div className="mt-2 text-[10px] text-text-light font-mono px-3 py-1 bg-surface-secondary rounded-full border border-border flex items-center gap-1.5 uppercase font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Identity Linked
+                </div>
+                <a
+                  href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="absolute inset-0 z-10"
+                />
+              </>
+            ) : (
+              <>
+                <Linkedin className="w-8 h-8 text-text-lighter mb-3 opacity-50" />
+                <h4 className="font-medium text-text-lighter mb-1">LinkedIn</h4>
+                <p className="text-xs text-text-lighter/60">Not connected</p>
+              </>
+            )}
+          </div>
+
+          {/* LEETCODE */}
+          <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
+            {links.leetcode ? (
+              <>
+                <a href={`https://leetcode.com/${links.leetcode}`} target="_blank" rel="noreferrer" className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20">
+                  <ArrowRight className="w-3 h-3 -rotate-45" />
+                </a>
+                <div className="w-12 h-12 rounded-full bg-[#FFA116]/10 text-[#FFA116] flex items-center justify-center mb-3">
+                  <Code2 className="w-6 h-6" />
+                </div>
+                <h4 className="font-semibold text-text">{links.leetcode}</h4>
+                <p className="text-text-lighter text-xs mb-2">LeetCode Core</p>
+                {leetcodeData && leetcodeData.status !== "error" ? (
+                  <div className="flex gap-2 mt-2 text-[10px] text-text-light font-mono bg-surface-secondary rounded p-1.5 border border-border w-full justify-between px-2 uppercase tracking-wide">
+                    <div className="flex flex-col items-center border-r border-border pr-2 w-1/3">
+                      <div className="font-bold text-[#00B8A3] text-sm">
+                        {leetcodeData.easySolved || 0}
+                      </div>
+                      Easy
+                    </div>
+                    <div className="flex flex-col items-center border-r border-border pr-2 w-1/3">
+                      <div className="font-bold text-[#FFC01E] text-sm">
+                        {leetcodeData.mediumSolved || 0}
+                      </div>
+                      Med
+                    </div>
+                    <div className="flex flex-col items-center w-1/3">
+                      <div className="font-bold text-[#FF375F] text-sm">
+                        {leetcodeData.hardSolved || 0}
+                      </div>
+                      Hard
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-2 text-xs text-text-light font-mono px-3 py-1 bg-surface-secondary rounded border border-border">
+                    {leetcodeData ? "User data hidden/invalid" : "Loading stats..."}
+                  </div>
+                )}
+                <a
+                  href={`https://leetcode.com/${links.leetcode}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="absolute inset-0 z-10"
+                />
+              </>
+            ) : (
+              <>
+                <Code2 className="w-8 h-8 text-text-lighter mb-3 opacity-50" />
+                <h4 className="font-medium text-text-lighter mb-1">LeetCode</h4>
+                <p className="text-xs text-text-lighter/60">Not connected</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function StudentDashboard() {
   const { user, api } = useAuth();
@@ -242,6 +581,8 @@ export default function StudentDashboard() {
                 </div>
               ))}
           </div>
+
+          <ConnectedProfiles api={api} user={user} setUser={(user) => {}} />
 
           {/* Lower section table placeholder */}
           <div className="mt-10">
