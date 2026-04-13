@@ -128,9 +128,9 @@ Return ONLY valid JSON (no markdown code blocks):
   "potentialRoles": ["job role 1", "job role 2", "job role 3"],
   "marketOutlook": "1-2 sentence industry demand perspective for these roles",
   "reasoning": "3-4 sentences explaining why this domain fits",
-  "roadmap": [{{ "title": "string", "description": "1-2 sentence step" }}]
+  "roadmap": [{{ "timeframe": "string (e.g. Month 1-2, Month 3-4, etc.)", "title": "string", "description": "1-2 sentence step" }}]
 }}
-Roadmap should have 5-6 practical steps forming a 4-week learning plan.
+Roadmap should be a HIGHLY REALISTIC 6-month foundational action plan. Space out learning intelligently. Start from absolute basics (Month 1-2). Do not suggest learning complete stacks or building major projects within a few weeks. Focus on pacing. Return exactly 3 or 4 phased steps in the roadmap array.
 `);
 
 export async function analyzeCareerDna(answers) {
@@ -199,28 +199,27 @@ export async function analyzeCareerDna(answers) {
         "Technical Lead",
       ],
       marketOutlook:
-        "Full-stack engineers with strong systems design fundamentals remain highly sought-after, particularly in scaling startups and robust enterprise tech teams.",
+        "The demand for full-stack developers remains exceptionally strong as companies look for versatile engineers capable of understanding both user experience and underlying architecture.",
       reasoning:
-        "Your preference for building from scratch and your comfort with ambiguity make you a strong fit for full-stack engineering. You enjoy the satisfaction of tracing logic bugs but also care deeply about end-user impact.",
+        "Your assessment highlights a strong preference for seeing how systems connect end-to-end. You enjoy structured backend logic as much as you appreciate visual UI feedback.",
       roadmap: [
         {
-          title: "Frontend Architecture",
+          timeframe: "Months 1-2",
+          title: "Web Foundations",
           description:
-            "Deep dive into React state management and component composition.",
+            "Learn how a basic web page is structured using HTML, CSS, and basic JavaScript. Build a static 'About Me' portfolio page.",
         },
         {
-          title: "Backend Scaling",
+          timeframe: "Months 3-4",
+          title: "Frontend Frameworks & Version Control",
           description:
-            "Design an API with proper caching and database indexing.",
+            "Learn Git basics and explore a popular frontend framework like React or Vue. Start building simple interactive components.",
         },
         {
-          title: "System Design",
-          description: "Study load balancing and microservices architecture.",
-        },
-        {
-          title: "Mock Interview",
+          timeframe: "Months 5-6",
+          title: "Backend Intro & Databases",
           description:
-            "Schedule a technical mock interview with focusing on a full-stack project.",
+            "Understand basic server operations using Node.js or Python and connect a simple app to a database.",
         },
       ],
     };
