@@ -16,6 +16,8 @@ Feedback Data:
 {feedbackData}
 
 Identify failure patterns across dimensions: technical depth, communication, problem solving, and attitude.
+Also compare the findings to current market requirements for entry-level and early-career placements in software, analytics, cloud, and engineering roles.
+Describe how student readiness compares with what recruiters are currently looking for, and highlight the most important gaps against today's market demand.
 Output ONLY valid JSON (no markdown):
 {{
   "summary": "2-3 sentences describing overall performance patterns across companies",
@@ -25,6 +27,7 @@ Output ONLY valid JSON (no markdown):
     "problemSolving": <average score 1-5 as a number>,
     "attitude": <average score 1-5 as a number>
   }},
+  "marketComparison": "A concise comparison of student strengths/gaps against current market expectations",
   "topGaps": [
     {{ "gap": "specific gap identified", "recommendation": "actionable fix for next batch" }},
     {{ "gap": "specific gap identified", "recommendation": "actionable fix for next batch" }},
@@ -59,6 +62,7 @@ export async function analyzeGapReport(feedbacks) {
     return {
       summary: `Analysis of ${feedbacks.length} company feedback entries shows room for improvement in ${weakest} skills. Students generally showed positive attitude but need technical depth enhancement.`,
       dimensionScores: avgScores,
+      marketComparison: "Current market requirements are demanding stronger technical depth, practical problem solving, and familiarity with modern development workstreams. Communication and attitude are acceptable, but students should better align with recruiter expectations for clarity, teamwork, and delivery readiness.",
       topGaps: [
         { gap: "Technical depth in domain-specific questions", recommendation: "Add more hands-on project work and code reviews to the curriculum." },
         { gap: "Communication clarity under pressure", recommendation: "Conduct weekly mock GDs and presentation practice sessions." },

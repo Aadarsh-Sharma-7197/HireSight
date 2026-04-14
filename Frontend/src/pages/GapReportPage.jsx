@@ -82,12 +82,11 @@ export default function GapReportPage() {
         />
       ) : (
         <>
-          <FailurePatternCharts
-            dimensionScores={report.analysis?.dimensionScores}
-          />
+          <FailurePatternCharts dimensionScores={report.analysis?.dimensionScores} />
           <GapFindings
             gaps={report.analysis?.topGaps}
             summary={report.analysis?.summary}
+            marketComparison={report.analysis?.marketComparison}
           />
         </>
       )}

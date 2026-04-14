@@ -1,4 +1,4 @@
-import { X, Dna, Trophy, Map, Brain, ExternalLink } from "lucide-react";
+import { X, Dna, Trophy, Map, Brain, ExternalLink, BadgeCheck } from "lucide-react";
 import { clsx } from "clsx";
 
 function SectionHeader({ icon: Icon, label, color }) {
