@@ -5,16 +5,18 @@ export default function DashboardLayout() {
   const location = useLocation();
   const isInterviewerPage = location.pathname.startsWith("/interviewer");
 
+  if (isInterviewerPage) {
+    return <Outlet />;
+  }
+
   return (
     <div className="flex min-h-screen bg-bg">
-      {!isInterviewerPage && <Sidebar />}
+      <Sidebar />
       <main
         id="main-content"
-        className={`flex-1 overflow-y-auto ${isInterviewerPage ? "w-full" : ""}`}
+        className="flex-1 overflow-y-auto"
       >
-        <div
-          className={`${isInterviewerPage ? "w-full" : "max-w-[72rem] mx-auto px-6 lg:px-8 py-8"}`}
-        >
+        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8">
           <Outlet />
         </div>
       </main>

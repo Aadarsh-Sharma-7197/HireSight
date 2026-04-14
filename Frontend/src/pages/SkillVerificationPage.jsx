@@ -95,6 +95,7 @@ const TIME_SLOTS = [
 ];
 
 // Animated Counter Component
+// eslint-disable-next-line no-unused-vars
 function AnimatedCounter({ value, label, icon: Icon, color }) {
   return (
     <Card className="border border-border hover:border-accent/20 transition-all duration-300 hover:-translate-y-0.5">
@@ -579,7 +580,7 @@ function BadgeCard({ badge }) {
     >
       <div className="p-5">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent to-primary-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+          <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-accent to-primary-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
             <Award className="w-7 h-7 text-white" />
           </div>
           <div className="flex-1 min-w-0">
@@ -626,7 +627,7 @@ function BadgesShowcase({ badges }) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
+          <div className="w-12 h-12 rounded-xl bg-linear-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
             <Trophy className="w-6 h-6 text-white" />
           </div>
           <div>
