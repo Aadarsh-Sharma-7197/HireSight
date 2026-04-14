@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import Button from '../ui/Button';
 
 const navLinks = [
-  { label: 'Features', href: '/#features' },
-  { label: 'How It Works', href: '/#how-it-works' },
-  { label: 'About', href: '/#about' },
+  { label: 'Product', href: '/features', hasDropdown: true },
+  { label: 'Solution', href: '/how-it-works', hasDropdown: true },
+  { label: 'Resources', href: '/about', hasDropdown: true },
+  { label: 'Pricing', href: '/pricing', hasDropdown: false },
 ];
 
 export default function Navbar() {
@@ -25,34 +26,30 @@ export default function Navbar() {
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-[var(--z-sticky)] glass border-b border-border"
+      className="fixed top-0 left-0 right-0 z-[var(--z-sticky)] bg-white/80 backdrop-blur-md border-b border-gray-100"
       role="navigation"
       aria-label="Main navigation"
     >
       <div className="max-w-[80rem] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 bg-gradient-to-br from-accent to-primary-600 rounded-[var(--radius-md)] flex items-center justify-center shadow-sm">
-              <span className="text-white font-bold text-sm font-[family-name:var(--font-display)]">
-                H
-              </span>
-            </div>
-            <span className="text-lg font-bold text-text font-[family-name:var(--font-display)] tracking-tight group-hover:text-accent transition-colors duration-[var(--duration-base)]">
-              HireSight
+          <Link to="/" className="flex items-center gap-2 group">
+            <span className="text-xl font-semibold text-[#0d9373] font-[family-name:var(--font-display)] tracking-tight">
+              Coonect
             </span>
           </Link>
 
-          {/* Desktop nav links */}
+          {/* Desktop nav links - Centered */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.label}
-                href={link.href}
-                className="relative text-sm font-medium text-text-light hover:text-accent transition-colors duration-[var(--duration-base)] py-1 after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-accent after:rounded-full after:transition-all after:duration-[var(--duration-slow)] hover:after:w-full"
+                to={link.href}
+                className="relative flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors duration-[var(--duration-base)] py-1"
               >
                 {link.label}
-              </a>
+                {link.hasDropdown && <ChevronDown className="w-3.5 h-3.5" />}
+              </Link>
             ))}
           </div>
 
@@ -79,11 +76,8 @@ export default function Navbar() {
               </div>
             ) : (
               <>
-                <Link to="/login">
-                  <Button variant="ghost" size="sm">Log in</Button>
-                </Link>
                 <Link to="/register">
-                  <Button size="sm">Get Started</Button>
+                  <Button size="sm" className="bg-[#0d9373] hover:bg-[#0a7d62]">Get Started</Button>
                 </Link>
               </>
             )}
@@ -110,14 +104,14 @@ export default function Navbar() {
         <div className="md:hidden border-t border-border bg-surface animate-slide-down">
           <div className="px-4 py-4 space-y-1">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.label}
-                href={link.href}
+                to={link.href}
                 className="block text-sm font-medium text-text-light hover:text-accent hover:bg-accent-lighter rounded-[var(--radius-md)] px-3 py-2.5 transition-all duration-[var(--duration-base)]"
                 onClick={() => setMobileOpen(false)}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
             <div className="pt-3 mt-3 border-t border-border space-y-2">
               {user ? (
