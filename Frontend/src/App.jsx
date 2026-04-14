@@ -12,6 +12,10 @@ import TPOLayout from "./components/layout/TPOLayout";
 import CompanyLayout from "./components/layout/CompanyLayout";
 
 import LandingPage from "./pages/LandingPages";
+import AboutPage from "./pages/AboutPage";
+import FeaturesPage from "./pages/FeaturesPage";
+import HeroPage from "./pages/HeroPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import StudentDashboard from "./pages/StudentDashboard";
@@ -21,6 +25,7 @@ import CareerDnaReportPage from "./pages/CareerDnaReportPage";
 import CurriculumInsightPage from "./pages/CurriculumInsightPage";
 import ProfilePage from "./pages/ProfilePage";
 import SkillVerificationPage from "./pages/SkillVerificationPage";
+import MockInterviewPage from "./pages/MockInterviewPage";
 import InterviewerDashboard from "./pages/InterviewerDashboard";
 import InterviewRoom from "./pages/InterviewRoom";
 import DossierAnalyticsPage from "./pages/DossierAnalyticsPage";
@@ -82,6 +87,10 @@ const App = () => {
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<LandingPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/features" element={<FeaturesPage />} />
+            <Route path="/hero" element={<HeroPage />} />
+            <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/pitch/:token" element={<PitchReportPublicPage />} />
@@ -114,6 +123,7 @@ const App = () => {
                 element={<SkillVerificationPage />}
               />
               <Route path="curriculum" element={<CurriculumInsightPage />} />
+              <Route path="mock-interview" element={<MockInterviewPage />} />
               <Route path="reports" element={<DossierAnalyticsPage />} />
             </Route>
 
