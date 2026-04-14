@@ -8,6 +8,7 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  Building2,
 } from "lucide-react";
 import { useState } from "react";
 import { clsx } from "clsx";
@@ -15,6 +16,7 @@ import { clsx } from "clsx";
 const sidebarLinks = [
   { label: "Dashboard", to: "/dashboard", exact: true, icon: LayoutDashboard },
   { label: "Career DNA", to: "/dashboard/career-dna", icon: Dna },
+  { label: "Companies", to: "/dashboard/companies", icon: Building2 },
   { label: "Curriculum Analysis", to: "/dashboard/curriculum", icon: FileText },
   {
     label: "Skill Verification",
