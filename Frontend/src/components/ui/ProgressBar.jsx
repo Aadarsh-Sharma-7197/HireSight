@@ -1,6 +1,9 @@
 import { clsx } from 'clsx';
 import { Check } from 'lucide-react';
 
+/**
+ * Premium SaaS ProgressBar — clean step indicators with smooth transitions.
+ */
 export default function ProgressBar({ currentStep, totalSteps, labels = [] }) {
   const progress = ((currentStep) / totalSteps) * 100;
 
@@ -18,25 +21,23 @@ export default function ProgressBar({ currentStep, totalSteps, labels = [] }) {
               <div
                 className={clsx(
                   'w-8 h-8 rounded-full flex items-center justify-center',
-                  'text-xs font-semibold font-[family-name:var(--font-display)]',
-                  'transition-all duration-[var(--duration-slow)] ease-[var(--ease-spring)]',
-                  isCompleted && 'bg-accent text-white shadow-sm',
-                  isActive && 'bg-accent text-white shadow-sm animate-pulse-ring',
-                  !isCompleted &&
-                    !isActive &&
-                    'bg-surface-tertiary text-text-lighter'
+                  'text-xs font-semibold',
+                  'transition-all duration-300 ease-out',
+                  isCompleted && 'bg-brand text-white shadow-sm',
+                  isActive && 'bg-brand text-white shadow-sm ring-4 ring-brand/15',
+                  !isCompleted && !isActive && 'bg-surface-muted text-text-dim border border-border'
                 )}
               >
-                {isCompleted ? <Check className="w-4 h-4" /> : stepNum}
+                {isCompleted ? <Check className="w-4 h-4" aria-hidden="true" /> : stepNum}
               </div>
               {labels[i] && (
                 <span
                   className={clsx(
                     'text-xs mt-2 text-center hidden sm:block',
-                    'transition-colors duration-[var(--duration-base)]',
+                    'transition-colors duration-200',
                     isActive || isCompleted
-                      ? 'text-primary-700 font-medium'
-                      : 'text-text-lighter'
+                      ? 'text-brand font-medium'
+                      : 'text-text-dim'
                   )}
                 >
                   {labels[i]}
@@ -48,9 +49,9 @@ export default function ProgressBar({ currentStep, totalSteps, labels = [] }) {
       </div>
 
       {/* Progress track */}
-      <div className="w-full h-1.5 bg-surface-tertiary rounded-full overflow-hidden">
+      <div className="w-full h-1.5 bg-surface-muted rounded-full overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-accent to-primary-400 rounded-full transition-all duration-[600ms] ease-[var(--ease-out)]"
+          className="h-full bg-brand rounded-full transition-all duration-500 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>

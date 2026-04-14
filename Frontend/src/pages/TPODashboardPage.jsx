@@ -5,7 +5,24 @@ import DomainDistributionChart from "../components/tpo/DomainDistributionChart";
 import BatchFilters from "../components/tpo/BatchFilters";
 import StudentTable from "../components/tpo/StudentTable";
 import StudentDetailModal from "../components/tpo/StudentDetailModal";
-import { RefreshCw, LayoutDashboard, ArrowRight } from "lucide-react";
+import { 
+  RefreshCw, 
+  Database, 
+  Users, 
+  TrendingUp, 
+  Sparkles, 
+  Activity, 
+  ChevronRight,
+  Filter,
+  BarChart2,
+  PieChart,
+  Search
+} from "lucide-react";
+import DashboardHeader from "../components/dashboard/DashboardHeader";
+import Card, { CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/Card";
+import Button from "../components/ui/Button";
+import Badge from "../components/ui/Badge";
+import LoadingState from "../components/dashboard/LoadingState";
 
 export default function TPODashboardPage() {
   const { api } = useAuth();
@@ -35,9 +52,9 @@ export default function TPODashboardPage() {
     setSyncing(true);
     try {
       await api.post("/placement/sync-metrics");
-      await fetchStats(domain); // Refresh to see new metrics
+      await fetchStats(domain);
     } catch (err) {
-      alert("Failed to sync metrics: " + (err.response?.data?.message || err.message));
+      console.error("Sync failed:", err);
     } finally {
       setSyncing(false);
     }
@@ -65,106 +82,109 @@ export default function TPODashboardPage() {
     }
   };
 
+  if (loading && !stats) return <LoadingState message="Aggregating batch intelligence..." fullScreen />;
+
   return (
-    <div className="space-y-8 animate-[fade-in_0.5s_ease-out]">
-
-      {/* Page header */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-7 h-7 rounded-[var(--radius-md)] bg-feat-purple/10 flex items-center justify-center">
-              <LayoutDashboard className="w-3.5 h-3.5 text-feat-purple" />
+    <div className="max-w-7xl mx-auto space-y-10 pb-16">
+      <DashboardHeader
+        title="Institutional Intelligence"
+        subtitle="Unified mapping of student competencies, industrial readiness, and domain distribution."
+        badge="Placement Officer"
+        icon={Database}
+        actions={
+            <div className="flex gap-2">
+                <Button 
+                    variant="secondary" 
+                    size="sm" 
+                    icon={RefreshCw} 
+                    loading={syncing}
+                    onClick={handleSync}
+                >
+                    Sync Analytics
+                </Button>
+                <Button 
+                    size="sm" 
+                    icon={Activity} 
+                    loading={loading}
+                    onClick={() => fetchStats(domain)}
+                >
+                    Refresh Portal
+                </Button>
             </div>
-            <span className="label-caps text-feat-purple">Batch Intelligence</span>
-          </div>
-          <h1 className="text-2xl font-bold font-display text-text tracking-tight">Student Dashboard</h1>
-          <p className="text-sm text-text-lighter mt-1 max-w-lg">
-            Real-time view of your batch based on verified Career DNA data. Click any student to drill down.
-          </p>
-        </div>
+        }
+      />
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleSync}
-            disabled={syncing || loading}
-            className="flex items-center gap-2 h-9 px-4 text-sm font-semibold text-white bg-linear-to-r from-feat-purple to-accent border border-accent/20 rounded-[var(--radius-lg)] hover:shadow-lg hover:shadow-accent/20 transition-all duration-200 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
-            {syncing ? "Syncing Batch..." : "Sync Student Data"}
-          </button>
-
-          <button
-            onClick={() => fetchStats(domain)}
-            disabled={loading || syncing}
-            className="flex items-center gap-2 h-9 px-4 text-sm font-medium text-text-light bg-surface border border-border rounded-[var(--radius-lg)] hover:bg-surface-raised hover:text-text hover:border-border-strong transition-all duration-200 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      {/* KPI cards */}
+      {/* KPI Overviews */}
       <BatchOverviewCards stats={stats} loading={loading} />
 
-      {/* Analytics row */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-        <div className="lg:col-span-2">
-          <DomainDistributionChart data={stats?.domainDistribution} loading={loading} />
+      {/* Analytics & Distribution */}
+      <div className="grid lg:grid-cols-12 gap-8 items-start animate-in fade-in duration-700">
+        <div className="lg:col-span-12 xl:col-span-5">
+            <DomainDistributionChart data={stats?.domainDistribution} loading={loading} />
         </div>
 
-        <div className="lg:col-span-3 bg-surface rounded-[var(--radius-xl)] border border-border p-6 shadow-[var(--shadow-sm)]">
-          <div className="flex items-start justify-between mb-5">
-            <div>
-              <h3 className="text-sm font-semibold font-display text-text">Domain Breakdown</h3>
-              <p className="text-xs text-text-lighter mt-0.5">Verified student clusters by career domain</p>
-            </div>
-            {stats?.domainDistribution?.length > 0 && !loading && (
-              <span className="text-[10px] font-mono text-text-lighter tabular-nums">{stats.domainDistribution.length} domains</span>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            {loading ? (
-              [...Array(5)].map((_, i) => <div key={i} className="h-7 skeleton rounded-[var(--radius-md)]" />)
-            ) : stats?.domainDistribution?.slice(0, 7).map((d, i) => {
-              const colors = ["bg-accent","bg-feat-purple","bg-feat-blue","bg-feat-amber","bg-success","bg-error","bg-pink-500"];
-              return (
-                <div key={d.name} className="flex items-center gap-3 group">
-                  <span className="text-xs text-text-lighter w-44 truncate shrink-0 group-hover:text-text transition-colors">{d.name}</span>
-                  <div className="flex-1 h-2 bg-surface-tertiary rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-700 ${colors[i % colors.length]}`}
-                      style={{ width: `${d.percentage}%` }}
-                    />
-                  </div>
-                  <span className="text-[11px] font-mono text-text w-20 text-right shrink-0 tabular-nums">
-                    {d.count} <span className="text-text-lighter">({d.percentage}%)</span>
-                  </span>
-                </div>
-              );
-            })}
-            {!loading && !stats?.domainDistribution?.length && (
-              <div className="py-8 text-center">
-                <p className="text-sm text-text-lighter">No domain data yet — students need to complete Career DNA.</p>
-              </div>
-            )}
-          </div>
+        <div className="lg:col-span-12 xl:col-span-7 h-full">
+            <Card className="h-full border-none shadow-xl bg-white">
+                <CardHeader border={true} className="pb-6">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <CardTitle>Skill Domain Convergence</CardTitle>
+                            <CardDescription>Industrial alignment distribution across the active batch.</CardDescription>
+                        </div>
+                        {!loading && stats?.domainDistribution && (
+                            <Badge variant="primary" size="md" className="font-mono pr-3.5 pl-3">
+                                {stats.domainDistribution.length} Active Nodes
+                            </Badge>
+                        )}
+                    </div>
+                </CardHeader>
+                <CardContent className="space-y-6 pt-8 pb-10">
+                    {loading ? (
+                        [...Array(6)].map((_, i) => <div key={i} className="h-10 skeleton rounded-xl" />)
+                    ) : stats?.domainDistribution?.slice(0, 8).map((d, i) => (
+                        <div key={d.name} className="space-y-2 group">
+                            <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-text-muted transition-colors group-hover:text-text">
+                                <span className="truncate pr-4">{d.name}</span>
+                                <span className="font-tabular text-brand shrink-0">{d.count} Candidates ({d.percentage}%)</span>
+                            </div>
+                            <div className="h-2.5 w-full bg-surface-muted rounded-full overflow-hidden border border-border/50">
+                                <div 
+                                    className="h-full bg-brand transition-all duration-1000 ease-out shadow-sm shadow-brand/10 border-r-2 border-brand-hover"
+                                    style={{ width: `${d.percentage}%` }}
+                                />
+                            </div>
+                        </div>
+                    ))}
+                    {!loading && !stats?.domainDistribution?.length && (
+                        <div className="py-20 text-center border-2 border-dashed border-border rounded-2xl bg-surface-muted/30">
+                            <Sparkles className="w-10 h-10 text-text-dim mx-auto mb-4 opacity-20" />
+                            <p className="text-sm font-medium text-text-muted max-w-xs mx-auto">No domain intelligence available. Students should complete DNA initialization.</p>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
         </div>
       </div>
 
-      {/* Students section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold font-display text-text">All Students</h2>
-            <p className="text-xs text-text-lighter mt-0.5">
-              {filteredStudents?.length ?? 0} of {stats?.totalStudents ?? 0} shown
-            </p>
-          </div>
+      {/* Student Management Feed */}
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+                <h2 className="text-lg font-bold text-text font-heading flex items-center gap-2.5">
+                    <Users className="w-5 h-5 text-brand" /> Industrial Talent Pool
+                </h2>
+                <p className="text-sm text-text-muted mt-1 font-medium">Monitoring {filteredStudents?.length ?? 0} analyzed student dossiers.</p>
+            </div>
         </div>
-        <BatchFilters search={search} setSearch={setSearch} domain={domain} setDomain={setDomain} />
-        <StudentTable students={filteredStudents} loading={loading} onSelect={handleSelectStudent} />
+
+        <Card padding="none" className="overflow-hidden border-none shadow-premium bg-white">
+            <div className="p-5 border-b border-border bg-surface-muted/30">
+                <BatchFilters search={search} setSearch={setSearch} domain={domain} setDomain={setDomain} />
+            </div>
+            <div className="px-1 overflow-x-auto">
+              <StudentTable students={filteredStudents} loading={loading} onSelect={handleSelectStudent} />
+            </div>
+        </Card>
       </div>
 
       <StudentDetailModal

@@ -1,99 +1,82 @@
 import { motion } from 'framer-motion';
-import { Apple, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ShieldCheck, Sparkles, BarChart3 } from 'lucide-react';
+import Button from '../ui/Button';
 
 export default function MobileAppSection() {
   return (
-    <section className="py-16 lg:py-20 bg-white">
-      <div className="max-w-[80rem] mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-20 lg:py-28 bg-surface-muted">
+      <div className="section-container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="bg-[#0d9373] rounded-3xl p-8 lg:p-12 overflow-hidden"
+          transition={{ duration: 0.5 }}
+          className="bg-brand rounded-2xl p-8 lg:p-14 overflow-hidden relative"
         >
-          <div className="grid lg:grid-cols-2 gap-8 items-center">
-            {/* Phone Mockup */}
-            <div className="relative flex justify-center lg:justify-start">
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2, duration: 0.6 }}
-                className="relative"
-              >
-                {/* Phone frame */}
-                <div className="w-48 h-96 bg-gray-900 rounded-[2.5rem] p-2 shadow-2xl">
-                  <div className="w-full h-full bg-white rounded-[2rem] overflow-hidden relative">
-                    {/* Notch */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-6 bg-gray-900 rounded-b-xl z-10" />
-                    
-                    {/* Screen content */}
-                    <div className="pt-8 px-3 h-full bg-gray-50">
-                      {/* Header */}
-                      <div className="flex items-center gap-2 mb-4">
-                        <div className="w-8 h-8 bg-[#0d9373] rounded-full flex items-center justify-center">
-                          <span className="text-white text-xs font-bold">C</span>
-                        </div>
-                        <span className="text-sm font-semibold text-gray-900">Coonect</span>
-                      </div>
-                      
-                      {/* Video preview */}
-                      <div className="space-y-2">
-                        <div className="w-full h-20 bg-gray-200 rounded-xl overflow-hidden">
-                          <img
-                            src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=150&fit=crop&crop=face"
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="w-full h-20 bg-gray-200 rounded-xl overflow-hidden">
-                          <img
-                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=150&fit=crop&crop=face"
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+          {/* Background pattern */}
+          <div className="absolute inset-0 opacity-5" aria-hidden="true">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white blur-[120px] rounded-full" />
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-10 items-center relative z-10">
+            {/* Content */}
+            <div className="text-white">
+              <h2 className="font-heading font-bold text-3xl lg:text-4xl leading-tight mb-4">
+                Ready to Transform Your Placement Journey?
+              </h2>
+              <p className="text-white/80 leading-relaxed mb-8 max-w-md">
+                Join thousands of students who discovered their career path, verified their skills, and landed their dream roles through HireSight.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link to="/register">
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    iconRight={ArrowRight}
+                    className="bg-white text-brand hover:bg-white/90 border-none"
+                  >
+                    Create Free Account
+                  </Button>
+                </Link>
+                <Link to="/features">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="border-white/30 text-white hover:bg-white/10 hover:border-white/50"
+                  >
+                    Explore Features
+                  </Button>
+                </Link>
+              </div>
             </div>
 
-            {/* Content */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3, duration: 0.6 }}
-              className="text-white"
-            >
-              <h2 className="font-[family-name:var(--font-display)] font-bold text-3xl lg:text-4xl leading-tight mb-4">
-                Stay Connected in Style!
-              </h2>
-              <p className="text-white/80 text-sm mb-8 max-w-md">
-                Download Coonect today and experience seamless video calling, smart to-do lists, and collaborative whiteboards—all in one app.
-              </p>
-              
-              {/* App Store Buttons */}
-              <div className="flex flex-wrap gap-4">
-                <button className="flex items-center gap-2 bg-white text-gray-900 px-5 py-3 rounded-xl hover:bg-gray-100 transition-colors">
-                  <Apple className="w-5 h-5" />
-                  <div className="text-left">
-                    <p className="text-[10px] text-gray-500 leading-none">Download on the</p>
-                    <p className="text-sm font-semibold leading-tight">App Store</p>
+            {/* Feature highlights */}
+            <div className="space-y-4">
+              {[
+                { icon: ShieldCheck, title: 'Verified Skills', desc: 'Earn badges that companies actually trust.' },
+                { icon: Sparkles, title: 'AI-Powered Insights', desc: 'Get personalized career recommendations.' },
+                { icon: BarChart3, title: 'Data-Driven Matching', desc: 'Match with companies based on real data.' },
+              ].map((item, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.15, duration: 0.4 }}
+                  className="flex items-start gap-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                    <item.icon className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
-                </button>
-                <button className="flex items-center gap-2 bg-white text-gray-900 px-5 py-3 rounded-xl hover:bg-gray-100 transition-colors">
-                  <Play className="w-5 h-5 fill-current" />
-                  <div className="text-left">
-                    <p className="text-[10px] text-gray-500 leading-none">Get it on</p>
-                    <p className="text-sm font-semibold leading-tight">Google Play</p>
+                  <div>
+                    <p className="text-white font-semibold text-sm mb-0.5">{item.title}</p>
+                    <p className="text-white/70 text-sm">{item.desc}</p>
                   </div>
-                </button>
-              </div>
-            </motion.div>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </motion.div>
       </div>

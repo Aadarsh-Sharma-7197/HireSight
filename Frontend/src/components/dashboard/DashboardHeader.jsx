@@ -1,5 +1,8 @@
 import { clsx } from "clsx";
 
+/**
+ * Premium DashboardHeader — clean section header with optional actions.
+ */
 export default function DashboardHeader({
   title,
   subtitle,
@@ -11,26 +14,26 @@ export default function DashboardHeader({
   return (
     <div
       className={clsx(
-        "flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4",
+        "flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6",
         className,
       )}
     >
-      <div>
+      <div className="space-y-1">
         {badge && (
           <div className="flex items-center gap-2 mb-2">
             {Icon && (
-              <div className="w-7 h-7 rounded-md bg-accent-subtle flex items-center justify-center">
-                <Icon className="w-3.5 h-3.5 text-accent" />
+              <div className="w-8 h-8 rounded-lg bg-white border border-border flex items-center justify-center shadow-xs">
+                <Icon className="w-4 h-4 text-brand" aria-hidden="true" />
               </div>
             )}
-            <span className="label-caps text-accent">{badge}</span>
+            <span className="text-[10px] font-bold text-brand uppercase tracking-widest">{badge}</span>
           </div>
         )}
-        <h1 className="text-2xl font-bold font-display text-text tracking-tight">
+        <h1 className="text-3xl font-bold font-heading text-text tracking-tight animate-in slide-in-from-left-4 duration-500">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-sm text-text-lighter mt-1">{subtitle}</p>
+          <p className="text-sm text-text-muted max-w-lg leading-relaxed">{subtitle}</p>
         )}
       </div>
       {actions && (

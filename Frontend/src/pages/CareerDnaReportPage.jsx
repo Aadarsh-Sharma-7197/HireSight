@@ -1,318 +1,130 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, useMemo } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { motion } from "framer-motion";
-import { ArrowLeft, Download, RefreshCw, Target } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  Download,
+  RefreshCw,
+  Target,
+  Brain,
+  Zap,
+  Building2,
+  TrendingUp,
+  Compass,
+  Hexagon,
+  Award,
+  ChevronRight,
+  Clock,
+  Sparkles,
+  ShieldCheck,
+  Star,
+  Info,
+  ChevronDown,
+  Layout,
+  FileText
+} from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import Button from "../components/ui/Button";
-import ReportSection from "../components/careerDna/ReportSection";
+import Badge from "../components/ui/Badge";
+import Card, { CardHeader, CardTitle, CardDescription, CardContent } from "../components/ui/Card";
+import DashboardHeader from "../components/dashboard/DashboardHeader";
+import LoadingState from "../components/dashboard/LoadingState";
 
-/* Skeleton shimmer block */
-function Skeleton({ className = "" }) {
-  return <div className={`skeleton ${className}`} />;
-}
+/**
+ * AI Content Parser to handle structured rendering
+ */
+function AIFormattedContent({ content, fallback = "No data available." }) {
+  if (!content) return <p className="text-text-muted italic">{fallback}</p>;
 
-function LoadingSkeleton() {
+  // Simple parser for AI text (paragraphs and bullet points)
+  const segments = useMemo(() => {
+    return content.split('\n').filter(line => line.trim() !== '').map(line => {
+      if (line.trim().startsWith('-') || line.trim().startsWith('*')) {
+        return { type: 'list-item', text: line.trim().substring(1).trim() };
+      }
+      if (line.trim().match(/^[0-9]+\./)) {
+        return { type: 'list-item', text: line.trim().replace(/^[0-9]+\./, '').trim() };
+      }
+      return { type: 'paragraph', text: line.trim() };
+    });
+  }, [content]);
+
   return (
-    <div className="min-h-screen bg-bg py-12 px-4">
-      <div className="max-w-4xl mx-auto">
-        <Skeleton className="h-8 w-40 mb-10" />
-        <Skeleton className="h-64 rounded-2xl mb-8" />
-        <div className="space-y-6">
-          <Skeleton className="h-40 rounded-xl" />
-          <Skeleton className="h-32 rounded-xl" />
-          <Skeleton className="h-40 rounded-xl" />
-          <Skeleton className="h-48 rounded-xl" />
-        </div>
-      </div>
+    <div className="space-y-4">
+      {segments.map((segment, i) => (
+        segment.type === 'list-item' ? (
+          <div key={i} className="flex gap-3 px-1">
+            <div className="w-1.5 h-1.5 mt-2 rounded-full bg-brand shrink-0" />
+            <p className="text-sm sm:text-base text-text-muted leading-relaxed font-regular">{segment.text}</p>
+          </div>
+        ) : (
+          <p key={i} className="text-sm sm:text-base text-text leading-relaxed font-medium">
+            {segment.text}
+          </p>
+        )
+      ))}
     </div>
   );
 }
 
 export default function CareerDnaReportPage() {
   const { api } = useAuth();
+  const navigate = useNavigate();
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const downloadPdf = () => {
     if (!report) return;
-
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-
-    // Utility: Convert Hex to RGB
-    const hex2rgb = (hex) => {
-      const match = hex.replace(/^#?([a-f\d])([a-f\d])([a-f\d])$/i, (m, r, g, b) => r + r + g + g + b + b).match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
-      return match ? [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)] : [0, 0, 0];
-    };
-
-    // Color Palette
-    const colors = {
-      primary: [15, 23, 42],       // Slate 900
-      accent: [37, 99, 235],       // Blue 600
-      secondary: [71, 85, 105],    // Slate 600
-      lightGray: [241, 245, 249],  // Slate 100
-      border: [226, 232, 240],     // Slate 200
-      white: [255, 255, 255]
-    };
-
-    // 1. Cover / Header Banner
-    doc.setFillColor(...colors.primary);
-    doc.rect(0, 0, pageWidth, 55, "F");
-    doc.setFillColor(...colors.accent);
-    doc.rect(0, 52, pageWidth, 3, "F"); // Accent line under header
-
-    // Watermark / Brand Logo Text
-    doc.setTextColor(...colors.white);
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, pageWidth, 40, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(22);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(28);
-    doc.text("HireSight", 20, 25);
-    
-    doc.setTextColor(148, 163, 184); // Slate 400
+    doc.text("HireSight", 15, 25);
+    doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(12);
-    doc.text("AI-POWERED CAREER DNA REPORT", 20, 35);
-    
-    // Date & Confidence badge
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(10);
-    doc.text(`Generated on ${new Date().toLocaleDateString()}`, 20, 43);
+    doc.text("Career DNA Analysis — Neural Identification", 15, 32);
 
-    let currentY = 65;
-
-    // Helper: Add Page Check
-    const checkAddPage = (needed) => {
-      if (currentY + needed > pageHeight - 20) {
-        doc.addPage();
-        currentY = 20;
-        
-        // Mini Header on new pages
-        doc.setFillColor(...colors.primary);
-        doc.rect(0, 0, pageWidth, 15, "F");
-        doc.setFillColor(...colors.accent);
-        doc.rect(0, 15, pageWidth, 1, "F");
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(9);
-        doc.setFont("helvetica", "bold");
-        doc.text("HireSight | Career DNA Report", 20, 10);
-        currentY += 10;
-      }
-    };
-
-    const drawSectionTitle = (title, iconText = "") => {
-      checkAddPage(25);
-      doc.setFillColor(...colors.lightGray);
-      doc.roundedRect(15, currentY - 6, pageWidth - 30, 12, 2, 2, "F");
-      
-      // Vertical left accent line
-      doc.setFillColor(...colors.accent);
-      doc.rect(15, currentY - 6, 3, 12, "F");
-      
-      doc.setTextColor(...colors.primary); 
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "bold");
-      doc.text(`${title}`.trim(), 24, currentY + 2);
-      currentY += 15;
-    };
-
-    const drawCardParagraph = (title, textStr) => {
-      if (!textStr) return;
-      checkAddPage(30);
-      
-      if (title) {
-        doc.setTextColor(...colors.accent);
-        doc.setFontSize(11);
-        doc.setFont("helvetica", "bold");
-        doc.text(title.toUpperCase(), 20, currentY);
-        currentY += 6;
-      }
-      
-      doc.setTextColor(...colors.secondary);
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      
-      const textLines = doc.splitTextToSize(textStr, pageWidth - 40);
-      checkAddPage(textLines.length * 5 + 5);
-      doc.text(textLines, 20, currentY);
-      currentY += textLines.length * 5 + 8;
-    };
-
-    const drawGridColumns = (items, prefix = "•", twoColumns = false) => {
-      if (!items || items.length === 0) return;
-      
-      if (twoColumns) {
-        // Calculate needed vertical space (7 units per row + 10 padding) and check for page break BEFORE drawing
-        const neededSpace = Math.ceil(items.length / 2) * 7 + 10;
-        checkAddPage(neededSpace);
-
-        // Reset font formatting in case checkAddPage triggered a new page and altered the styling
-        doc.setTextColor(...colors.secondary);
-        doc.setFontSize(10);
-        doc.setFont("helvetica", "normal");
-
-        let xOffset = 20;
-        let yOffset = currentY;
-        let maxY = currentY;
-        
-        items.forEach((item, i) => {
-          if (i !== 0 && i % 2 === 0) {
-            yOffset += 7;
-            xOffset = 20;
-          } else if (i !== 0) {
-            xOffset = pageWidth / 2 + 5;
-          }
-          
-          doc.setFillColor(...colors.accent);
-          doc.circle(xOffset + 2, yOffset - 1, 1.5, "F");
-          doc.text(item, xOffset + 6, yOffset);
-          
-          maxY = Math.max(maxY, yOffset);
-        });
-        currentY = maxY + 12;
-      } else {
-        items.forEach((item) => {
-          const textLines = doc.splitTextToSize(item, pageWidth - 45);
-          checkAddPage(textLines.length * 5 + 2);
-          
-          doc.setFillColor(...colors.accent);
-          doc.circle(22, currentY - 1, 1.5, "F");
-          
-          doc.text(textLines, 27, currentY);
-          currentY += textLines.length * 5 + 3;
-        });
-        currentY += 6;
-      }
-    };
-
-    // --- PAGE 1: EXECUTIVE SUMMARY ---
-    drawSectionTitle("EXECUTIVE ALIGNMENT");
-    const primaryStr = report.domainFit?.primaryDomain || "N/A";
-    const confidenceScore = report.domainFit?.confidence || 0;
-    const secondaryStr = report.domainFit?.secondaryDomains?.join(", ") || "None";
-    
-    // Calculate box height dynamically based on wrapped text
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(10);
-    const secTextLines = doc.splitTextToSize(`Secondary Matches: ${secondaryStr}`, pageWidth - 50);
-    const boxHeight = 28 + (secTextLines.length * 5); // Add spacing for multiple lines
-    
-    // Domain Box
-    doc.setDrawColor(...colors.border);
-    doc.setFillColor(255, 255, 255);
-    doc.roundedRect(20, currentY, pageWidth - 40, boxHeight, 3, 3, "FD");
-    
-    doc.setTextColor(...colors.primary);
-    doc.setFontSize(18);
-    doc.setFont("helvetica", "bold");
-    doc.text(primaryStr, 25, currentY + 10);
-    
-    // Confidence bar
-    doc.setFontSize(9);
-    doc.setTextColor(...colors.secondary);
-    // Align "Match Confidence" text and bar further left from the right border
-    doc.text("Match Confidence", pageWidth - 85, currentY + 8);
-    doc.setFillColor(...colors.border);
-    // Thinner progress bar base height
-    doc.roundedRect(pageWidth - 85, currentY + 11, 45, 4, 2, 2, "F");
-    doc.setFillColor(...colors.accent);
-    // Thinner progress bar fill height
-    doc.roundedRect(pageWidth - 85, currentY + 11, 45 * (confidenceScore / 100), 4, 2, 2, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(...colors.primary);
-    // Adjust y-position slightly for the thinner bar alignment
-    doc.text(`${confidenceScore}%`, pageWidth - 37, currentY + 14);
-
-    doc.setTextColor(...colors.secondary);
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "italic");
-    doc.text(secTextLines, 25, currentY + 26);
-    currentY += boxHeight + 10;
-
-    drawCardParagraph("Why This Domain Fits You", report.reasoning || "Pending analysis");
-
-    // --- PSYCHOMETRIC & CULTURE ---
-    drawSectionTitle("PSYCHOMETRIC PROFILE");
-    drawCardParagraph("Thinking Style", report.thinkingStyle || "Pending analysis");
-    drawCardParagraph("Ideal Culture Fit", report.cultureFit || "Pending analysis");
-
-    // --- COMPETENCY & OUTLOOK ---
-    drawSectionTitle("COMPETENCY & OUTLOOK");
-    drawCardParagraph("Core Strengths", null);
-    drawGridColumns(report.strengths, "•", true);
-    
-    drawCardParagraph("Recommended Target Roles", null);
-    drawGridColumns(report.potentialRoles, "•", true);
-    
-    drawCardParagraph("Market Outlook", report.marketOutlook || "Pending analysis");
-
-    // --- STRATEGIC ROADMAP TABLE ---
-    checkAddPage(40);
-    drawSectionTitle("STRATEGIC ACTION PLAN");
-    currentY += 4;
+    // Summary info
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(16);
+    doc.text("Industrial Alignment Result", 15, 55);
+    doc.setFontSize(20);
+    doc.setTextColor(37, 99, 235);
+    doc.text(report.domainFit?.primaryDomain || "N/A", 15, 65);
 
     autoTable(doc, {
-      startY: currentY,
-      head: [["Timeline", "Focus Area", "Action Plan"]],
-      body: (report.roadmap || []).map((step, idx) => [
-        (step.timeframe || `Phase ${idx + 1}`).toUpperCase(),
-        step.title,
-        step.description,
-      ]),
-      styles: { 
-        fontSize: 10, 
-        cellPadding: 7,
-        font: "helvetica",
-        textColor: colors.secondary,
-        lineColor: colors.border,
-        lineWidth: 0.1
-      },
-      headStyles: {
-        fillStyle: "f",
-        fillColor: colors.primary, 
-        textColor: colors.white,
-        fontStyle: "bold",
-        halign: "left"
-      },
-      alternateRowStyles: {
-        fillColor: colors.lightGray
-      },
-      columnStyles: {
-        0: { cellWidth: 35, fontStyle: "bold", textColor: colors.accent },
-        1: { cellWidth: 50, fontStyle: "bold", textColor: colors.primary }, 
-        2: { cellWidth: 'auto' }
-      },
-      margin: { left: 20, right: 20 },
+      startY: 80,
+      head: [["Metric", "Assessment Output"]],
+      body: [
+        ["Match Confidence", `${report.domainFit?.confidence || 0}%`],
+        ["Secondary Domains", report.domainFit?.secondaryDomains?.join(", ") || "None"],
+        ["Thinking Style", report.thinkingStyle],
+        ["Market Outlook", report.marketOutlook],
+      ],
+      styles: { fontSize: 10, cellPadding: 6 },
+      headStyles: { fillColor: [37, 99, 235] },
     });
 
-    currentY = doc.lastAutoTable.finalY + 15;
-    
-    // Page Numbers & Footer
-    const pageCount = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        doc.setFontSize(8);
-        doc.setTextColor(148, 163, 184);
-        doc.text(
-            `www.hiresight.com | Page ${i} of ${pageCount}`,
-            pageWidth / 2,
-            pageHeight - 10,
-            { align: "center" }
-        );
-    }
-
-    doc.save(`Career_DNA_Report_${new Date().toISOString().split("T")[0]}.pdf`);
+    doc.save(`HireSight_CareerDNA_${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
   useEffect(() => {
     const fetchReport = async () => {
       try {
         const { data } = await api.get("/career-dna/report");
-        setReport(data.report);
+        if (data.report) {
+          setReport(data.report);
+        } else {
+          setError("No report found. Please complete the assessment.");
+        }
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to load report.");
+        setError(err.response?.data?.message || "Internal data retrieval failure.");
       } finally {
         setLoading(false);
       }
@@ -320,262 +132,262 @@ export default function CareerDnaReportPage() {
     fetchReport();
   }, [api]);
 
-  if (loading) return <LoadingSkeleton />;
+  if (loading) return <LoadingState message="Synthesizing neural identification report..." fullScreen />;
 
   if (error)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bg">
-        <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-error-subtle flex items-center justify-center">
-            <span className="text-2xl" role="img" aria-label="Error">
-              ⚠️
-            </span>
+      <div className="max-w-2xl mx-auto py-20 px-4">
+        <Card className="text-center p-12 border-none shadow-xl bg-white animate-in slide-in-from-bottom-10 duration-500">
+          <div className="w-20 h-20 bg-danger/10 text-danger rounded-[2rem] flex items-center justify-center mx-auto mb-8 border border-danger/20">
+            <Info className="w-10 h-10" />
           </div>
-          <p className="text-error font-semibold mb-2 font-display">
-            Something went wrong
-          </p>
-          <p className="text-sm text-text-light mb-6">{error}</p>
-          <Link to="/dashboard/career-dna/questions">
-            <Button icon={RefreshCw}>Generate New Report</Button>
-          </Link>
-        </div>
+          <h2 className="text-2xl font-bold text-text mb-3 font-heading tracking-tight">Protocol Interrupted</h2>
+          <p className="text-sm text-text-muted mb-10 leading-relaxed max-w-sm mx-auto">{error}</p>
+          <div className="flex gap-4 justify-center">
+            <Button size="lg" onClick={() => navigate("/dashboard/career-dna")} variant="secondary" className="px-10">Back to DNA</Button>
+            <Button size="lg" onClick={() => navigate("/dashboard/career-dna/questions")} className="px-10">Initialize Now</Button>
+          </div>
+        </Card>
       </div>
     );
 
   if (!report) return null;
 
   return (
-    <div className="min-h-screen bg-bg py-12 px-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Back button */}
-        <div className="mb-8">
-          <Link to="/dashboard">
-            <Button variant="ghost" icon={ArrowLeft} size="sm">
-              Back to Dashboard
-            </Button>
-          </Link>
-        </div>
-
-        {/* Dossier Header */}
-        <div className="border-b-2 border-text pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-text-lighter tracking-widest text-xs uppercase mb-2">
-              Automated Analysis Dossier
-            </p>
-            <h1 className="text-4xl font-bold font-display tracking-tighter text-text mb-4">
-              Career DNA Report
-            </h1>
-            <div className="flex gap-4 items-center">
-              <Button variant="primary" icon={Download} onClick={downloadPdf}>
-                Download PDF
-              </Button>
-              <Link to="/dashboard/career-dna/questions">
-                <Button variant="outline" icon={RefreshCw}>
-                  Retake Assessment
-                </Button>
-              </Link>
-            </div>
+    <div className="max-w-6xl mx-auto space-y-12 pb-24 animate-in fade-in duration-500 px-4">
+      <DashboardHeader
+        title="Industrial DNA Synopsis"
+        subtitle="Mathematical identification of your dominant career trajectory and industrial compatibility."
+        badge="Neural Report"
+        icon={Hexagon}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" icon={Download} onClick={downloadPdf}>Export PDF</Button>
+            <Button size="sm" icon={RefreshCw} onClick={() => navigate("/dashboard/career-dna/questions")} id="recalibrate-btn">Recalibrate</Button>
           </div>
-          <div className="text-right">
-            <p className="font-mono text-xs text-text-lighter mb-1">
-              Confidence Interval
-            </p>
-            <p className="text-2xl font-bold font-mono text-accent">
-              {report.domainFit?.confidence || 0}% match
-            </p>
+        }
+      />
+
+      {/* Hero Header - Deep Impact */}
+      <div className="relative group">
+        <Card className="relative overflow-hidden border-none shadow-2xl bg-[#0f172a] text-white p-0 rounded-[2.5rem] ring-1 ring-white/10">
+          {/* Visual Flair */}
+          <div className="absolute top-0 right-0 p-12 opacity-[0.05] pointer-events-none group-hover:scale-110 transition-transform duration-1000" aria-hidden="true">
+            <Compass className="w-80 h-80 rotate-12" />
           </div>
-        </div>
+          <div className="absolute -left-20 -bottom-20 w-64 h-64 bg-brand blur-[120px] opacity-20 pointer-events-none" />
 
-        {/* Executive Summary / Domain Match */}
-        <div className="bg-surface-secondary border border-border p-6 sm:p-8 mb-10">
-          <p
-            className="label-caps text-text-lighter mb-2"
-            style={{ fontSize: "0.7rem" }}
-          >
-            Primary Mathematical Alignment
-          </p>
-          <p className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-text mb-4">
-            {report.domainFit?.primaryDomain || "System Architect"}
-          </p>
-
-          {report.domainFit?.secondaryDomains?.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              <span className="text-xs text-text-light py-1 mr-2 font-mono">
-                Secondary:
-              </span>
-              {report.domainFit.secondaryDomains.map((d, i) => (
-                <span
-                  key={i}
-                  className="px-2.5 py-1 bg-surface border border-border-strong text-xs font-semibold font-mono text-text-light"
-                >
-                  {d}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Report sections */}
-        <div className="grid gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ReportSection
-              icon="🧠"
-              title="Thinking Style"
-              accentColor="purple"
-            >
-              <p>{report.thinkingStyle || "Analysis pending..."}</p>
-            </ReportSection>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ReportSection
-              icon="⚡"
-              title="Key Strengths"
-              accentColor="emerald"
-            >
-              {report.strengths?.length > 0 ? (
-                <ul className="list-disc pl-5 mt-2 space-y-1 text-text marker:text-emerald-500">
-                  {report.strengths.map((s, i) => (
-                    <li key={i} className="pl-1">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>Analysis pending...</p>
-              )}
-            </ReportSection>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ReportSection
-              icon="🎯"
-              title="Why This Domain Fits You"
-              accentColor="blue"
-            >
-              <p>{report.reasoning || "Analysis pending..."}</p>
-            </ReportSection>
-          </motion.div>
-
-          {/* New Sections for Professional Detailed Report */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ReportSection
-              icon="🏢"
-              title="Ideal Culture Fit"
-              accentColor="indigo"
-            >
-              <p>{report.cultureFit || "Analysis pending..."}</p>
-            </ReportSection>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ReportSection icon="◇" title="Potential Roles" accentColor="teal">
-              {report.potentialRoles?.length > 0 ? (
-                <div className="flex gap-2 flex-wrap mt-2">
-                  {report.potentialRoles.map((role, i) => (
-                    <span
-                      key={i}
-                      className="px-3 py-1 bg-surface-secondary border border-border text-sm font-medium text-text"
-                    >
-                      {role}
-                    </span>
+          <div className="p-8 sm:p-16 relative z-10">
+            <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-12">
+              <div className="space-y-8 flex-1">
+                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md">
+                  <Zap className="w-4 h-4 text-brand-light animate-pulse" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">Verified Neural Path</span>
+                </div>
+                <h1 className="text-5xl sm:text-6xl font-bold tracking-tight font-heading leading-[1.05] text-white">
+                  {report.domainFit?.primaryDomain}
+                </h1>
+                <div className="flex flex-wrap gap-3">
+                  {report.domainFit?.secondaryDomains?.map((d, i) => (
+                    <Badge key={i} variant="outline" className="text-white/70 border-white/10 bg-white/5 font-mono text-[10px] px-4 py-1 tracking-widest uppercase">
+                      {d}
+                    </Badge>
                   ))}
                 </div>
-              ) : (
-                <p>Analysis pending...</p>
-              )}
-            </ReportSection>
-          </motion.div>
+              </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ReportSection
-              icon="📈"
-              title="Market Outlook"
-              accentColor="orange"
-            >
-              <p>{report.marketOutlook || "Analysis pending..."}</p>
-            </ReportSection>
-          </motion.div>
+              <div className="shrink-0 p-8 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm lg:text-right">
+                <div className="flex items-center lg:justify-end gap-2 mb-4">
+                  <Target className="w-4 h-4 text-white/40" />
+                  <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Calibration Match</p>
+                </div>
+                <p className="text-7xl font-bold font-tabular text-brand leading-none tracking-tighter drop-shadow-2xl shadow-brand/50">{report.domainFit?.confidence || 0}%</p>
+              </div>
+            </div>
+          </div>
+          <div className="bg-white/[0.03] px-10 py-6 border-t border-white/5 flex items-center justify-between">
+            <div className="flex items-center gap-3 text-white/40 group-hover:text-white/60 transition-colors">
+              <ShieldCheck className="w-4 h-4 text-brand-light" />
+              <p className="text-[10px] font-bold uppercase tracking-widest font-mono">Dossier-ID: HS-{report._id?.substring(0, 8).toUpperCase() || 'Neural-Alpha'}</p>
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-brand" />
+              <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">High Integrity Signal</span>
+            </div>
+          </div>
+        </Card>
+      </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ReportSection
-              icon="🗺️"
-              title="Your Starting Roadmap"
-              accentColor="amber"
-            >
-              {report.roadmap?.length > 0 ? (
-                <div className="space-y-4">
-                  {report.roadmap.map((step, i) => (
-                    <div
-                      key={i}
-                      className="flex flex-col sm:flex-row gap-3.5 items-start"
-                    >
+      <div className="grid lg:grid-cols-12 gap-12 items-start">
+        {/* Main Insights Panel */}
+        <div className="lg:col-span-8 space-y-12">
+          {/* AI Reasoning Section */}
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center">
+                  <Target className="w-5 h-5 text-brand" />
+                </div>
+                <h3 className="text-xl font-bold text-text font-heading tracking-tight">Deep Reasoning Analysis</h3>
+              </div>
+              <Badge variant="neutral" className="border-border px-3 py-1 font-mono text-[10px] uppercase">Model: Neural-V2</Badge>
+            </div>
+            <Card className="bg-white border-2 border-border shadow-lg p-10 hover:border-brand transition-colors duration-500">
+              <AIFormattedContent content={report.reasoning} fallback="AI synthesis pending..." />
+            </Card>
+          </div>
+
+          {/* Cognitive Grid */}
+          <div className="grid sm:grid-cols-2 gap-8">
+            <div className="space-y-4">
+              <h4 className="text-[11px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-3 px-1">
+                <Brain className="w-4 h-4 text-brand" /> Cognitive Archetype
+              </h4>
+              <Card className="bg-surface-muted/30 border-border p-8 h-full rounded-3xl">
+                <AIFormattedContent content={report.thinkingStyle} />
+              </Card>
+            </div>
+            <div className="space-y-4">
+              <h4 className="text-[11px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-3 px-1">
+                <Building2 className="w-4 h-4 text-brand" /> Ecosystem Alignment
+              </h4>
+              <Card className="bg-surface-muted/30 border-border p-8 h-full rounded-3xl">
+                <AIFormattedContent content={report.cultureFit} />
+              </Card>
+            </div>
+          </div>
+
+          {/* Strengths Visualization */}
+          <div className="space-y-8">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center">
+                <Zap className="w-5 h-5 text-brand" />
+              </div>
+              <h3 className="text-xl font-bold text-text font-heading tracking-tight">Core Neural Markers</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {report.strengths?.map((s, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  className="flex items-center gap-5 p-5 rounded-3xl bg-white border border-border shadow-sm group hover:ring-2 hover:ring-brand/10 hover:border-brand-subtle transition-all cursor-default"
+                >
+                  <div className="w-10 h-10 rounded-2xl bg-surface-muted border border-border flex items-center justify-center group-hover:bg-brand-subtle transition-colors">
+                    <Star className="w-4 h-4 text-brand" />
+                  </div>
+                  <span className="text-base font-bold text-text tracking-tight">{s}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Path implementation Strategy */}
+          <div className="space-y-10 pt-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center">
+                <Compass className="w-5 h-5 text-brand" />
+              </div>
+              <h3 className="text-xl font-bold text-text font-heading tracking-tight">Implementation Roadmap</h3>
+            </div>
+            <div className="relative space-y-10 pl-6 border-l-2 border-surface-muted ml-5 pt-2">
+              {report.roadmap?.map((step, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.15 }}
+                  className="relative group"
+                >
+                  {/* Connector Circle */}
+                  <div className="absolute -left-[35px] top-4 w-6 h-6 rounded-full bg-white border-4 border-surface-muted shadow-sm transition-all group-hover:border-brand group-hover:scale-110 z-10" />
+
+                  <Card className="bg-white border-2 border-border hover:shadow-2xl transition-all p-8 group overflow-hidden rounded-[2rem]">
+                    <div className="absolute top-0 right-0 p-8 opacity-0 group-hover:opacity-[0.03] transition-opacity duration-700 pointer-events-none">
+                      <Hexagon className="w-32 h-32" />
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-8 items-start relative z-10">
                       <div className="shrink-0 pt-1">
-                        <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-accent-subtle text-[10px] font-bold text-accent font-mono uppercase tracking-wider">
-                          {step.timeframe || `Phase ${i + 1}`}
-                        </span>
+                        <Badge variant="neutral" className="bg-text text-white border-none px-4 py-1.5 font-mono text-[10px] uppercase font-bold tracking-[0.1em] rounded-lg">
+                          {step.timeframe || `Phase 0${i + 1}`}
+                        </Badge>
                       </div>
-                      <div>
-                        <p className="text-sm font-bold text-text font-display mb-1">
+                      <div className="space-y-4 flex-1">
+                        <h4 className="text-xl font-bold text-text font-heading tracking-tight flex items-center gap-2 group-hover:text-brand transition-colors">
                           {step.title}
-                        </p>
-                        <p className="text-sm text-text-light leading-relaxed">
+                          <ArrowRight className="w-5 h-5 text-brand opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
+                        </h4>
+                        <p className="text-base text-text-muted leading-relaxed font-medium">
                           {step.description}
                         </p>
                       </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <p>Analysis pending...</p>
-              )}
-            </ReportSection>
-          </motion.div>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex flex-wrap gap-4 mt-10 justify-center">
-          <Button variant="outline" icon={Download} onClick={downloadPdf}>
-            Download PDF
-          </Button>
-          <Link to="/dashboard/career-dna/questions">
-            <Button variant="outline" icon={RefreshCw}>
-              Generate New Report
-            </Button>
-          </Link>
-          <Link to="/dashboard/skill-verification">
-            <Button iconRight={Target}>Start Skill Verification</Button>
-          </Link>
+        {/* Tactical Column — Stick To Sidebar */}
+        <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
+          <Card className="bg-white border-2 border-border shadow-xl overflow-hidden p-0 rounded-[2rem]">
+            <CardHeader border={true} className="bg-surface-muted/30 p-8">
+              <CardTitle className="text-sm flex items-center gap-3 uppercase tracking-widest font-bold">
+                <Layout className="w-4 h-4 text-brand" /> Career Archetypes
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-8">
+              <div className="flex flex-wrap gap-2.5">
+                {report.potentialRoles?.map((role, i) => (
+                  <Badge key={i} variant="primary" className="px-5 py-2.5 font-bold text-[10px] uppercase tracking-wider border-brand/5 bg-brand-subtle/10 text-brand hover:bg-brand-subtle transition-colors">{role}</Badge>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-brand/5 border-dashed border-2 border-brand/20 p-8 rounded-[2rem]">
+            <div className="flex items-center gap-3 mb-6">
+              <TrendingUp className="w-4 h-4 text-brand" />
+              <h4 className="text-[10px] font-bold text-text uppercase tracking-widest font-mono">Market Synchronization</h4>
+            </div>
+            <p className="text-base text-brand-hover leading-relaxed italic font-bold">
+              "{report.marketOutlook}"
+            </p>
+          </Card>
+
+          {/* Premium CTA */}
+          <div className="p-10 bg-brand border border-brand/10 rounded-[2.5rem] relative overflow-hidden group shadow-2xl shadow-brand/10">
+            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 transition-transform duration-1000 pointer-events-none">
+              <Award className="w-40 h-40 text-white" />
+            </div>
+            <div className="relative z-10">
+              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-8 text-white backdrop-blur-md">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-white/50 mb-4">Tactical Unlock</h4>
+              <p className="text-lg text-white font-bold mb-10 leading-snug">
+                Export this dossier to your institutional profile to trigger the <span className="text-brand-light">Institutional Handshake Protocol</span>.
+              </p>
+              <Button variant="secondary" className="w-full bg-white text-brand border-none hover:bg-white/95 h-14 rounded-2xl font-bold text-sm shadow-2xl shadow-white/5" iconRight={ChevronRight} onClick={() => navigate("/dashboard/reports")}>Finalize Dossier</Button>
+            </div>
+          </div>
+
+          <div className="p-8 bg-surface-muted/30 border border-border rounded-[2rem] flex items-start gap-4">
+            <div className="w-10 h-10 rounded-xl bg-white border border-border flex items-center justify-center shrink-0 shadow-sm">
+              <FileText className="w-5 h-5 text-brand" />
+            </div>
+            <div className="pt-0.5">
+              <h5 className="text-[10px] font-bold text-text uppercase tracking-widest underline decoration-brand/30 underline-offset-4">Calibration Integrity</h5>
+              <p className="text-xs text-text-muted mt-2 font-medium leading-relaxed">This DNA synopsis is architected via high-fidelity neural mapping. Recalibration is advised every fiscal quarter.</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
+
+// Utility icon reuse
+const ArrowRight = (props) => <motion.div whileHover={{ x: 3 }} transition={{ type: "spring", stiffness: 400 }}><ChevronRight {...props} /></motion.div>;
