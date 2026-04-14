@@ -11,6 +11,7 @@ import axios from 'axios';
 
 // Curated list removed per user request. We use dynamic data instead.
 
+
 // ---------------------------------------------------------------------------
 // Live Job Data Integration
 // ---------------------------------------------------------------------------
@@ -48,30 +49,36 @@ async function fetchAdzunaJobs(domain) {
   });
 
   const url = `https://api.adzuna.com/v1/api/jobs/${JOBS_API_COUNTRY}/search/1?${params.toString()}`;
-  const response = await fetch(url, { method: "GET" });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Adzuna returned HTTP ${response.status}: ${errText}`);
+  
+  try {
+    const response = await axios.get(url);
+    const data = response.data;
+    return Array.isArray(data.results) ? data.results : [];
+  } catch (error) {
+    if (error.response) {
+      throw new Error(`Adzuna returned HTTP ${error.response.status}: ${JSON.stringify(error.response.data)}`);
+    } else {
+      throw new Error(`Network or setup error with Adzuna API: ${error.message}`);
+    }
   }
-
-  const data = await response.json();
-  return Array.isArray(data.results) ? data.results : [];
 }
 
 async function fetchRemotiveJobs(domain) {
   const titleQuery = DOMAIN_QUERY_MAP[domain] ?? domain;
   const params = new URLSearchParams({ search: titleQuery, limit: "20" });
   const url = `https://remotive.com/api/remote-jobs?${params.toString()}`;
-  const response = await fetch(url, { method: "GET" });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Remotive returned HTTP ${response.status}: ${errText}`);
+  
+  try {
+    const response = await axios.get(url);
+    const data = response.data;
+    return Array.isArray(data.jobs) ? data.jobs : [];
+  } catch (error) {
+    if (error.response) {
+      throw new Error(`Remotive returned HTTP ${error.response.status}: ${JSON.stringify(error.response.data)}`);
+    } else {
+      throw new Error(`Network error with Remotive API: ${error.message}`);
+    }
   }
-
-  const data = await response.json();
-  return Array.isArray(data.jobs) ? data.jobs : [];
 }
 
 async function fetchLiveJobData(domain) {
@@ -205,7 +212,7 @@ function deriveHiringMode(job) {
 function buildNotes(job) {
   const raw = job.description ?? job.summary ?? job.job_description ?? job.job_description_text ?? "";
   if (typeof raw === "string" && raw.trim()) {
-    return raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220) + "…";
+    return raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   }
 
   const details = [];
