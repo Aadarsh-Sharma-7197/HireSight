@@ -1,11 +1,10 @@
 import { clsx } from "clsx";
 import { Search, X, ChevronDown } from "lucide-react";
 
-const TIERS = ["All", "Tier 1", "Tier 2", "Tier 3"];
 const TYPES = ["All", "Product", "Service", "Consulting", "Startup", "R&D", "Analytics", "Agency"];
 
-export default function CompanyFilters({ search, onSearch, tier, onTier, type, onType, total, filtered }) {
-  const hasFilters = search || tier !== "All" || type !== "All";
+export default function CompanyFilters({ search, onSearch, type, onType, total, filtered }) {
+  const hasFilters = search || type !== "All";
 
   return (
     <div className="space-y-4">
@@ -34,23 +33,6 @@ export default function CompanyFilters({ search, onSearch, tier, onTier, type, o
             </button>
           )}
         </div>
-
-        <div className="flex gap-1.5 flex-wrap">
-          {TIERS.map((t) => (
-            <button
-              key={t}
-              onClick={() => onTier(t)}
-              className={clsx(
-                "h-10 px-4 rounded-[var(--radius-lg)] text-sm font-semibold border transition-all duration-150",
-                tier === t
-                  ? "bg-accent text-white border-accent shadow-[0_2px_8px_rgba(13,147,115,0.25)]"
-                  : "bg-surface border-border text-text-lighter hover:border-border-strong hover:text-text"
-              )}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Type pills + count */}
@@ -78,7 +60,7 @@ export default function CompanyFilters({ search, onSearch, tier, onTier, type, o
           </span>
           {hasFilters && (
             <button
-              onClick={() => { onSearch(""); onTier("All"); onType("All"); }}
+              onClick={() => { onSearch(""); onType("All"); }}
               className="text-xs font-semibold text-accent hover:underline"
             >
               Clear all

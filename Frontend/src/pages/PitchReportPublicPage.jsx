@@ -152,7 +152,7 @@ export default function PitchReportPublicPage() {
         )}
 
         {report.batchStats?.students?.length > 0 && (
-          <StudentPitchList students={report.batchStats.students} />
+          <StudentPitchList students={report.batchStats.students} isPublic={true} />
         )}
 
         {/* Footer */}

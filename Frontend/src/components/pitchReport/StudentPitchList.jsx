@@ -12,13 +12,40 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx } from "clsx";
+import { useAuth } from "../../context/AuthContext";
+import StudentDetailModal from "../tpo/StudentDetailModal";
 
-export default function StudentPitchList({ students = [] }) {
+export default function StudentPitchList({ students = [], isPublic = false }) {
+  const { api } = useAuth();
   const [search, setSearch] = useState("");
   const [domainFilter, setDomainFilter] = useState("All");
   const [activityFilter, setActivityFilter] = useState("All");
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [studentDetail, setStudentDetail] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const domains = ["All", ...new Set(students.map(s => s.primaryDomain).filter(Boolean))];
+
+  const handleViewProfile = async (student) => {
+    setSelectedStudent(student);
+    setDetailLoading(true);
+    setStudentDetail(null);
+    
+    try {
+      const { data } = await api.get(`/placement/students/${student._id}`);
+      setStudentDetail(data);
+    } catch (err) {
+      console.error("Failed to fetch student detail:", err);
+      setStudentDetail(null);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setSelectedStudent(null);
+    setStudentDetail(null);
+  };
 
   const filtered = students.filter(s => {
     const matchesSearch = s.name.toLowerCase().includes(search.toLowerCase()) || 
@@ -225,9 +252,15 @@ export default function StudentPitchList({ students = [] }) {
                           </a>
                         )}
                         <span className="w-1.5 h-1.5 rounded-full bg-border mx-1" />
-                        <button className="w-8 h-8 rounded-lg bg-accent/5 text-accent border border-accent/10 flex items-center justify-center hover:bg-accent hover:text-white transition-all">
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
+                        {!isPublic && (
+                          <button 
+                            onClick={() => handleViewProfile(student)}
+                            className="w-8 h-8 rounded-lg bg-accent/5 text-accent border border-accent/10 flex items-center justify-center hover:bg-accent hover:text-white transition-all"
+                            title="View Profile"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </motion.tr>
@@ -246,6 +279,16 @@ export default function StudentPitchList({ students = [] }) {
           )}
         </div>
       </div>
+
+      {/* Student Detail Modal */}
+      {!isPublic && selectedStudent && (
+        <StudentDetailModal
+          student={selectedStudent}
+          detail={studentDetail}
+          loading={detailLoading}
+          onClose={handleCloseModal}
+        />
+      )}
     </div>
   );
 }
