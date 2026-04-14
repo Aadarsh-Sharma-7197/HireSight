@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  PhoneOff,
-  Mic,
-  MicOff,
-  Video,
-  VideoOff,
-} from "lucide-react";
+import { PhoneOff, Mic, MicOff, Video, VideoOff } from "lucide-react";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 
@@ -13,26 +7,13 @@ import Card from "../ui/Card";
 const APP_ID = import.meta.env.VITE_ZEGO_APP_ID;
 const SERVER_SECRET = import.meta.env.VITE_ZEGO_SERVER_SECRET;
 
-export default function VideoCall({
-  roomId,
-  userId,
-  userName,
-  onEndCall,
-  isInterviewer = false,
-  scheduledTime,
-}) {
+export default function VideoCall({ roomId, userId, userName, onEndCall }) {
   const videoContainerRef = useRef(null);
   const zpRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isMuted, setIsMuted] = useState(false);
-  const [isVideoOff, setIsVideoOff] = useState(false);
-  const [isScreenSharing, setIsScreenSharing] = useState(false);
-  const [callDuration, setCallDuration] = useState(0);
-  const [showChat, setShowChat] = useState(false);
 
   useEffect(() => {
-    let timer;
     let ZegoUIKitPrebuilt = null;
     let isMounted = true;
 
@@ -93,15 +74,9 @@ export default function VideoCall({
           },
           onJoinRoom: () => {
             if (!isMounted) return;
-            // Start call duration timer
-            timer = setInterval(() => {
-              if (isMounted) {
-                setCallDuration((prev) => prev + 1);
-              }
-            }, 1000);
+            setIsLoading(false);
           },
           onLeaveRoom: () => {
-            if (timer) clearInterval(timer);
             onEndCall?.();
           },
           onError: (err) => {
@@ -133,7 +108,6 @@ export default function VideoCall({
 
     return () => {
       isMounted = false;
-      if (timer) clearInterval(timer);
       if (zpRef.current) {
         try {
           zpRef.current.destroy();
@@ -144,79 +118,16 @@ export default function VideoCall({
     };
   }, [roomId, userId, userName, onEndCall]);
 
-  // Format duration
-  const formatDuration = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  // Toggle mute
-  const toggleMute = () => {
-    if (
-      zpRef.current &&
-      zpRef.current.turnMicrophoneOn &&
-      zpRef.current.turnMicrophoneOff
-    ) {
-      if (isMuted) {
-        zpRef.current.turnMicrophoneOn();
-      } else {
-        zpRef.current.turnMicrophoneOff();
-      }
-      setIsMuted(!isMuted);
-    }
-  };
-
-  // Toggle video
-  const toggleVideo = () => {
-    if (
-      zpRef.current &&
-      zpRef.current.turnCameraOn &&
-      zpRef.current.turnCameraOff
-    ) {
-      if (isVideoOff) {
-        zpRef.current.turnCameraOn();
-      } else {
-        zpRef.current.turnCameraOff();
-      }
-      setIsVideoOff(!isVideoOff);
-    }
-  };
-
-  // Toggle screen share
-  const toggleScreenShare = () => {
-    if (
-      zpRef.current &&
-      zpRef.current.startScreenSharing &&
-      zpRef.current.stopScreenSharing
-    ) {
-      if (isScreenSharing) {
-        zpRef.current.stopScreenSharing();
-      } else {
-        zpRef.current.startScreenSharing();
-      }
-      setIsScreenSharing(!isScreenSharing);
-    }
-  };
-
-  // End call
-  const handleEndCall = () => {
-    if (zpRef.current) {
-      zpRef.current.destroy();
-    }
-    onEndCall?.();
-  };
-
   if (error) {
     const isCredentialError = error.includes(
       "ZegoCloud credentials not configured",
     );
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-6">
         <Card className="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl max-w-lg w-full overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-red-500 to-rose-600 p-6 text-center">
+          <div className="bg-linear-to-r from-red-500 to-rose-600 p-6 text-center">
             <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur flex items-center justify-center mx-auto mb-4">
               <PhoneOff className="w-10 h-10 text-white" />
             </div>
@@ -322,7 +233,10 @@ export default function VideoCall({
   }
 
   return (
-    <div className="relative h-full flex flex-col" style={{ height: "100vh", overflow: "hidden" }}>
+    <div
+      className="relative h-full flex flex-col"
+      style={{ height: "100vh", overflow: "hidden" }}
+    >
       {/* Loading State */}
       {isLoading && (
         <div className="absolute inset-0 bg-surface flex items-center justify-center z-10">
@@ -339,12 +253,7 @@ export default function VideoCall({
       )}
 
       {/* Video Container — fills entire viewport, ZegoCloud renders its own controls */}
-      <div
-        ref={videoContainerRef}
-        style={{ width: "100%", height: "100%" }}
-      />
-
-
+      <div ref={videoContainerRef} style={{ width: "100%", height: "100%" }} />
     </div>
   );
 }
@@ -382,6 +291,7 @@ export function PreCallCheck({ onReady }) {
 
     return () => {
       // Cleanup stream
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       const currentVideoRef = videoRef.current;
       if (currentVideoRef && currentVideoRef.srcObject) {
         currentVideoRef.srcObject.getTracks().forEach((track) => track.stop());
@@ -392,15 +302,13 @@ export function PreCallCheck({ onReady }) {
   return (
     <Card className="border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl w-full overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 p-8 text-center relative overflow-hidden">
+      <div className="bg-linear-to-r from-indigo-600 via-purple-600 to-blue-600 p-8 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyIi8+PC9nPjwvZz48L3N2Zz4=')] opacity-50" />
         <div className="relative">
           <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center mx-auto mb-4 shadow-lg">
             <Video className="w-10 h-10 text-white" />
           </div>
-          <h2 className="text-3xl font-bold text-white mb-2">
-            Pre-Call Check
-          </h2>
+          <h2 className="text-3xl font-bold text-white mb-2">Pre-Call Check</h2>
           <p className="text-white/80 text-lg">
             Let&apos;s ensure your equipment is ready
           </p>
@@ -409,7 +317,7 @@ export function PreCallCheck({ onReady }) {
 
       <div className="p-8">
         {/* Video Preview */}
-        <div className="relative aspect-video bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800 rounded-2xl overflow-hidden mb-8 shadow-inner border border-slate-200 dark:border-slate-600">
+        <div className="relative aspect-video bg-linear-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-800 rounded-2xl overflow-hidden mb-8 shadow-inner border border-slate-200 dark:border-slate-600">
           {hasCamera ? (
             <video
               ref={videoRef}
@@ -433,9 +341,7 @@ export function PreCallCheck({ onReady }) {
           <div className="absolute bottom-6 left-6 flex gap-3">
             <div
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium shadow-lg backdrop-blur ${
-                hasCamera
-                  ? "bg-green-500 text-white"
-                  : "bg-red-500 text-white"
+                hasCamera ? "bg-green-500 text-white" : "bg-red-500 text-white"
               }`}
             >
               {hasCamera ? (
