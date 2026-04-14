@@ -288,7 +288,7 @@ export default function ProfilePage() {
               className="overflow-hidden border border-border"
             >
               {/* Cover gradient */}
-              <div className="h-40 bg-gradient-to-r from-accent/20 via-primary-500/20 to-accent/20 border-b border-border relative overflow-hidden">
+              <div className="h-40 bg-linear-to-r from-accent/20 via-primary-500/20 to-accent/20 border-b border-border relative overflow-hidden">
                 <div
                   className="absolute inset-0 opacity-[0.05]"
                   style={{
@@ -303,7 +303,7 @@ export default function ProfilePage() {
                 {/* Avatar and Badge */}
                 <div className="relative -mt-20 flex items-end justify-between mb-6">
                   <div className="w-36 h-36 rounded-2xl bg-surface border-4 border-surface shadow-xl flex items-center justify-center relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-primary-500/10 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-linear-to-br from-accent/10 to-primary-500/10 flex items-center justify-center">
                       <span className="text-6xl font-bold text-text font-display">
                         {initial}
                       </span>
@@ -686,7 +686,7 @@ export default function ProfilePage() {
                   </div>
                   <div>
                     <p className="text-xs text-text-lighter">Account ID</p>
-                    <p className="text-sm font-mono text-text truncate max-w-[180px]">
+                    <p className="text-sm font-mono text-text truncate max-w-45">
                       {user.id || user._id}
                     </p>
                   </div>
