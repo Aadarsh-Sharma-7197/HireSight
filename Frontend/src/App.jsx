@@ -38,6 +38,7 @@ import CompanyFeedbackPage from "./pages/CompanyFeedbackPage";
 
 import PitchReportPublicPage from "./pages/PitchReportPublicPage";
 import PlacementCompaniesPage from "./pages/PlacementCompaniesPage";
+import StudentCompaniesPage from "./components/studentCompanies/StudentCompaniesPage";
 
 function RoleBasedRedirect() {
   const { user, loading } = useAuth();
@@ -125,6 +126,7 @@ const App = () => {
               <Route path="curriculum" element={<CurriculumInsightPage />} />
               <Route path="mock-interview" element={<MockInterviewPage />} />
               <Route path="reports" element={<DossierAnalyticsPage />} />
+              <Route path="companies" element={<StudentCompaniesPage />} />
             </Route>
 
             {/* TPO routes */}

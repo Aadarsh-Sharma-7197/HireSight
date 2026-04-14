@@ -9,6 +9,7 @@ import curriculumRoutes from "./routes/curriculum.routes.js";
 import placementRoutes from "./routes/placement.routes.js";
 import dossierRoutes from "./routes/dossier.routes.js";
 import skillVerificationRoutes from "./routes/skillVerification.routes.js";
+import studentCompaniesRoutes from "./routes/studentCompanies.routes.js";
 
 dotenv.config();
 
@@ -46,6 +47,7 @@ app.use("/api/v1/curriculum", curriculumRoutes);
 app.use("/api/v1/placement", placementRoutes);
 app.use("/api/v1/dossier", dossierRoutes);
 app.use("/api/v1/skill-verification", skillVerificationRoutes);
+app.use("/api/v1/student-companies", studentCompaniesRoutes);
 
 app.use((err, req, res, next) => {
   const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
