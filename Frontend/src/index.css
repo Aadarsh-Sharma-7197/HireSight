@@ -1,263 +1,146 @@
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════
-   HIRESIGHT — DESIGN SYSTEM TOKENS
+   HIRESIGHT — PREMIUM SAAS DESIGN SYSTEM
+   Inspired by Linear, Stripe, and Vercel
    ═══════════════════════════════════════════════════════ */
 
 @theme {
   /* ── Typography ── */
-  --font-display: 'Satoshi', system-ui, sans-serif;
-  --font-body: 'General Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: "Poppins", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* ── Modular Scale (1.333× Perfect Fourth) ── */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.333rem;
-  --text-xl: 1.777rem;
-  --text-2xl: 2.369rem;
-  --text-3xl: 3.157rem;
-  --text-4xl: 4.209rem;
+  /* ── Primary Blue (single accent color) ── */
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-brand-light: #dbeafe;
+  --color-brand-subtle: #eff6ff;
 
-  /* ── Colors — Teal-Emerald Palette ── */
-  --color-bg: #f8fafb;
+  /* ── Semantic Colors ── */
+  --color-success: #16a34a;
+  --color-success-light: #dcfce7;
+  --color-danger: #dc2626;
+  --color-danger-light: #fee2e2;
+  --color-warning: #d97706;
+  --color-warning-light: #fef3c7;
+  --color-info: #0284c7;
+  --color-info-light: #e0f2fe;
+
+  /* ── Surfaces ── */
+  --color-bg: #f8fafc;
   --color-surface: #ffffff;
-  --color-surface-raised: #f1f5f4;
-  --color-surface-secondary: #f4f7f6;
-  --color-surface-tertiary: #e8edec;
-  --color-surface-dark: #0c1516;
+  --color-surface-muted: #f1f5f9;
 
-  --color-border: rgba(16, 60, 52, 0.08);
-  --color-border-light: rgba(16, 60, 52, 0.05);
-  --color-border-strong: rgba(16, 60, 52, 0.14);
+  /* ── Borders ── */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
 
-  --color-text: #142827;
-  --color-text-light: #4a6563;
-  --color-text-lighter: #7a9694;
-  --color-text-inverse: #f0faf7;
+  /* ── Text Hierarchy ── */
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-dim: #94a3b8;
 
-  /* Primary: Vibrant Teal-Emerald */
-  --color-accent: #0d9373;
-  --color-accent-hover: #0a7d62;
-  --color-accent-active: #086b54;
-  --color-accent-subtle: rgba(13, 147, 115, 0.10);
-  --color-accent-lighter: rgba(13, 147, 115, 0.06);
+  /* ── Spacing (8px system) ── */
+  --spacing-1: 0.25rem;   /* 4px */
+  --spacing-2: 0.5rem;    /* 8px */
+  --spacing-3: 0.75rem;   /* 12px */
+  --spacing-4: 1rem;      /* 16px */
+  --spacing-5: 1.25rem;   /* 20px */
+  --spacing-6: 1.5rem;    /* 24px */
+  --spacing-8: 2rem;      /* 32px */
+  --spacing-10: 2.5rem;   /* 40px */
+  --spacing-12: 3rem;     /* 48px */
+  --spacing-16: 4rem;     /* 64px */
 
-  --color-primary: #0d9373;
-  --color-primary-50: #effaf5;
-  --color-primary-100: #d0f0e3;
-  --color-primary-200: #a1e1c7;
-  --color-primary-300: #5ec9a1;
-  --color-primary-400: #2ab380;
-  --color-primary-500: #0d9373;
-  --color-primary-600: #0a7d62;
-  --color-primary-700: #086350;
-  --color-primary-800: #064d3e;
-  --color-primary-900: #04382d;
-
-  /* Semantic */
-  --color-success: #10b981;
-  --color-success-subtle: rgba(16, 185, 129, 0.10);
-  --color-warning: #f59e0b;
-  --color-warning-subtle: rgba(245, 158, 11, 0.10);
-  --color-error: #ef4444;
-  --color-error-subtle: rgba(239, 68, 68, 0.10);
-  --color-info: #3b82f6;
-  --color-info-subtle: rgba(59, 130, 246, 0.10);
-
-  /* Feature accent colors */
-  --color-feat-blue: #3b82f6;
-  --color-feat-amber: #f59e0b;
-  --color-feat-purple: #8b5cf6;
-  --color-feat-emerald: #10b981;
-
-  /* ── Shadows — Layered Depth System ── */
-  --shadow-xs: 0 1px 2px rgba(10, 40, 35, 0.03);
-  --shadow-sm: 0 1px 2px rgba(10, 40, 35, 0.04), 0 1px 1px rgba(10, 40, 35, 0.03);
-  --shadow-md: 0 4px 6px rgba(10, 40, 35, 0.04), 0 2px 4px rgba(10, 40, 35, 0.06);
-  --shadow-lg: 0 10px 24px rgba(10, 40, 35, 0.06), 0 4px 8px rgba(10, 40, 35, 0.04);
-  --shadow-xl: 0 24px 48px rgba(10, 40, 35, 0.08), 0 8px 16px rgba(10, 40, 35, 0.05);
-  --shadow-2xl: 0 32px 64px rgba(10, 40, 35, 0.12), 0 16px 32px rgba(10, 40, 35, 0.06);
-  --shadow-focus: 0 0 0 3px rgba(13, 147, 115, 0.25);
-  --shadow-focus-error: 0 0 0 3px rgba(239, 68, 68, 0.20);
-
-  /* ── Radii ── */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.75rem;
+  /* ── Radius (12–16px for cards) ── */
+  --radius-sm: 0.5rem;    /* 8px */
+  --radius-md: 0.75rem;   /* 12px */
+  --radius-lg: 1rem;      /* 16px */
+  --radius-xl: 1.25rem;   /* 20px */
   --radius-full: 9999px;
 
-  /* ── Spacing (8px grid) ── */
-  --space-0: 0;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
-  --space-24: 6rem;
-  --space-32: 8rem;
-
-  /* ── Motion ── */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 350ms;
-  --duration-enter: 500ms;
-
-  /* ── Z-Index Scale ── */
-  --z-base: 0;
-  --z-raised: 10;
-  --z-dropdown: 100;
-  --z-sticky: 200;
-  --z-modal: 300;
-  --z-toast: 400;
-  --z-noise: 9999;
-
-  /* ── Animations ── */
-  --animate-fade-in: fade-in 0.5s var(--ease-out) both;
-  --animate-slide-up: slide-up 0.5s var(--ease-out) both;
-  --animate-slide-down: slide-down 0.35s var(--ease-out) both;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-shimmer: shimmer 2s linear infinite;
-  --animate-pulse-ring: pulse-ring 2s ease-out infinite;
-  --animate-entrance: entrance 0.6s var(--ease-out) both;
+  /* ── Shadows (subtle) ── */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
 }
 
 /* ═══════════════════════════════════════════════════════
-   KEYFRAMES
-   ═══════════════════════════════════════════════════════ */
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slide-up {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes slide-down {
-  from { transform: translateY(-12px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(13, 147, 115, 0.35); }
-  70% { box-shadow: 0 0 0 8px rgba(13, 147, 115, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(13, 147, 115, 0); }
-}
-
-@keyframes entrance {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* ═══════════════════════════════════════════════════════
-   BASE LAYER
+   BASE STYLES
    ═══════════════════════════════════════════════════════ */
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
 
   body {
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
+    font-weight: 400;
     color: var(--color-text);
     background-color: var(--color-bg);
-    line-height: 1.7;
-    letter-spacing: 0.01em;
+    line-height: 1.6;
+    letter-spacing: -0.011em;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     color: var(--color-text);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-wrap: balance;
   }
 
-  h1 { letter-spacing: -0.035em; line-height: 1.08; }
-  h2 { letter-spacing: -0.025em; line-height: 1.12; }
+  h1 { font-weight: 700; }
+  h2 { font-weight: 600; }
+  h3, h4, h5, h6 { font-weight: 600; }
 
-  code, pre, kbd, samp, .font-mono {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Tabular nums for data */
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-    font-family: var(--font-mono);
-  }
-
-  /* Screen reader only */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  /* Caption/label utility */
-  .label-caps {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-family: var(--font-body);
-  }
-
-  /* Focus visible override */
-  :focus-visible {
-    outline: none;
-    box-shadow: var(--shadow-focus);
-  }
-
-  /* Selection colors */
   ::selection {
-    background-color: rgba(13, 147, 115, 0.15);
-    color: var(--color-text);
+    background-color: var(--color-brand-light);
+    color: var(--color-brand);
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ── Custom Scrollbar (Minimalist) ── */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 10px;
+    transition: background 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-dim);
+  }
+
+  /* Firefox Support */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
   }
 }
 
@@ -266,44 +149,37 @@
    ═══════════════════════════════════════════════════════ */
 
 @layer utilities {
-  /* Skeleton shimmer */
+  /* Card system */
+  .card-premium {
+    @apply bg-surface border border-border rounded-xl shadow-sm;
+    transition: box-shadow 200ms ease-out, border-color 200ms ease-out;
+  }
+
+  .card-premium:hover {
+    @apply shadow-md border-border-strong;
+  }
+
+  /* Section containers */
+  .section-container {
+    @apply max-w-7xl mx-auto px-6 lg:px-8;
+  }
+
+  /* Typography helpers */
+  .text-caption {
+    @apply text-xs font-medium text-text-muted;
+  }
+
+  .text-overline {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-text-dim;
+  }
+
+  /* Skeleton loading */
   .skeleton {
-    background: linear-gradient(
-      90deg,
-      var(--color-surface-raised) 25%,
-      var(--color-surface-secondary) 37%,
-      var(--color-surface-raised) 63%
-    );
-    background-size: 400% 100%;
-    animation: shimmer 2s linear infinite;
-    border-radius: var(--radius-md);
+    @apply bg-surface-muted rounded-md animate-pulse;
   }
 
-  /* Glass surface */
-  .glass {
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-  }
-
-  /* Gradient text */
-  .gradient-text {
-    background: linear-gradient(135deg, var(--color-accent), var(--color-primary-400));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════
-   REDUCED MOTION
-   ═══════════════════════════════════════════════════════ */
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  /* Tabular numbers for data */
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
   }
 }

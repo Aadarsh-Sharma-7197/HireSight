@@ -1,44 +1,43 @@
-import { clsx } from 'clsx';
+import { clsx } from "clsx";
 
+/**
+ * Premium SaaS Badge — clean, pill-shaped, consistent color system.
+ */
 const variants = {
-  primary: 'bg-accent-subtle text-primary-700 border-primary-200',
-  success: 'bg-success-subtle text-emerald-700 border-emerald-200',
-  warning: 'bg-warning-subtle text-amber-700 border-amber-200',
-  error: 'bg-error-subtle text-red-700 border-red-200',
-  info: 'bg-info-subtle text-blue-700 border-blue-200',
-  neutral: 'bg-surface-raised text-text-light border-border-strong',
+  primary: "bg-brand-subtle text-brand border-brand/15",
+  success: "bg-success-light text-success border-success/15",
+  warning: "bg-warning-light text-warning border-warning/15",
+  error: "bg-danger-light text-danger border-danger/15",
+  neutral: "bg-surface-muted text-text-muted border-border",
+  outline: "bg-transparent text-text-secondary border-border",
+  info: "bg-info-light text-info border-info/15",
 };
 
-const dotColors = {
-  primary: 'bg-accent',
-  success: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  error: 'bg-red-500',
-  info: 'bg-blue-500',
-  neutral: 'bg-text-lighter',
+const sizeClasses = {
+  sm: "px-2 py-0.5 text-[11px]",
+  md: "px-2.5 py-0.5 text-xs",
+  lg: "px-3 py-1 text-xs",
 };
 
 export default function Badge({
   children,
-  variant = 'primary',
-  dot = false,
-  className = '',
+  variant = "primary",
+  size = "md",
+  icon: Icon,
+  className = "",
+  ...props
 }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5',
-        'rounded-full text-xs font-semibold tracking-wide uppercase border',
-        'font-[family-name:var(--font-body)]',
+        "inline-flex items-center justify-center font-bold tracking-tight border rounded-full",
         variants[variant],
-        className
+        sizeClasses[size],
+        className,
       )}
+      {...props}
     >
-      {dot && (
-        <span
-          className={clsx('w-1.5 h-1.5 rounded-full', dotColors[variant])}
-        />
-      )}
+      {Icon && <Icon className="mr-1 w-3 h-3 shrink-0" aria-hidden="true" />}
       {children}
     </span>
   );

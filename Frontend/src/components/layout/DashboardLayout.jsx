@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function DashboardLayout() {
   const location = useLocation();
@@ -12,12 +13,23 @@ export default function DashboardLayout() {
   return (
     <div className="flex min-h-screen bg-bg">
       <Sidebar />
+
       <main
         id="main-content"
-        className="flex-1 overflow-y-auto"
+        className="flex-1 overflow-y-auto min-w-0"
       >
-        <div className="max-w-6xl mx-auto px-6 lg:px-8 py-8">
-          <Outlet />
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-8 lg:py-10">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </div>
       </main>
     </div>

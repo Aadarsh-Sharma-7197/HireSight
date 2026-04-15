@@ -4,20 +4,24 @@ import { ChevronDown } from 'lucide-react';
 
 const faqs = [
   {
-    question: 'What is Coonect?',
-    answer: 'Coonect is an all-in-one collaboration platform that combines video calling, project management, and team communication tools to help you stay connected with your team anywhere, anytime.',
+    question: 'What is HireSight?',
+    answer: 'HireSight is an AI-powered campus placement platform that helps students discover their career path through Career DNA analysis, verify their skills with real challenges, and connect with companies through their college placement cell.',
   },
   {
-    question: 'Do I need to download anything to use Coonect?',
-    answer: 'No, Coonect works directly in your web browser. However, we also offer mobile apps for iOS and Android for on-the-go access.',
+    question: 'How does Career DNA analysis work?',
+    answer: 'You answer 18 structured questions about your thinking patterns, interests, and strengths. Our AI analyzes your responses to identify your ideal tech domain, confidence level, and creates a personalized roadmap for your career development.',
   },
   {
-    question: 'How many people can be on a call?',
-    answer: 'Coonect supports up to 100 participants on a single video call, with screen sharing and recording capabilities included.',
+    question: 'What does skill verification involve?',
+    answer: 'You select your claimed skills and solve real-world tasks evaluated by AI and industry mentors. Once verified, you earn badges that companies can trust — replacing self-reported skills with proven credentials.',
   },
   {
-    question: 'Can I continue by video call or screen share?',
-    answer: 'Yes! You can easily switch between video calls and screen sharing during meetings. Our platform supports seamless transitions between different collaboration modes.',
+    question: 'Is HireSight free for students?',
+    answer: 'Yes, HireSight is free for students from partner institutions. Your college placement cell provides access through their institutional license.',
+  },
+  {
+    question: 'How do TPOs and placement cells benefit?',
+    answer: 'Placement officers get a complete dashboard with batch analytics, can generate pitch reports for companies, identify curriculum gaps, and track placement outcomes — all powered by verified student data.',
   },
 ];
 
@@ -25,38 +29,41 @@ export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="py-16 lg:py-20 bg-white">
-      <div className="max-w-[80rem] mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-20 lg:py-28 bg-white">
+      <div className="section-container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
           className="max-w-2xl mx-auto"
         >
-          <h2 className="font-[family-name:var(--font-display)] font-bold text-gray-900 text-2xl lg:text-3xl text-center mb-10">
-            FAQs that led to success
-          </h2>
+          <div className="text-center mb-12">
+            <span className="inline-block px-3 py-1.5 rounded-full bg-brand-subtle text-brand text-xs font-medium mb-4 border border-brand/10">
+              FAQ
+            </span>
+            <h2 className="font-heading font-bold text-text text-2xl lg:text-3xl">
+              Frequently Asked Questions
+            </h2>
+          </div>
 
           <div className="space-y-3">
             {faqs.map((faq, index) => (
-              <motion.div
+              <div
                 key={index}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1, duration: 0.4 }}
-                className="border border-gray-200 rounded-2xl overflow-hidden"
+                className="border border-border rounded-xl overflow-hidden bg-surface"
               >
                 <button
                   onClick={() => setOpenIndex(openIndex === index ? -1 : index)}
-                  className="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition-colors"
+                  className="w-full flex items-center justify-between p-5 text-left hover:bg-surface-muted transition-colors duration-150"
+                  aria-expanded={openIndex === index}
                 >
-                  <span className="text-sm font-medium text-gray-900">{faq.question}</span>
+                  <span className="text-sm font-medium text-text pr-4">{faq.question}</span>
                   <ChevronDown
-                    className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${
+                    className={`w-4 h-4 text-text-dim shrink-0 transition-transform duration-200 ${
                       openIndex === index ? 'rotate-180' : ''
                     }`}
+                    aria-hidden="true"
                   />
                 </button>
                 <AnimatePresence>
@@ -65,16 +72,16 @@ export default function FAQSection() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
+                      transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
                       <div className="px-5 pb-5">
-                        <p className="text-sm text-gray-500 leading-relaxed">{faq.answer}</p>
+                        <p className="text-sm text-text-muted leading-relaxed">{faq.answer}</p>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </div>
             ))}
           </div>
         </motion.div>

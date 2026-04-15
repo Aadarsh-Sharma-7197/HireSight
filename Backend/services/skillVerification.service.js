@@ -55,7 +55,11 @@ export async function createVerificationRequest(studentId, requestData) {
 
     return request;
   } catch (error) {
-    console.error("Create Verification Request Error:", error);
+    if (error.message.includes("already have an active verification request")) {
+      console.warn(`Industrial Alert: ${error.message} (StudentID: ${studentId})`);
+    } else {
+      console.error("Create Verification Request System Error:", error);
+    }
     throw error;
   }
 }
@@ -134,18 +138,29 @@ export async function acceptRequest(requestId, interviewerId) {
       throw new Error("Request is no longer available");
     }
 
+    const roomId = `room-${requestId}-${Math.random().toString(36).substring(7)}`;
+
     request.interviewerId = interviewerId;
     request.status = "accepted";
+    request.roomId = roomId;
     request.requestHistory.push({
       action: "request_accepted",
       performedBy: interviewerId,
-      details: "Interviewer accepted the request",
+      timestamp: new Date(),
+      details: `Request accepted and secure room generated: ${roomId}`,
     });
 
     await request.save();
     return request;
   } catch (error) {
-    console.error("Accept Request Error:", error);
+    if (
+      error.message === "Request is no longer available" ||
+      error.message === "Request not found"
+    ) {
+      console.warn(`Industrial Alert: ${error.message} (ID: ${requestId})`);
+    } else {
+      console.error("Accept Request System Error:", error);
+    }
     throw error;
   }
 }
@@ -194,8 +209,10 @@ export async function scheduleInterview(
     request.status = "scheduled";
     request.scheduledDate = scheduleData.date;
     request.scheduledTime = scheduleData.time;
-    request.meetingLink = scheduleData.meetingLink || null;
-    request.roomId = scheduleData.roomId || null;
+    request.meetingLink = scheduleData.meetingLink || request.meetingLink;
+    if (scheduleData.roomId) {
+      request.roomId = scheduleData.roomId;
+    }
     request.requestHistory.push({
       action: "interview_scheduled",
       performedBy: interviewerId,
@@ -223,14 +240,16 @@ export async function startInterview(requestId, interviewerId) {
       throw new Error("Unauthorized");
     }
 
-    request.status = "in-progress";
-    request.requestHistory.push({
-      action: "interview_started",
-      performedBy: interviewerId,
-      details: "Interview session started",
-    });
+    if (request.status === "scheduled" || request.status === "accepted") {
+      request.status = "in-progress";
+      request.requestHistory.push({
+        action: "interview_started",
+        performedBy: interviewerId,
+        details: "Interview session joined and moved to in-progress",
+      });
+      await request.save();
+    }
 
-    await request.save();
     return request;
   } catch (error) {
     console.error("Start Interview Error:", error);
@@ -258,13 +277,19 @@ export async function completeInterview(requestId, interviewerId, resultData) {
       feedback: resultData.feedback || "",
       strengths: resultData.strengths || [],
       areasToImprove: resultData.areasToImprove || [],
+      metrics: resultData.metrics || {
+        technical: 0,
+        communication: 0,
+        problemSolving: 0,
+        readiness: 0,
+      },
       score: resultData.score || null,
       completedAt: new Date(),
     };
     request.requestHistory.push({
       action: "interview_completed",
       performedBy: interviewerId,
-      details: `Interview completed. Result: ${resultData.passed ? "Passed" : "Failed"}`,
+      details: `Interview completed. Result: ${resultData.passed ? "Passed" : "Failed"}. Score: ${resultData.score || "N/A"}`,
     });
 
     await request.save();
@@ -377,7 +402,22 @@ export async function getAvailableBadges() {
 // Get request statistics for interviewer dashboard
 export async function getInterviewerStats(interviewerId) {
   try {
-    const stats = await SkillVerificationRequest.aggregate([
+    const total = await SkillVerificationRequest.countDocuments({
+      interviewerId,
+    });
+    const active = await SkillVerificationRequest.countDocuments({
+      interviewerId,
+      status: { $in: ["accepted", "scheduled", "in-progress"] },
+    });
+    const completed = await SkillVerificationRequest.countDocuments({
+      interviewerId,
+      status: "completed",
+    });
+    const badgesAssigned = await StudentBadge.countDocuments({
+      issuedBy: interviewerId,
+    });
+
+    const statusStats = await SkillVerificationRequest.aggregate([
       { $match: { interviewerId: new mongoose.Types.ObjectId(interviewerId) } },
       {
         $group: {
@@ -387,33 +427,22 @@ export async function getInterviewerStats(interviewerId) {
       },
     ]);
 
-    const completedInterviews = await SkillVerificationRequest.countDocuments({
-      interviewerId,
-      status: "completed",
-      "result.passed": true,
-    });
-
-    const totalCompleted = await SkillVerificationRequest.countDocuments({
-      interviewerId,
-      status: "completed",
-    });
-
     return {
-      byStatus: stats.reduce((acc, curr) => {
+      total,
+      active,
+      completed,
+      badgesAssigned,
+      byStatus: statusStats.reduce((acc, curr) => {
         acc[curr._id] = curr.count;
         return acc;
       }, {}),
-      totalCompleted,
-      successRate:
-        totalCompleted > 0
-          ? Math.round((completedInterviews / totalCompleted) * 100)
-          : 0,
     };
   } catch (error) {
     console.error("Get Interviewer Stats Error:", error);
     throw error;
   }
 }
+
 
 // Cancel a request (by student)
 export async function cancelRequest(requestId, studentId) {

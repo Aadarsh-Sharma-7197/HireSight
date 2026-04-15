@@ -3,52 +3,65 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/landing/Footer';
 import Button from '../components/ui/Button';
-import { Dna, BadgeCheck, MessageSquare, FileText } from 'lucide-react';
+import Badge from '../components/ui/Badge';
+import { 
+  Dna, 
+  BadgeCheck, 
+  MessageSquare, 
+  FileText, 
+  ChevronRight, 
+  ShieldCheck, 
+  Target, 
+  Zap, 
+  Brain, 
+  Monitor 
+} from 'lucide-react';
+import { clsx } from "clsx";
 
 const detailedFeatures = [
   {
     id: 'career-dna',
-    title: 'Career DNA Report',
-    description: 'Answer structured, adaptive questions and get a hyper-detailed AI-generated career analysis. The DNA Report reveals your core thinking style, specific domain alignments (Frontend, Backend, Data, etc), and lays out a personalized month-by-month roadmap to get hire-ready.',
-    bullets: ['Deep Cognitive Analysis', 'Domain Compatibility Scoring', 'Personalized Roadmap Generation'],
-    icon: Dna,
+    title: 'Career DNA Identification',
+    description: 'Synthesize your professional trajectory through our 18-point neural mapping protocol. Our analysis engine reveals deep cognitive patterns, multi-domain industrial compatibility, and generates a phase-wise tactical roadmap for targeted growth.',
+    bullets: ['Neural Pattern Recognition', 'Cross-domain Alignment Matrix', 'Strategic Growth Roadmapping'],
+    icon: Brain,
     image: '/images/features/dna.png',
-    accentColor: 'text-accent',
-    bgAccent: 'bg-accent/10',
-    borderAccent: 'border-accent/30',
+    accentColor: 'text-brand',
+    bgAccent: 'bg-brand/5',
+    borderAccent: 'border-brand/10',
   },
   {
     id: 'skill-verification',
-    title: 'Skill Verification Badges',
-    description: 'Stop relying on self-reported skills that recruiters ignore. Our robust IDE environment gives you real-world tasks to solve. The AI compiles, executes, and evaluates your code against strict production standards to award verifiable badges that prove your worth.',
-    bullets: ['Real-world Production Tasks', 'Automated Code Evaluation', 'Recruiter-trusted Verification'],
-    icon: BadgeCheck,
+    title: 'Industrial Skill Verification',
+    description: 'Replace ambiguity with cryptographic proof. Our live verification environments challenge your technical depth with industrial production tasks. Every line of code is evaluated against architectural standards to award institutional badges.',
+    bullets: ['Production-grade Evaluation', 'Verifiable Knowledge Badges', 'Institutional Integrity Audit'],
+    icon: ShieldCheck,
     image: '/images/features/skill.png',
-    accentColor: 'text-feat-blue',
-    bgAccent: 'bg-feat-blue/10',
-    borderAccent: 'border-feat-blue/30',
+    accentColor: 'text-brand',
+    bgAccent: 'bg-brand/5',
+    borderAccent: 'border-brand/10',
   },
   {
     id: 'ai-mock-interview',
-    title: 'Adaptive AI Mock Interview',
-    description: 'Face an AI interviewer that dynamically adapts its questions based on your previous answers. It probes your technical depth, evaluates your communication clarity, and assesses problem-solving speed under pressure, simulating elite tech interviews.',
-    bullets: ['Dynamic Follow-up Questions', 'Technical Depth Probing', 'Stress & Time Management Check'],
-    icon: MessageSquare,
+    title: 'Adaptive AI Simulation',
+    description: 'Experience high-fidelity simulations with our adaptive evaluation engine. The system probes technical depth and communication clarity in real-time, adjusting difficulty based on your neural profile to simulate elite industrial screening.',
+    bullets: ['Contextual Inquiry Engine', 'Communication Clarity Audit', 'Stress and Latency Diagnostics'],
+    icon: Monitor,
     image: '/images/features/interview.png',
-    accentColor: 'text-feat-amber',
-    bgAccent: 'bg-feat-amber/10',
-    borderAccent: 'border-feat-amber/30',
+    accentColor: 'text-brand',
+    bgAccent: 'bg-brand/5',
+    borderAccent: 'border-brand/10',
   },
   {
     id: 'diagnostic-report',
-    title: 'Diagnostic PDF Report',
-    description: 'At the end of your session, you don\'t just get a pass/fail. You receive an exhaustive PDF breakdown covering every question asked, your specific knowledge gaps, space/time complexity analysis of your code, and an actionable 2-week plan to eliminate your weaknesses.',
-    bullets: ['Granular Gap Diagnosis', 'Time Complexity Benchmarks', 'Downloadable PDF Export'],
-    icon: FileText,
+    title: 'Comprehensive Gap Diagnostics',
+    description: 'Post-session insights that go beyond binary metrics. Our diagnostic platform generates exhaustive performance analytics, covering space/time complexity, identified knowledge discrepancies, and a 14-day industrial remediation plan.',
+    bullets: ['Algorithmic Gap Mapping', 'Complexity Analytics (O-notation)', 'Downloadable Audit Reports'],
+    icon: Target,
     image: '/images/features/report.png',
-    accentColor: 'text-feat-purple',
-    bgAccent: 'bg-feat-purple/10',
-    borderAccent: 'border-feat-purple/30',
+    accentColor: 'text-brand',
+    bgAccent: 'bg-brand/5',
+    borderAccent: 'border-brand/10',
   }
 ];
 
@@ -56,59 +69,72 @@ function FeatureBlock({ feature, index }) {
   const isEven = index % 2 === 0;
   
   return (
-    <section className="py-24 lg:py-32 relative overflow-hidden">
-      <div className="max-w-[80rem] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-16 lg:gap-24 items-center`}>
+    <section className="py-24 lg:py-32 relative overflow-hidden group">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className={clsx(
+          "flex flex-col lg:items-center gap-16 lg:gap-32",
+          isEven ? "lg:flex-row" : "lg:flex-row-reverse"
+        )}>
           
           {/* Text Content */}
           <motion.div 
-            initial={{ opacity: 0, x: isEven ? -50 : 50 }}
+            initial={{ opacity: 0, x: isEven ? -40 : 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="flex-1 space-y-8"
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="flex-1 space-y-10"
           >
-            <div className={`w-16 h-16 rounded-[var(--radius-xl)] ${feature.bgAccent} border border-white/5 flex items-center justify-center mb-6`}>
-              <feature.icon className={`w-8 h-8 ${feature.accentColor}`} />
+            <div className={`w-14 h-14 rounded-2xl ${feature.bgAccent} border border-border flex items-center justify-center mb-8 shadow-sm`}>
+              <feature.icon className={`w-7 h-7 ${feature.accentColor}`} />
             </div>
             
-            <h2 className="text-4xl md:text-5xl font-bold text-text font-[family-name:var(--font-display)] leading-tight">
-              {feature.title}
-            </h2>
+            <div className="space-y-6">
+              <h2 className="text-4xl md:text-5xl font-bold text-text font-heading tracking-tight leading-[1.1]">
+                {feature.title}
+              </h2>
+              
+              <p className="text-lg text-text-muted leading-relaxed font-medium">
+                {feature.description}
+              </p>
+            </div>
             
-            <p className="text-lg text-text-light leading-relaxed">
-              {feature.description}
-            </p>
-            
-            <ul className="space-y-4 pt-4">
+            <ul className="space-y-5 pt-4">
               {feature.bullets.map((bullet, i) => (
-                <li key={i} className="flex items-center gap-3">
-                  <span className={`w-2 h-2 rounded-full ${feature.accentColor} bg-current`}></span>
-                  <span className="text-text font-medium">{bullet}</span>
+                <li key={i} className="flex items-center gap-4 group/item">
+                  <div className={`w-1.5 h-1.5 rounded-full ${feature.accentColor} transition-transform group-hover/item:scale-150`}></div>
+                  <span className="text-[13px] font-bold text-text uppercase tracking-widest leading-none">{bullet}</span>
                 </li>
               ))}
             </ul>
+
+            <div className="pt-4">
+              <Button variant="ghost" className="px-0 text-brand text-xs font-bold uppercase tracking-[0.2em] hover:bg-transparent hover:translate-x-1" iconRight={ChevronRight}>Explore Protocol</Button>
+            </div>
           </motion.div>
 
           {/* Image Content */}
           <motion.div 
-            initial={{ opacity: 0, scale: 0.9, y: 50 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="flex-1 relative w-full aspect-[4/3] lg:aspect-square max-h-[600px]"
+            transition={{ duration: 0.9, ease: "easeOut" }}
+            className="flex-1 relative w-full aspect-[4/3] lg:aspect-square"
           >
-            {/* Glowing background */}
-            <div className={`absolute inset-0 blur-[100px] ${feature.bgAccent} opacity-50 -z-10 rounded-full`} />
+            {/* Background Glow */}
+            <div className={`absolute inset-0 blur-[120px] ${feature.bgAccent} opacity-[0.4] -z-10 rounded-full scale-110 group-hover:scale-125 transition-transform duration-[3000ms]`} />
             
-            <div className={`relative w-full h-full rounded-[2rem] overflow-hidden border ${feature.borderAccent} bg-surface-dark/50 backdrop-blur-sm p-4 shadow-2xl group`}>
-               <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent pointer-events-none z-20 group-hover:opacity-100 opacity-0 transition-opacity duration-500 rounded-2xl" />
+            <div className={`relative w-full h-full rounded-[2.5rem] overflow-hidden border ${feature.borderAccent} bg-white shadow-2xl group`}>
+               <div className="absolute inset-0 bg-gradient-to-tr from-brand/5 to-transparent pointer-events-none z-10" />
                <img 
                  src={feature.image} 
                  alt={feature.title} 
-                 className="w-full h-full object-cover rounded-2xl opacity-90 transition-all duration-700 ease-[var(--ease-spring)] group-hover:opacity-100 group-hover:scale-105"
+                 className="w-full h-full object-cover rounded-[2.5rem] transition-all duration-1000 ease-[var(--ease-spring)] group-hover:scale-105"
                />
-               <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10 pointer-events-none z-30" />
+               <div className="absolute inset-x-0 bottom-0 p-8 z-20 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
+                  <div className="bg-white/90 backdrop-blur-md p-4 rounded-2xl border border-white shadow-xl">
+                    <p className="text-[10px] font-bold text-brand uppercase tracking-widest text-center">Module HS-{feature.id.toUpperCase()}</p>
+                  </div>
+               </div>
             </div>
           </motion.div>
           
@@ -120,74 +146,87 @@ function FeatureBlock({ feature, index }) {
 
 export default function FeaturesPage() {
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen bg-white">
       <Navbar />
       
-      <main id="main-content" className="pt-24 lg:pt-32 pb-12">
-        {/* Features Hero */}
-        <section className="text-center py-20 px-6 max-w-4xl mx-auto relative">
-          <div className="absolute inset-0 bg-blue-100/50 rounded-full blur-[120px] opacity-40 pointer-events-none -z-10" />
+      <main id="main-content" className="pt-24 lg:pt-32 pb-16">
+        {/* Features Hero - Absolute Luxury Aesthetics */}
+        <section className="text-center py-24 px-6 max-w-5xl mx-auto relative overflow-hidden">
+          <div className="absolute inset-0 bg-brand/5 rounded-full blur-[140px] opacity-[0.15] pointer-events-none -z-10" />
+          
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          >
-            <span className="inline-block px-4 py-1.5 rounded-full bg-accent/10 text-accent font-semibold tracking-wider uppercase text-sm mb-6 border border-accent/20">
-              The Engine Room
-            </span>
-          </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.6 }}
-            className="text-5xl md:text-7xl font-bold font-[family-name:var(--font-display)] text-text mb-8 leading-tight tracking-tight"
+            transition={{ duration: 0.8 }}
+            className="mb-8"
           >
-            Built to Prove Your <br className="hidden md:block"/> Absolute Best
+            <Badge variant="primary" size="lg" className="px-5 py-2 uppercase tracking-[0.25em] font-mono border-brand/10 bg-brand/5 text-[10px]">
+              System Capabilities
+            </Badge>
+          </motion.div>
+          
+          <motion.h1 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.1, duration: 0.8, ease: "easeOut" }}
+            className="text-5xl md:text-7xl lg:text-8xl font-bold font-heading text-text mb-10 leading-[0.95] tracking-tight"
+          >
+            Engineering Proof <br className="hidden md:block"/> at Absolute Depth
           </motion.h1>
+          
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-            className="text-xl text-text-light max-w-2xl mx-auto leading-relaxed"
+            transition={{ delay: 0.2, duration: 0.8 }}
+            className="text-xl text-text-muted max-w-2xl mx-auto leading-relaxed font-medium"
           >
-            Explore the powerful verification tools and AI-driven insights that bridge the gap between talented tech students and top-tier companies.
+            Explore the sophisticated identification protocols and AI-powered diagnostics that bridge the gap between elite talent and industrial demand.
           </motion.p>
         </section>
 
-        {/* Diagonal Separator */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-border to-transparent my-10" />
+        {/* Section Divider */}
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="w-full h-px bg-gradient-to-r from-transparent via-border to-transparent my-10" />
+        </div>
 
-        {/* Detailed Feature Blocks */}
+        {/* Feature Blocks Loop */}
         <div className="relative">
-          {/* Vertical connection line */}
-          <div className="hidden lg:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-border to-transparent -translate-x-1/2 -z-10" />
-          
           {detailedFeatures.map((feature, index) => (
             <FeatureBlock key={feature.id} feature={feature} index={index} />
           ))}
         </div>
 
-        {/* CTA Section */}
-        <section className="py-32 mx-4 sm:mx-6 lg:mx-8 mb-10 overflow-hidden relative mt-20">
-          <div className="absolute inset-0 bg-surface-dark rounded-[2.5rem] shadow-2xl" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary-900/40 via-transparent to-transparent pointer-events-none rounded-[2.5rem]" />
-          
-          {/* Abstract floating elements in CTA */}
-          <div className="absolute top-10 left-10 w-32 h-32 bg-accent/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-10 right-10 w-48 h-48 bg-feat-purple/20 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="relative z-10 text-center text-white px-6 py-10 flex flex-col items-center">
-            <h2 className="text-4xl md:text-5xl font-bold font-[family-name:var(--font-display)] mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">
-              Ready to see it in action?
-            </h2>
-            <p className="text-blue-100/80 mb-10 max-w-xl mx-auto text-lg">
-              Get early access to our platform and start replacing self-reported bullet points with undeniably verified technical proof.
-            </p>
-            <Link to="/register">
-              <Button size="lg" className="bg-white text-surface-dark hover:bg-gray-100 px-8 py-4 text-lg rounded-[var(--radius-xl)] font-bold shadow-[0_0_40px_rgba(255,255,255,0.15)] transition-all hover:scale-105">
-                Join the Ecosystem
-              </Button>
-            </Link>
+        {/* Global CTA - High Visibility */}
+        <section className="py-24 mx-6 lg:mx-10 my-20">
+          <div className="relative bg-text rounded-[3rem] overflow-hidden p-12 lg:p-24 text-center group shadow-2xl">
+            <div className="absolute inset-0 bg-brand/10 blur-[150px] opacity-20 pointer-events-none" aria-hidden="true" />
+            <div className="absolute -top-20 -right-20 w-80 h-80 bg-brand blur-[120px] opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-[3000ms]" aria-hidden="true" />
+            
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="relative z-10 space-y-10"
+            >
+              <h2 className="text-4xl md:text-6xl font-bold font-heading text-white tracking-tight leading-tight max-w-3xl mx-auto">
+                Integrate with the <br /> <span className="text-brand">HireSight Ecosystem</span>
+              </h2>
+              <p className="text-white/60 text-lg max-w-xl mx-auto leading-relaxed font-medium">
+                Initialize your professional DNA and start replacing ambiguous credentials with verifiable industrial proof.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                <Link to="/register">
+                  <Button size="lg" className="h-16 px-12 text-[13px] font-bold uppercase tracking-widest bg-brand text-white border-none shadow-2xl shadow-brand/20 hover:scale-105 active:scale-95 transition-all">
+                    Get Started Free
+                  </Button>
+                </Link>
+                <Link to="/about">
+                  <Button variant="ghost" size="lg" className="h-16 px-12 text-[13px] font-bold uppercase tracking-widest text-white/70 hover:text-white hover:bg-white/5">
+                    Read Manifesto
+                  </Button>
+                </Link>
+              </div>
+            </motion.div>
           </div>
         </section>
       </main>

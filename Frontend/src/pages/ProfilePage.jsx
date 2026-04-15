@@ -2,14 +2,6 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
   Mail,
-  Calendar,
-  Hash,
-  ShieldCheck,
-  User,
-  Phone,
-  Building2,
-  GraduationCap,
-  BookOpen,
   Edit2,
   Check,
   X,
@@ -19,53 +11,50 @@ import {
   Code2,
   ExternalLink,
   Briefcase,
-  Star,
+  Trash2,
+  Building2,
+  GraduationCap,
+  Calendar,
+  ShieldCheck,
+  User,
+  ChevronRight,
+  Info
 } from "lucide-react";
-import Card from "../components/ui/Card";
+import Card, { CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
+import Input from "../components/ui/Input";
+import DashboardHeader from "../components/dashboard/DashboardHeader";
 
-// Social Profile Card Component
-function SocialProfileCard({
-  platform,
-  username,
-  // eslint-disable-next-line no-unused-vars
-  icon: Icon,
-  color,
-  stats,
-  link,
-}) {
+/**
+ * Premium SaaS Social Profile Link component.
+ */
+function SocialProfileLink({ platform, username, icon: Icon, link, stats }) {
   if (!username) return null;
-
   return (
     <a
       href={link}
       target="_blank"
       rel="noopener noreferrer"
-      className="group block bg-surface border border-border rounded-xl p-4 hover:border-accent/30 transition-all duration-300 hover:shadow-lg"
+      className="group flex flex-col p-4 bg-white border border-border rounded-xl hover:border-brand/30 transition-all hover:shadow-md"
     >
-      <div className="flex items-start justify-between mb-3">
-        <div
-          className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}
-        >
-          <Icon className="w-5 h-5 text-white" />
+      <div className="flex items-center justify-between mb-4">
+        <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-text-muted transition-colors group-hover:text-brand">
+          <Icon className="w-5 h-5" />
         </div>
-        <ExternalLink className="w-4 h-4 text-text-lighter opacity-0 group-hover:opacity-100 transition-opacity" />
+        <ExternalLink className="w-3.5 h-3.5 text-text-dim opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
-      <p className="text-xs text-text-lighter uppercase tracking-wider mb-1">
-        {platform}
-      </p>
-      <p className="font-semibold text-text mb-2">@{username}</p>
+      <div>
+        <p className="text-[10px] font-semibold text-text-dim uppercase tracking-wider mb-1">{platform}</p>
+        <p className="text-sm font-semibold text-text truncate">@{username}</p>
+      </div>
       {stats && (
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-4 pt-4 border-t border-border flex items-center gap-4">
           {stats.map((stat, i) => (
-            <span
-              key={i}
-              className="text-xs bg-surface-secondary px-2 py-1 rounded text-text-light"
-            >
-              {stat.label}:{" "}
-              <span className="font-semibold text-text">{stat.value}</span>
-            </span>
+            <div key={i}>
+              <p className="text-[10px] font-semibold text-text-dim uppercase tracking-wide">{stat.label}</p>
+              <p className="text-xs font-bold text-text font-tabular">{stat.value}</p>
+            </div>
           ))}
         </div>
       )}
@@ -98,97 +87,45 @@ export default function ProfilePage() {
 
   const [newSkill, setNewSkill] = useState("");
 
-  // Fetch social profile data
   useEffect(() => {
     const fetchGithub = async () => {
-      if (!formData.socialLinks.github) {
-        setGithubData(null);
-        return;
-      }
+      if (!formData.socialLinks.github) return;
       try {
-        const res = await fetch(
-          `https://api.github.com/users/${formData.socialLinks.github}`,
-        );
+        const res = await fetch(`https://api.github.com/users/${formData.socialLinks.github}`);
         if (res.ok) {
           const data = await res.json();
-          setGithubData({
-            repos: data.public_repos,
-            followers: data.followers,
-            following: data.following,
-          });
+          setGithubData({ repos: data.public_repos, followers: data.followers });
         }
-      } catch {
-        setGithubData(null);
-      }
+      } catch { setGithubData(null); }
     };
 
     const fetchLeetcode = async () => {
-      if (!formData.socialLinks.leetcode) {
-        setLeetcodeData(null);
-        return;
-      }
+      if (!formData.socialLinks.leetcode) return;
       try {
-        const res = await fetch(
-          `https://leetcode-stats-api.herokuapp.com/${formData.socialLinks.leetcode}`,
-        );
+        const res = await fetch(`https://leetcode-stats-api.herokuapp.com/${formData.socialLinks.leetcode}`);
         if (res.ok) {
           const data = await res.json();
           if (data.status === "success") {
-            setLeetcodeData({
-              solved: data.totalSolved,
-              ranking: data.ranking,
-              acceptance: data.acceptanceRate,
-            });
+            setLeetcodeData({ solved: data.totalSolved, ranking: data.ranking });
           }
         }
-      } catch {
-        setLeetcodeData(null);
-      }
+      } catch { setLeetcodeData(null); }
     };
 
     fetchGithub();
     fetchLeetcode();
   }, [formData.socialLinks.github, formData.socialLinks.leetcode]);
 
-  useEffect(() => {
-    if (user) {
-      setFormData({
-        name: user.name || "",
-        college: user.college || "",
-        branch: user.branch || "",
-        year: user.year || 1,
-        semester: user.semester || 1,
-        phone: user.phone || "",
-        bio: user.bio || "",
-        skills: user.skills || [],
-        socialLinks: {
-          github: user.socialLinks?.github || "",
-          linkedin: user.socialLinks?.linkedin || "",
-          leetcode: user.socialLinks?.leetcode || "",
-        },
-      });
-    }
-  }, [user]);
-
   if (!user) return null;
 
   const joinDate = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("en-US", {
-        month: "long",
-        year: "numeric",
-      })
+    ? new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(new Date(user.createdAt))
     : "Recently joined";
-
-  const initial = user.name?.charAt(0).toUpperCase() || "U";
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      const payload = {
-        ...formData,
-        socialLinks: formData.socialLinks,
-      };
-      const { data } = await api.put("/auth/profile", payload);
+      const { data } = await api.put("/auth/profile", formData);
       if (setUser) setUser(data);
       setIsEditing(false);
     } catch (error) {
@@ -198,511 +135,200 @@ export default function ProfilePage() {
     }
   };
 
-  const handleCancel = () => {
-    setFormData({
-      name: user?.name || "",
-      college: user?.college || "",
-      branch: user?.branch || "",
-      year: user?.year || 1,
-      semester: user?.semester || 1,
-      phone: user?.phone || "",
-      bio: user?.bio || "",
-      skills: user?.skills || [],
-      socialLinks: {
-        github: user?.socialLinks?.github || "",
-        linkedin: user?.socialLinks?.linkedin || "",
-        leetcode: user?.socialLinks?.leetcode || "",
-      },
-    });
-    setIsEditing(false);
-  };
-
   const addSkill = () => {
     if (newSkill.trim() && !formData.skills.includes(newSkill.trim())) {
-      setFormData({
-        ...formData,
-        skills: [...formData.skills, newSkill.trim()],
-      });
+      setFormData({ ...formData, skills: [...formData.skills, newSkill.trim()] });
       setNewSkill("");
     }
   };
 
-  const removeSkill = (skillToRemove) => {
-    setFormData({
-      ...formData,
-      skills: formData.skills.filter((skill) => skill !== skillToRemove),
-    });
-  };
+  const removeSkill = (s) => setFormData({ ...formData, skills: formData.skills.filter(i => i !== s) });
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      {/* Header section */}
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-text font-display tracking-tight">
-            Your Profile
-          </h1>
-          <p className="text-text-light mt-2">
-            Manage your account and showcase your professional presence.
-          </p>
-        </div>
-        {!isEditing ? (
-          <Button
-            onClick={() => setIsEditing(true)}
-            icon={Edit2}
-            variant="primary"
-            className="py-2.5 px-5 text-sm"
-          >
-            Edit Profile
-          </Button>
+    <div className="max-w-6xl mx-auto space-y-8">
+      <DashboardHeader
+        title="Account Settings"
+        subtitle="Manage your identity and professional presence across the HireSight ecosystem."
+        badge="Profile"
+        icon={User}
+        actions={!isEditing ? (
+          <Button onClick={() => setIsEditing(true)} icon={Edit2} size="sm">Edit Profile</Button>
         ) : (
-          <div className="flex gap-3">
-            <Button
-              onClick={handleCancel}
-              icon={X}
-              variant="secondary"
-              className="py-2.5 px-5 text-sm"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleSave}
-              icon={Check}
-              loading={saving}
-              variant="primary"
-              className="py-2.5 px-5 text-sm"
-            >
-              Save Changes
-            </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setIsEditing(false)} variant="secondary" size="sm">Cancel</Button>
+            <Button onClick={handleSave} loading={saving} size="sm" icon={Check}>Save Changes</Button>
           </div>
         )}
-      </div>
+      />
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Left Column - Main Profile */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Profile Card */}
-          <div>
-            <Card
-              padding="none"
-              className="overflow-hidden border border-border"
-            >
-              {/* Cover gradient */}
-              <div className="h-40 bg-linear-to-r from-accent/20 via-primary-500/20 to-accent/20 border-b border-border relative overflow-hidden">
-                <div
-                  className="absolute inset-0 opacity-[0.05]"
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(circle, #000 1px, transparent 1px)",
-                    backgroundSize: "20px 20px",
-                  }}
+      <div className="grid lg:grid-cols-12 gap-8 items-start animate-in fade-in duration-500">
+        {/* Left Column: Personal Info */}
+        <div className="lg:col-span-8 space-y-8">
+          <Card padding="none" className="overflow-hidden">
+            <div className="px-8 py-10 border-b border-border bg-surface-muted/30 relative">
+                <div className="flex flex-col sm:flex-row items-center gap-8 relative z-10">
+                    <div className="w-24 h-24 rounded-[2rem] bg-white border border-border shadow-xl flex items-center justify-center text-4xl font-bold text-brand relative overflow-hidden shrink-0 group ring-4 ring-white shadow-brand/5">
+                        {user.name?.charAt(0).toUpperCase()}
+                        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-brand/5 group-hover:bg-brand/10 transition-colors"></div>
+                    </div>
+                    <div className="text-center sm:text-left min-w-0">
+                        <h2 className="text-3xl font-bold text-text tracking-tight font-heading truncate">{user.name}</h2>
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-2">
+                            <span className="flex items-center gap-1.5 text-sm text-text-muted font-medium">
+                                <Mail className="w-4 h-4" /> {user.email}
+                            </span>
+                            <div className="hidden sm:block w-1 h-1 rounded-full bg-border" />
+                            <Badge variant="success" size="md">Active Student</Badge>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <CardContent className="p-8">
+              <div className="grid sm:grid-cols-2 gap-x-10 gap-y-8">
+                <Input 
+                   label="Full Name" 
+                   value={formData.name} 
+                   onChange={(e) => setFormData({...formData, name: e.target.value})}
+                   readOnly={!isEditing}
+                   className={!isEditing ? "bg-surface-muted shadow-none cursor-default border-transparent font-semibold" : ""}
+                />
+                
+                <Input 
+                   label="Phone Number" 
+                   value={formData.phone} 
+                   onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                   readOnly={!isEditing}
+                   placeholder="Not provided"
+                   className={!isEditing ? "bg-surface-muted shadow-none cursor-default border-transparent" : ""}
+                />
+
+                <div className="sm:col-span-2 space-y-2">
+                    <label className="text-sm font-medium text-text block">Professional Bio</label>
+                    {isEditing ? (
+                        <textarea 
+                            className="w-full bg-white border border-border rounded-2xl px-4 py-3 text-sm focus:border-brand focus:ring-2 focus:ring-brand/10 outline-none min-h-[120px] transition-all resize-none"
+                            value={formData.bio}
+                            onChange={(e) => setFormData({...formData, bio: e.target.value})}
+                            placeholder="Share your career goals and interests with potential employers..."
+                        />
+                    ) : (
+                        <div className="p-4 bg-surface-muted rounded-2xl border border-transparent">
+                          <p className="text-sm text-text-muted leading-relaxed italic">
+                              {formData.bio || "No biography provided. Adding one helps recruiters understand your potential."}
+                          </p>
+                        </div>
+                    )}
+                </div>
+
+                <div className="sm:col-span-2 divider h-px bg-border my-2" />
+
+                <Input 
+                   label="Institutional Affiliation" 
+                   value={formData.college} 
+                   onChange={(e) => setFormData({...formData, college: e.target.value})}
+                   readOnly={!isEditing}
+                   placeholder="University name"
+                   icon={Building2}
+                   className={!isEditing ? "bg-surface-muted shadow-none border-transparent" : ""}
+                />
+
+                <Input 
+                   label="Academic Domain / Branch" 
+                   value={formData.branch} 
+                   onChange={(e) => setFormData({...formData, branch: e.target.value})}
+                   readOnly={!isEditing}
+                   placeholder="e.g. Computer Science"
+                   icon={GraduationCap}
+                   className={!isEditing ? "bg-surface-muted shadow-none border-transparent" : ""}
                 />
               </div>
+            </CardContent>
+          </Card>
 
-              <div className="px-8 pb-8">
-                {/* Avatar and Badge */}
-                <div className="relative -mt-20 flex items-end justify-between mb-6">
-                  <div className="w-36 h-36 rounded-2xl bg-surface border-4 border-surface shadow-xl flex items-center justify-center relative overflow-hidden">
-                    <div className="absolute inset-0 bg-linear-to-br from-accent/10 to-primary-500/10 flex items-center justify-center">
-                      <span className="text-6xl font-bold text-text font-display">
-                        {initial}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mb-4">
-                    <Badge
-                      variant="neutral"
-                      className="bg-accent/10 text-accent border-accent/20 px-3 py-1.5"
-                    >
-                      <ShieldCheck className="w-4 h-4 mr-2" />
-                      Verified Student
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Main Info */}
-                <div className="space-y-4 mb-8">
-                  {isEditing ? (
-                    <div>
-                      <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 block">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
-                        }
-                        className="w-full bg-bg border border-border rounded-lg px-4 py-3 text-lg text-text outline-none focus:border-accent transition-colors"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <h2 className="text-3xl font-bold font-display tracking-tight text-text">
-                        {user.name}
-                      </h2>
-                      <div className="flex items-center gap-2 text-text-light mt-1">
-                        <Mail className="w-4 h-4 text-text-lighter" />
-                        <span>{user.email}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Bio */}
-                  {isEditing ? (
-                    <div>
-                      <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 block">
-                        Bio
-                      </label>
-                      <textarea
-                        value={formData.bio}
-                        onChange={(e) =>
-                          setFormData({ ...formData, bio: e.target.value })
-                        }
-                        placeholder="Tell us about yourself, your interests, and career goals..."
-                        rows={3}
-                        className="w-full bg-bg border border-border rounded-lg px-4 py-3 text-text outline-none focus:border-accent transition-colors resize-none"
-                      />
-                    </div>
-                  ) : (
-                    formData.bio && (
-                      <p className="text-text-light leading-relaxed">
-                        {formData.bio}
-                      </p>
-                    )
-                  )}
-                </div>
-
-                {/* Academic Info Grid */}
-                <div className="grid sm:grid-cols-2 gap-4 mb-6">
-                  {/* College */}
-                  <div className="p-4 rounded-xl border border-border bg-surface-secondary/30">
-                    <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Building2 className="w-4 h-4" /> College
-                    </label>
-                    {isEditing ? (
-                      <input
-                        type="text"
-                        value={formData.college}
-                        onChange={(e) =>
-                          setFormData({ ...formData, college: e.target.value })
-                        }
-                        placeholder="e.g. IIT Delhi"
-                        className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-accent transition-colors"
-                      />
-                    ) : (
-                      <p className="font-medium text-text">
-                        {formData.college || "Not specified"}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Branch */}
-                  <div className="p-4 rounded-xl border border-border bg-surface-secondary/30">
-                    <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <GraduationCap className="w-4 h-4" /> Branch
-                    </label>
-                    {isEditing ? (
-                      <input
-                        type="text"
-                        value={formData.branch}
-                        onChange={(e) =>
-                          setFormData({ ...formData, branch: e.target.value })
-                        }
-                        placeholder="e.g. Computer Science"
-                        className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-accent transition-colors"
-                      />
-                    ) : (
-                      <p className="font-medium text-text">
-                        {formData.branch || "Not specified"}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Year & Semester */}
-                  <div className="p-4 rounded-xl border border-border bg-surface-secondary/30">
-                    <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <BookOpen className="w-4 h-4" /> Year & Semester
-                    </label>
-                    {isEditing ? (
-                      <div className="flex gap-2">
-                        <select
-                          value={formData.year}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              year: parseInt(e.target.value),
-                            })
-                          }
-                          className="flex-1 bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-accent transition-colors"
-                        >
-                          {[1, 2, 3, 4].map((y) => (
-                            <option key={y} value={y}>
-                              Year {y}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          value={formData.semester}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              semester: parseInt(e.target.value),
-                            })
-                          }
-                          className="flex-1 bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-accent transition-colors"
-                        >
-                          {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                            <option key={s} value={s}>
-                              Sem {s}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    ) : (
-                      <p className="font-medium text-text">
-                        Year {formData.year}, Semester {formData.semester}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Phone */}
-                  <div className="p-4 rounded-xl border border-border bg-surface-secondary/30">
-                    <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Phone className="w-4 h-4" /> Phone
-                    </label>
-                    {isEditing ? (
-                      <input
-                        type="tel"
-                        value={formData.phone}
-                        onChange={(e) =>
-                          setFormData({ ...formData, phone: e.target.value })
-                        }
-                        placeholder="+91 98765 43210"
-                        className="w-full bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-accent transition-colors"
-                      />
-                    ) : (
-                      <p className="font-medium text-text">
-                        {formData.phone || "Not specified"}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Skills */}
-                <div>
-                  <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <Star className="w-4 h-4" /> Skills
-                  </label>
-                  {isEditing ? (
-                    <div className="space-y-3">
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={newSkill}
-                          onChange={(e) => setNewSkill(e.target.value)}
-                          onKeyPress={(e) => e.key === "Enter" && addSkill()}
-                          placeholder="Add a skill (e.g. React, Python)..."
-                          className="flex-1 bg-bg border border-border rounded-lg px-4 py-2.5 text-text outline-none focus:border-accent transition-colors"
+          <Card className="rounded-3xl">
+            <CardHeader border={true} className="pb-6">
+               <CardTitle>Skills & Specialized Expertise</CardTitle>
+               <CardDescription>Industrial badges earned through verification will automatically sync here.</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6 space-y-6">
+                {isEditing && (
+                    <div className="flex gap-2">
+                        <Input 
+                            value={newSkill} 
+                            onChange={(e) => setNewSkill(e.target.value)} 
+                            onKeyPress={(e) => e.key === 'Enter' && addSkill()}
+                            placeholder="Add a technical skill (e.g. React, Python)"
                         />
-                        <Button
-                          onClick={addSkill}
-                          icon={Plus}
-                          variant="secondary"
-                        >
-                          Add
-                        </Button>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {formData.skills.map((skill, idx) => (
-                          <Badge
-                            key={idx}
-                            variant="neutral"
-                            className="bg-accent/10 text-accent border-accent/20 px-3 py-1.5"
-                          >
-                            {skill}
-                            <button
-                              onClick={() => removeSkill(skill)}
-                              className="ml-2 text-accent/60 hover:text-error"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </Badge>
-                        ))}
-                      </div>
+                        <Button variant="secondary" onClick={addSkill} icon={Plus} className="self-end mb-0.5">Add</Button>
                     </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {formData.skills.length > 0 ? (
-                        formData.skills.map((skill, idx) => (
-                          <Badge
-                            key={idx}
-                            variant="neutral"
-                            className="bg-accent/10 text-accent border-accent/20 px-3 py-1.5"
-                          >
+                )}
+                <div className="flex flex-wrap gap-2.5">
+                    {formData.skills.map((skill, idx) => (
+                        <Badge key={idx} variant="neutral" size="lg" className="pl-3.5 pr-2.5 py-1.5 flex items-center gap-2.5 font-medium border-border-strong/40 rounded-xl">
                             {skill}
-                          </Badge>
-                        ))
-                      ) : (
-                        <p className="text-sm text-text-lighter">
-                          No skills added yet
-                        </p>
-                      )}
-                    </div>
-                  )}
+                            {isEditing && (
+                                <button onClick={() => removeSkill(skill)} className="text-text-dim hover:text-danger transition-colors p-0.5">
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            )}
+                        </Badge>
+                    ))}
+                    {!formData.skills.length && <p className="text-sm text-text-dim italic py-2">No skills added to profile yet.</p>}
                 </div>
-              </div>
-            </Card>
-          </div>
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Right Column - Social Profiles & Stats */}
-        <div className="space-y-6">
-          {/* Social Profiles Section */}
-          <div>
-            <Card className="border border-border">
-              <h3 className="text-lg font-semibold text-text mb-4 flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-accent" />
-                Professional Profiles
-              </h3>
-
-              {isEditing ? (
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Github className="w-4 h-4" /> GitHub Username
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.socialLinks.github}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          socialLinks: {
-                            ...formData.socialLinks,
-                            github: e.target.value,
-                          },
-                        })
-                      }
-                      placeholder="e.g. torvalds"
-                      className="w-full bg-bg border border-border rounded-lg px-4 py-2.5 text-text outline-none focus:border-accent transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Linkedin className="w-4 h-4" /> LinkedIn Username
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.socialLinks.linkedin}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          socialLinks: {
-                            ...formData.socialLinks,
-                            linkedin: e.target.value,
-                          },
-                        })
-                      }
-                      placeholder="e.g. in/johndoe"
-                      className="w-full bg-bg border border-border rounded-lg px-4 py-2.5 text-text outline-none focus:border-accent transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Code2 className="w-4 h-4" /> LeetCode Username
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.socialLinks.leetcode}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          socialLinks: {
-                            ...formData.socialLinks,
-                            leetcode: e.target.value,
-                          },
-                        })
-                      }
-                      placeholder="e.g. johndoe"
-                      className="w-full bg-bg border border-border rounded-lg px-4 py-2.5 text-text outline-none focus:border-accent transition-colors"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <SocialProfileCard
-                    platform="GitHub"
-                    username={formData.socialLinks.github}
-                    icon={Github}
-                    color="bg-gray-800"
-                    link={`https://github.com/${formData.socialLinks.github}`}
-                    stats={
-                      githubData
-                        ? [
-                            { label: "Repos", value: githubData.repos },
-                            { label: "Followers", value: githubData.followers },
-                          ]
-                        : null
-                    }
-                  />
-                  <SocialProfileCard
-                    platform="LinkedIn"
-                    username={formData.socialLinks.linkedin}
-                    icon={Linkedin}
-                    color="bg-blue-600"
-                    link={`https://linkedin.com/in/${formData.socialLinks.linkedin}`}
-                  />
-                  <SocialProfileCard
-                    platform="LeetCode"
-                    username={formData.socialLinks.leetcode}
-                    icon={Code2}
-                    color="bg-orange-500"
-                    link={`https://leetcode.com/${formData.socialLinks.leetcode}`}
-                    stats={
-                      leetcodeData
-                        ? [
-                            { label: "Solved", value: leetcodeData.solved },
-                            { label: "Rank", value: leetcodeData.ranking },
-                          ]
-                        : null
-                    }
-                  />
-                </div>
-              )}
+        {/* Right Column: Platform Connections & Metadata */}
+        <div className="lg:col-span-4 space-y-6">
+            <Card>
+                <CardHeader border={true} className="pb-4">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                        <Briefcase className="w-4 h-4 text-brand" /> Industrial Ecosystem
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                    {isEditing ? (
+                        <div className="space-y-5">
+                            <Input label="GitHub Handle" icon={Github} value={formData.socialLinks.github} onChange={(e) => setFormData({...formData, socialLinks: {...formData.socialLinks, github: e.target.value}})} />
+                            <Input label="LinkedIn Profile" icon={Linkedin} value={formData.socialLinks.linkedin} onChange={(e) => setFormData({...formData, socialLinks: {...formData.socialLinks, linkedin: e.target.value}})} />
+                            <Input label="LeetCode Username" icon={Code2} value={formData.socialLinks.leetcode} onChange={(e) => setFormData({...formData, socialLinks: {...formData.socialLinks, leetcode: e.target.value}})} />
+                        </div>
+                    ) : (
+                        <div className="space-y-4">
+                            <SocialProfileLink platform="GitHub" username={formData.socialLinks.github} icon={Github} link={`https://github.com/${formData.socialLinks.github}`} stats={githubData ? [{label: 'Repos', value: githubData.repos}, {label: 'Followers', value: githubData.followers}] : null} />
+                            <SocialProfileLink platform="LinkedIn" username={formData.socialLinks.linkedin} icon={Linkedin} link={`https://linkedin.com/in/${formData.socialLinks.linkedin}`} />
+                            <SocialProfileLink platform="LeetCode" username={formData.socialLinks.leetcode} icon={Code2} link={`https://leetcode.com/${formData.socialLinks.leetcode}`} stats={leetcodeData ? [{label: 'Solved', value: leetcodeData.solved}, {label: 'Global Rank', value: leetcodeData.ranking}] : null} />
+                            {!formData.socialLinks.github && !formData.socialLinks.linkedin && !formData.socialLinks.leetcode && (
+                                <div className="py-8 text-center bg-surface-muted/50 rounded-xl border border-dashed border-border px-4">
+                                  <Info className="w-5 h-5 text-text-dim mx-auto mb-2" />
+                                  <p className="text-[11px] text-text-muted">Link your professional accounts in Edit mode to reveal ecosystem analytics.</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </CardContent>
             </Card>
-          </div>
 
-          {/* Account Stats */}
-          <div>
-            <Card className="border border-border">
-              <h3 className="text-sm font-semibold text-text-lighter uppercase tracking-wider mb-4">
-                Account Info
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-surface-secondary flex items-center justify-center">
-                    <Hash className="w-5 h-5 text-text-lighter" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-text-lighter">Account ID</p>
-                    <p className="text-sm font-mono text-text truncate max-w-45">
-                      {user.id || user._id}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-surface-secondary flex items-center justify-center">
-                    <Calendar className="w-5 h-5 text-text-lighter" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-text-lighter">Member Since</p>
-                    <p className="text-sm text-text">{joinDate}</p>
-                  </div>
-                </div>
-              </div>
+            <Card className="bg-surface-muted/30 border-dashed border-border">
+                <CardContent className="p-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-text-dim uppercase tracking-wider">Account Reference</span>
+                        <span className="text-[11px] font-mono text-text truncate max-w-[124px] bg-white border border-border px-1.5 py-0.5 rounded shadow-xs">{user.id || user._id}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold text-text-dim uppercase tracking-wider">Onboarded Since</span>
+                        <span className="text-xs font-bold text-text">{joinDate}</span>
+                    </div>
+                </CardContent>
             </Card>
-          </div>
+
+            <div className="p-5 border border-danger/10 bg-danger/5 rounded-xl">
+                <h4 className="text-xs font-bold text-danger uppercase tracking-wider mb-2">Security & Privacy</h4>
+                <p className="text-[11px] text-danger/70 mb-4 leading-relaxed">Closing your account will permanently delete your verified dossiers and badges.</p>
+                <Button variant="ghost" size="sm" className="w-full text-danger hover:bg-danger/10 hover:text-danger border border-transparent hover:border-danger/10" icon={Trash2}>Deactivate Account</Button>
+            </div>
         </div>
       </div>
     </div>

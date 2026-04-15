@@ -92,6 +92,12 @@ const skillVerificationRequestSchema = new mongoose.Schema(
       },
       strengths: [String],
       areasToImprove: [String],
+      metrics: {
+        technical: { type: Number, min: 0, max: 5, default: 0 },
+        communication: { type: Number, min: 0, max: 5, default: 0 },
+        problemSolving: { type: Number, min: 0, max: 5, default: 0 },
+        readiness: { type: Number, min: 0, max: 5, default: 0 },
+      },
       score: {
         type: Number,
         min: 0,

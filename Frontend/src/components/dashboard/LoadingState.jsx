@@ -1,20 +1,24 @@
 import { clsx } from "clsx";
+import { Loader2 } from "lucide-react";
 
+/**
+ * Premium LoadingState — clean spinner with subtle message.
+ */
 export default function LoadingState({
-  message = "Loading...",
+  message = "Loading…",
   size = "md",
   className,
   fullScreen = false,
 }) {
   const sizeClasses = {
-    sm: "w-6 h-6 border-2",
-    md: "w-10 h-10 border-2",
-    lg: "w-16 h-16 border-3",
+    sm: "w-5 h-5 border-2",
+    md: "w-8 h-8 border-2",
+    lg: "w-12 h-12 border-[3px]",
   };
 
   const containerClasses = fullScreen
-    ? "min-h-[70vh] flex items-center justify-center"
-    : "flex items-center justify-center py-12";
+    ? "min-h-[60vh] flex items-center justify-center"
+    : "flex items-center justify-center py-16";
 
   return (
     <div className={clsx(containerClasses, className)}>
@@ -22,10 +26,14 @@ export default function LoadingState({
         <div
           className={clsx(
             sizeClasses[size],
-            "border-accent border-t-transparent rounded-full animate-spin",
+            "border-brand border-t-transparent rounded-full animate-spin"
           )}
         />
-        {message && <p className="text-sm text-text-lighter">{message}</p>}
+        {message && (
+          <p className="text-sm font-medium text-text-muted">
+            {message}
+          </p>
+        )}
       </div>
     </div>
   );
