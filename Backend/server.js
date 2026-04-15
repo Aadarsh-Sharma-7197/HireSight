@@ -17,10 +17,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: function (origin, callback) {
-      if (!origin) return callback(null, true);
-      return callback(null, origin);
-    },
+    origin: true,
     credentials: true,
   }),
 );
