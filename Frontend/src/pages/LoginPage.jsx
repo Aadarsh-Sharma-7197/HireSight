@@ -41,14 +41,9 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-center gap-2.5 mb-20">
-            <div className="w-9 h-9 bg-brand rounded-lg flex items-center justify-center shadow-sm">
-              <ShieldCheck className="w-5 h-5 text-white" aria-hidden="true" />
-            </div>
-            <span className="text-lg font-semibold text-white font-heading tracking-tight" translate="no">
-              HireSight
-            </span>
-          </div>
+          <Link to="/" className="flex items-center gap-2.5 mb-20">
+            <img src="/images/logo.png" alt="HireSight" className="h-25 w-auto object-contain brightness-0 invert" />
+          </Link>
 
           <div className="max-w-sm">
             <h2 className="text-4xl font-bold text-white font-heading leading-tight mb-5 tracking-tight">
@@ -72,12 +67,7 @@ export default function LoginPage() {
         <div className="w-full max-w-[400px]">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-2.5 mb-10">
-            <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-white" aria-hidden="true" />
-            </div>
-            <span className="text-base font-semibold text-text font-heading tracking-tight" translate="no">
-              HireSight
-            </span>
+            <img src="/images/logo.png" alt="HireSight" className="h-8 w-auto object-contain" />
           </div>
 
           <div className="mb-8">
