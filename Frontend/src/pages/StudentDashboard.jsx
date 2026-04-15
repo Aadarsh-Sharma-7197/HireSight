@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { clsx } from "clsx";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -6,21 +7,88 @@ import {
   BadgeCheck,
   FileText,
   ArrowRight,
-  CheckCircle2,
   Clock,
   Bell,
-  MoreVertical,
   Activity,
-  Users,
   Github,
   Linkedin,
   Code2,
   Edit2,
-  Check,
   X,
+  Target,
+  ChevronRight,
+  TrendingUp,
+  CheckCircle2,
+  Zap,
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
+import Card, {
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "../components/ui/Card";
+import { SkeletonCard } from "../components/ui/Skeleton";
+
+function ProfileLinkCard({ icon: Icon, label, username, active, href }) {
+  return (
+    <Card
+      padding="none"
+      className={clsx(
+        "relative overflow-hidden transition-all duration-200",
+        active
+          ? "border-border"
+          : "border-dashed border-border opacity-60 hover:opacity-100",
+      )}
+    >
+      <div className="p-5 flex flex-col h-full">
+        <div className="flex items-center justify-between mb-3">
+          <div
+            className={clsx(
+              "w-10 h-10 rounded-lg flex items-center justify-center border",
+              active
+                ? "bg-brand-subtle border-brand/10 text-brand"
+                : "bg-surface-muted border-border text-text-dim",
+            )}
+          >
+            <Icon className="w-5 h-5" aria-hidden="true" />
+          </div>
+          {active && (
+            <a
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              className="p-1.5 rounded-md hover:bg-surface-muted text-text-dim hover:text-brand transition-colors duration-150"
+              aria-label={`Open ${label} profile`}
+            >
+              <ArrowRight
+                className="w-3.5 h-3.5 -rotate-45"
+                aria-hidden="true"
+              />
+            </a>
+          )}
+        </div>
+
+        <div className="flex-1">
+          <h4 className="text-sm font-semibold text-text mb-1">{label}</h4>
+          <p className="text-xs text-text-muted">
+            {username || "Not connected"}
+          </p>
+        </div>
+
+        {active && (
+          <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
+            <span className="text-xs text-text-dim">Status</span>
+            <Badge variant="success" size="sm">
+              Connected
+            </Badge>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
 
 function ConnectedProfiles({ api, user, setUser }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -29,9 +97,6 @@ function ConnectedProfiles({ api, user, setUser }) {
     linkedin: user?.socialLinks?.linkedin || "",
     leetcode: user?.socialLinks?.leetcode || "",
   });
-
-  const [githubData, setGithubData] = useState(null);
-  const [leetcodeData, setLeetcodeData] = useState(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -44,59 +109,11 @@ function ConnectedProfiles({ api, user, setUser }) {
     }
   }, [user]);
 
-  useEffect(() => {
-    const fetchGithub = async () => {
-      if (!links.github) {
-        setGithubData(null);
-        return;
-      }
-      try {
-        const res = await fetch(`https://api.github.com/users/${links.github}`);
-        if (res.ok) {
-          const data = await res.json();
-          setGithubData(data);
-        } else {
-          setGithubData(null);
-        }
-      } catch {
-        setGithubData(null);
-      }
-    };
-    fetchGithub();
-  }, [links.github, isEditing]);
-
-  useEffect(() => {
-    const fetchLeetcode = async () => {
-      if (!links.leetcode) {
-        setLeetcodeData(null);
-        return;
-      }
-      try {
-        const res = await fetch(
-          `https://leetcode-stats-api.herokuapp.com/${links.leetcode}`,
-        );
-        if (res.ok) {
-          const data = await res.json();
-          if (data.status === "success") {
-            setLeetcodeData(data);
-          } else {
-            setLeetcodeData(null);
-          }
-        } else {
-          setLeetcodeData(null);
-        }
-      } catch {
-        setLeetcodeData(null);
-      }
-    };
-    fetchLeetcode();
-  }, [links.leetcode, isEditing]);
-
   const handleSave = async () => {
     setSaving(true);
     try {
       const { data } = await api.put("/auth/profile", { socialLinks: links });
-      if (setUser) setUser(data); // update global context if possible, or just local
+      if (setUser) setUser(data);
       setIsEditing(false);
     } catch (error) {
       console.error("Failed to update profile", error);
@@ -106,273 +123,102 @@ function ConnectedProfiles({ api, user, setUser }) {
   };
 
   return (
-    <div className="mt-10">
+    <div className="mt-8">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-text font-display">
-          Linked Profiles
-        </h2>
-        {!isEditing ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsEditing(true)}
-            icon={Edit2}
-            className="py-1 px-2 text-xs"
-          >
-            Edit Connections
-          </Button>
-        ) : (
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsEditing(false)}
-              icon={X}
-              className="py-1 px-2 text-xs"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleSave}
-              loading={saving}
-              icon={Check}
-              className="py-1 px-2 text-xs"
-            >
-              Save
-            </Button>
-          </div>
-        )}
+        <div>
+          <h2 className="text-base font-semibold text-text font-heading">
+            Connected Profiles
+          </h2>
+          <p className="text-xs text-text-muted mt-0.5">
+            Link your developer accounts for richer analytics
+          </p>
+        </div>
+        <Button
+          variant={isEditing ? "outline" : "secondary"}
+          size="sm"
+          onClick={() => setIsEditing(!isEditing)}
+          icon={isEditing ? X : Edit2}
+          id="toggle-edit-profiles-btn"
+        >
+          {isEditing ? "Cancel" : "Edit Profiles"}
+        </Button>
       </div>
 
       {isEditing ? (
-        <div className="grid gap-4 bg-surface border border-border rounded-2xl p-5">
-          <div className="space-y-4">
-            <div>
-              <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-1 block">
-                GitHub Username
-              </label>
-              <div className="flex items-center bg-bg border border-border rounded-lg overflow-hidden">
-                <div className="px-3 py-2 text-text-lighter border-r border-border bg-surface">
-                  <Github className="w-4 h-4" />
-                </div>
+        <Card className="bg-surface-muted/50 border-none shadow-none">
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[
+              {
+                label: "GitHub Username",
+                key: "github",
+                placeholder: "username",
+              },
+              {
+                label: "LinkedIn ID",
+                key: "linkedin",
+                placeholder: "in/username",
+              },
+              {
+                label: "LeetCode Username",
+                key: "leetcode",
+                placeholder: "username",
+              },
+            ].map((field) => (
+              <div key={field.key} className="space-y-1.5">
+                <label
+                  htmlFor={`profile-${field.key}`}
+                  className="text-xs font-medium text-text-muted"
+                >
+                  {field.label}
+                </label>
                 <input
-                  value={links.github}
+                  id={`profile-${field.key}`}
+                  className="w-full h-10 bg-white border border-border rounded-lg px-4 text-sm focus:border-brand focus:ring-2 focus:ring-brand/10 outline-none transition-colors duration-150"
+                  value={links[field.key]}
                   onChange={(e) =>
-                    setLinks({ ...links, github: e.target.value })
+                    setLinks({ ...links, [field.key]: e.target.value })
                   }
-                  placeholder="e.g. torvalds"
-                  className="flex-1 bg-transparent px-3 py-2 text-sm text-text outline-none focus:bg-surface-secondary"
+                  placeholder={field.placeholder}
+                  autoComplete="off"
+                  name={`profile-${field.key}`}
                 />
               </div>
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-1 block">
-                LinkedIn Username
-              </label>
-              <div className="flex items-center bg-bg border border-border rounded-lg overflow-hidden">
-                <div className="px-3 py-2 text-text-lighter border-r border-border bg-surface">
-                  <Linkedin className="w-4 h-4" />
-                </div>
-                <input
-                  value={links.linkedin}
-                  onChange={(e) =>
-                    setLinks({ ...links, linkedin: e.target.value })
-                  }
-                  placeholder="e.g. in/johndoe"
-                  className="flex-1 bg-transparent px-3 py-2 text-sm text-text outline-none focus:bg-surface-secondary"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-text-lighter uppercase tracking-wider mb-1 block">
-                LeetCode Username
-              </label>
-              <div className="flex items-center bg-bg border border-border rounded-lg overflow-hidden">
-                <div className="px-3 py-2 text-text-lighter border-r border-border bg-surface">
-                  <Code2 className="w-4 h-4" />
-                </div>
-                <input
-                  value={links.leetcode}
-                  onChange={(e) =>
-                    setLinks({ ...links, leetcode: e.target.value })
-                  }
-                  placeholder="e.g. johndoe"
-                  className="flex-1 bg-transparent px-3 py-2 text-sm text-text outline-none focus:bg-surface-secondary"
-                />
-              </div>
-            </div>
+            ))}
           </div>
-        </div>
+          <div className="mt-4 flex justify-end">
+            <Button
+              size="sm"
+              onClick={handleSave}
+              loading={saving}
+              id="save-profiles-btn"
+            >
+              Save Changes
+            </Button>
+          </div>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* GITHUB */}
-          <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
-            {links.github ? (
-              <>
-                <a
-                  href={`https://github.com/${links.github}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20"
-                >
-                  <ArrowRight className="w-3 h-3 -rotate-45" />
-                </a>
-                {githubData?.avatar_url ? (
-                  <img
-                    src={githubData.avatar_url}
-                    alt="github avatar"
-                    className="w-12 h-12 rounded-full mb-3 border border-border"
-                  />
-                ) : (
-                  <Github className="w-8 h-8 text-text mb-3" />
-                )}
-                <h4 className="font-semibold text-text">
-                  {githubData?.name || links.github}
-                </h4>
-                <p className="text-text-lighter text-xs mb-2">
-                  @{links.github}
-                </p>
-                {githubData ? (
-                  <div className="flex gap-4 mt-2 text-xs text-text-light font-mono">
-                    <div className="flex flex-col items-center">
-                      <span className="font-bold text-text text-sm">
-                        {githubData.public_repos}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-wider opacity-80">
-                        Repos
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <span className="font-bold text-text text-sm">
-                        {githubData.followers}
-                      </span>
-                      <span className="text-[10px] uppercase tracking-wider opacity-80">
-                        Followers
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-2 text-xs text-text-light font-mono px-3 py-1 bg-surface-secondary rounded border border-border">
-                    Linked
-                  </div>
-                )}
-                <a
-                  href={`https://github.com/${links.github}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute inset-0 z-10"
-                />
-              </>
-            ) : (
-              <>
-                <Github className="w-8 h-8 text-text-lighter mb-3 opacity-50" />
-                <h4 className="font-medium text-text-lighter mb-1">GitHub</h4>
-                <p className="text-xs text-text-lighter/60">Not connected</p>
-              </>
-            )}
-          </div>
-
-          {/* LINKEDIN */}
-          <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
-            {links.linkedin ? (
-              <>
-                <a
-                  href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20"
-                >
-                  <ArrowRight className="w-3 h-3 -rotate-45" />
-                </a>
-                <div className="w-12 h-12 rounded-full bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center mb-3">
-                  <Linkedin className="w-6 h-6" />
-                </div>
-                <h4 className="font-semibold text-text">LinkedIn Profile</h4>
-                <p className="text-text-lighter text-xs mb-2 truncate max-w-full px-2">
-                  {links.linkedin}
-                </p>
-                <div className="mt-2 text-[10px] text-text-light font-mono px-3 py-1 bg-surface-secondary rounded-full border border-border flex items-center gap-1.5 uppercase font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>{" "}
-                  Identity Linked
-                </div>
-                <a
-                  href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute inset-0 z-10"
-                />
-              </>
-            ) : (
-              <>
-                <Linkedin className="w-8 h-8 text-text-lighter mb-3 opacity-50" />
-                <h4 className="font-medium text-text-lighter mb-1">LinkedIn</h4>
-                <p className="text-xs text-text-lighter/60">Not connected</p>
-              </>
-            )}
-          </div>
-
-          {/* LEETCODE */}
-          <div className="border border-border bg-surface rounded-2xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-text/20 transition-all duration-300">
-            {links.leetcode ? (
-              <>
-                <a
-                  href={`https://leetcode.com/${links.leetcode}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-surface-secondary text-text-lighter hover:text-text transition-colors z-20"
-                >
-                  <ArrowRight className="w-3 h-3 -rotate-45" />
-                </a>
-                <div className="w-12 h-12 rounded-full bg-[#FFA116]/10 text-[#FFA116] flex items-center justify-center mb-3">
-                  <Code2 className="w-6 h-6" />
-                </div>
-                <h4 className="font-semibold text-text">{links.leetcode}</h4>
-                <p className="text-text-lighter text-xs mb-2">LeetCode Core</p>
-                {leetcodeData && leetcodeData.status !== "error" ? (
-                  <div className="flex gap-2 mt-2 text-[10px] text-text-light font-mono bg-surface-secondary rounded p-1.5 border border-border w-full justify-between px-2 uppercase tracking-wide">
-                    <div className="flex flex-col items-center border-r border-border pr-2 w-1/3">
-                      <div className="font-bold text-[#00B8A3] text-sm">
-                        {leetcodeData.easySolved || 0}
-                      </div>
-                      Easy
-                    </div>
-                    <div className="flex flex-col items-center border-r border-border pr-2 w-1/3">
-                      <div className="font-bold text-[#FFC01E] text-sm">
-                        {leetcodeData.mediumSolved || 0}
-                      </div>
-                      Med
-                    </div>
-                    <div className="flex flex-col items-center w-1/3">
-                      <div className="font-bold text-[#FF375F] text-sm">
-                        {leetcodeData.hardSolved || 0}
-                      </div>
-                      Hard
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-2 text-xs text-text-light font-mono px-3 py-1 bg-surface-secondary rounded border border-border">
-                    {leetcodeData
-                      ? "User data hidden/invalid"
-                      : "Loading stats..."}
-                  </div>
-                )}
-                <a
-                  href={`https://leetcode.com/${links.leetcode}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute inset-0 z-10"
-                />
-              </>
-            ) : (
-              <>
-                <Code2 className="w-8 h-8 text-text-lighter mb-3 opacity-50" />
-                <h4 className="font-medium text-text-lighter mb-1">LeetCode</h4>
-                <p className="text-xs text-text-lighter/60">Not connected</p>
-              </>
-            )}
-          </div>
+          <ProfileLinkCard
+            icon={Github}
+            label="GitHub"
+            username={links.github}
+            active={!!links.github}
+            href={`https://github.com/${links.github}`}
+          />
+          <ProfileLinkCard
+            icon={Linkedin}
+            label="LinkedIn"
+            username={links.linkedin}
+            active={!!links.linkedin}
+            href={`https://linkedin.com/${links.linkedin.startsWith("in/") ? links.linkedin : "in/" + links.linkedin}`}
+          />
+          <ProfileLinkCard
+            icon={Code2}
+            label="LeetCode"
+            username={links.leetcode}
+            active={!!links.leetcode}
+            href={`https://leetcode.com/${links.leetcode}`}
+          />
         </div>
       )}
     </div>
@@ -385,6 +231,7 @@ export default function StudentDashboard() {
   const [domainSummary, setDomainSummary] = useState(null);
   const [dashboardStats, setDashboardStats] = useState(null);
   const [localUser, setLocalUser] = useState(user);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const checkDna = async () => {
@@ -396,15 +243,12 @@ export default function StudentDashboard() {
             primaryDomain:
               data.report.domainFit?.primaryDomain || "Not Available",
             confidence: data.report.domainFit?.confidence || 0,
-            secondaryDomains: data.report.domainFit?.secondaryDomains || [],
           });
         } else {
           setDnaStatus(data.status === "pending" ? "pending" : "not_started");
-          setDomainSummary(null);
         }
       } catch {
         setDnaStatus("not_started");
-        setDomainSummary(null);
       }
     };
     checkDna();
@@ -417,112 +261,250 @@ export default function StudentDashboard() {
         setDashboardStats(data.stats);
       } catch (err) {
         console.error("Failed to fetch dashboard stats:", err);
+      } finally {
+        setLoading(false);
       }
     };
     fetchStats();
   }, [api]);
 
-  const stats = [
-    {
-      label: "Career DNA",
-      value: dashboardStats?.careerDna?.completed ? "Synchronized" : "Pending",
-      icon: dashboardStats?.careerDna?.completed ? CheckCircle2 : Clock,
-      active: dashboardStats?.careerDna?.completed || false,
-    },
-    {
-      label: "Curriculum",
-      value: dashboardStats?.curriculumInsight?.completed
-        ? "Analyzed"
-        : "Pending",
-      icon: dashboardStats?.curriculumInsight?.completed ? CheckCircle2 : Clock,
-      active: dashboardStats?.curriculumInsight?.completed || false,
-    },
-    {
-      label: "Activities",
-      value: dashboardStats?.recentActivities?.length
-        ? `${dashboardStats.recentActivities.length} Logged`
-        : "—",
-      icon: Activity,
-      active: dashboardStats?.recentActivities?.length > 0,
-    },
-    {
-      label: "Readiness Index",
-      value: dashboardStats?.readinessScore
-        ? `${dashboardStats.readinessScore}%`
-        : "N/A",
-      icon: FileText,
-      active: dashboardStats?.readinessScore > 0,
-    },
-  ];
-
-  return (
-    <div className="min-h-screen bg-bg flex justify-center w-full px-2 sm:px-6 py-6">
-      <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
-        {/* MAIN COLUMN */}
-        <div className="flex flex-col">
-          {/* Hero Banner */}
-          <div className="bg-white border border-border rounded-2xl p-6 sm:p-7 text-text mb-8 relative overflow-hidden">
-            {/* Subtle light flares */}
-            <div className="absolute top-0 right-0 w-100 h-100 bg-accent/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-75 h-75 bg-surface-secondary rounded-full blur-[60px] translate-y-1/2 -translate-x-1/2 pointer-events-none" />
-
-            <div className="relative z-10 max-w-xl">
-              <p className="text-text-lighter font-mono text-[10px] tracking-[0.2em] uppercase mb-2.5">
-                Core Subsystem
-              </p>
-              <h2 className="text-2xl sm:text-[1.75rem] font-bold font-display tracking-tight mb-3 leading-tight text-text">
-                Sharpen Your Trajectory with Career DNA
-              </h2>
-              <p className="text-text-light text-sm mb-5 max-w-lg leading-relaxed">
-                Map your cognitive patterns and uncover the technical domains
-                you were naturally built to excel in.
-              </p>
-
-              {dnaStatus === "completed" && domainSummary && (
-                <div className="mb-5 rounded-lg border border-border bg-surface-secondary px-3.5 py-2.5">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-text-lighter font-mono">
-                    Suggested Domain
-                  </p>
-                  <p className="mt-1 text-base sm:text-lg font-semibold text-text font-display leading-snug">
-                    {domainSummary.primaryDomain}
-                  </p>
-                  <p className="text-xs text-text-light mt-0.5">
-                    Confidence: {domainSummary.confidence}%
-                  </p>
-                </div>
-              )}
-
-              <Link to="/dashboard/career-dna">
-                <Button variant="primary" className="text-sm px-4 py-2">
-                  {dnaStatus === "completed" ? "View Career DNA" : "Start Now"}{" "}
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto space-y-6">
+        <div className="h-8 w-64 skeleton rounded" />
+        <div className="h-4 w-80 skeleton rounded" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-8 space-y-6">
+            <SkeletonCard lines={4} />
+            <div className="grid grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <SkeletonCard key={i} lines={1} />
+              ))}
             </div>
           </div>
+          <div className="lg:col-span-4 space-y-6">
+            <SkeletonCard lines={3} />
+            <SkeletonCard lines={2} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-          {/* Horizontal Stats Row */}
-          <div className="flex flex-wrap gap-4 mb-10">
-            {stats.map((stat, i) => (
-              <div
-                key={i}
-                className="flex-1 min-w-35 bg-surface-secondary rounded-full border border-border px-4 py-2.5 flex items-center gap-3"
-              >
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${stat.active ? "bg-accent/10 text-accent" : "bg-surface text-text-lighter border border-border"}`}
+  return (
+    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-text font-heading">
+            Welcome back, {user?.name?.split(" ")[0]}
+          </h1>
+          <p className="text-text-muted mt-1 text-sm">
+            Here&rsquo;s an overview of your career progress.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" icon={Bell} id="notif-btn">
+            Notifications
+          </Button>
+          <Link to="/dashboard/reports" id="header-progress-link">
+            <Button variant="primary" size="sm" icon={TrendingUp}>
+              View Progress
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Main column */}
+        <div className="lg:col-span-8 space-y-8 order-2 lg:order-1">
+          {/* Career DNA hero card */}
+          <Card
+            id="dna-hero-card"
+            className="bg-brand text-white border-brand shadow-lg relative overflow-hidden ring-1 ring-white/10"
+          >
+            <div
+              className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none"
+              aria-hidden="true"
+            >
+              <Zap className="w-32 h-32" />
+            </div>
+            <CardHeader border={false}>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+                  <Zap className="w-4 h-4 text-white" />
+                </div>
+                <Badge
+                  variant="outline"
+                  className="text-white border-white/30 bg-white/10"
                 >
-                  <stat.icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-[10px] text-text-lighter font-mono uppercase tracking-wider">
-                    {stat.label}
-                  </p>
-                  <p className="text-sm font-semibold text-text">
-                    {stat.value}
-                  </p>
-                </div>
+                  {dnaStatus === "completed" ? "Completed" : "Action Required"}
+                </Badge>
               </div>
+              <CardTitle className="text-white text-xl">
+                Domain Alignment
+              </CardTitle>
+              <CardDescription className="text-white/80 max-w-sm">
+                Understand your professional fingerprint and domain
+                compatibility.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {dnaStatus === "completed" ? (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-white/10 rounded-lg p-3 border border-white/10">
+                      <p className="text-[10px] text-white/50 uppercase tracking-widest font-bold mb-1">
+                        Primary Domain
+                      </p>
+                      <p className="text-sm font-bold truncate">
+                        {domainSummary?.primaryDomain}
+                      </p>
+                    </div>
+                    <div className="bg-white/10 rounded-lg p-3 border border-white/10">
+                      <p className="text-[10px] text-white/50 uppercase tracking-widest font-bold mb-1">
+                        Confidence
+                      </p>
+                      <p className="text-sm font-bold font-tabular">
+                        {domainSummary?.confidence}%
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/dashboard/career-dna"
+                    id="dashboard-dna-report-link"
+                  >
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      className="w-full bg-white text-brand hover:bg-white/95 border-none font-bold"
+                      iconRight={ChevronRight}
+                    >
+                      View Full Report
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                <Link
+                  to="/dashboard/career-dna/questions"
+                  id="dashboard-start-dna-link"
+                >
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    className="w-full bg-white text-brand hover:bg-white/95 border-none font-bold"
+                    iconRight={ArrowRight}
+                  >
+                    Identify DNA
+                  </Button>
+                </Link>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Quick stats grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {[
+              {
+                label: "Readiness",
+                value: `${dashboardStats?.readinessScore || 0}%`,
+                icon: Target,
+              },
+              {
+                label: "Activities",
+                value: dashboardStats?.recentActivities?.length || 0,
+                icon: Activity,
+              },
+              {
+                label: "Skills",
+                value: dashboardStats?.skillVerifications?.length || 0,
+                icon: BadgeCheck,
+              },
+              {
+                label: "Insights",
+                value: dashboardStats?.curriculumInsight?.completed
+                  ? "Ready"
+                  : "Pending",
+                icon: FileText,
+              },
+            ].map((stat, i) => (
+              <Card
+                key={i}
+                padding="sm"
+                className="flex flex-col items-center justify-center text-center py-5"
+              >
+                <div className="w-10 h-10 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-text-muted mb-4">
+                  <stat.icon className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <p className="text-xs font-semibold text-text-muted mb-1">
+                  {stat.label}
+                </p>
+                <p className="text-xl font-bold text-text leading-tight font-tabular">
+                  {stat.value}
+                </p>
+              </Card>
             ))}
+          </div>
+
+          {/* Recent activity section */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-base font-semibold text-text font-heading">
+                Recent Activity
+              </h2>
+              <Link
+                to="/dashboard/reports"
+                id="view-all-activity-link"
+                className="text-sm font-medium text-brand hover:text-brand-hover transition-colors duration-150"
+              >
+                View All
+              </Link>
+            </div>
+
+            <Card padding="none">
+              <div className="divide-y divide-border">
+                {!dashboardStats?.recentActivities?.length ? (
+                  <div className="p-12 text-center">
+                    <Activity
+                      className="w-8 h-8 text-text-dim mx-auto mb-3"
+                      aria-hidden="true"
+                    />
+                    <p className="text-sm text-text-muted">
+                      No activity recorded yet.
+                    </p>
+                  </div>
+                ) : (
+                  dashboardStats.recentActivities
+                    .slice(0, 4)
+                    .map((activity, i) => (
+                      <div
+                        key={i}
+                        className="px-6 py-4 flex items-center justify-between hover:bg-surface-muted/30 transition-colors duration-150 group"
+                      >
+                        <div className="flex items-center gap-4 min-w-0">
+                          <div className="w-9 h-9 rounded-lg bg-surface-muted border border-border flex items-center justify-center text-brand shrink-0 group-hover:bg-brand-subtle transition-colors">
+                            <Activity className="w-4 h-4" aria-hidden="true" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-text truncate">
+                              {activity.title}
+                            </p>
+                            <p className="text-xs text-text-muted truncate">
+                              {activity.description}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-mono text-text-dim shrink-0 ml-4 font-tabular">
+                          {new Intl.DateTimeFormat(undefined, {
+                            month: "short",
+                            day: "numeric",
+                          }).format(new Date(activity.date))}
+                        </span>
+                      </div>
+                    ))
+                )}
+              </div>
+            </Card>
           </div>
 
           <ConnectedProfiles
@@ -530,185 +512,158 @@ export default function StudentDashboard() {
             user={localUser}
             setUser={setLocalUser}
           />
-
-          {/* Lower section table placeholder */}
-          <div className="mt-10">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-text font-display">
-                Your Activity
-              </h2>
-              <Link
-                to="/dashboard/reports"
-                className="text-xs text-accent font-medium cursor-pointer hover:underline"
-              >
-                See all
-              </Link>
-            </div>
-            {!dashboardStats?.recentActivities ||
-            dashboardStats.recentActivities.length === 0 ? (
-              <div className="w-full border border-border rounded-xl bg-surface p-6 flex flex-col items-center justify-center text-center min-h-37.5">
-                <Activity className="w-6 h-6 text-text-lighter mb-2" />
-                <p className="text-sm text-text-light">
-                  No recent activity found. Start with Career DNA!
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {dashboardStats.recentActivities
-                  .slice(0, 5)
-                  .map((activity, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-4 p-4 bg-surface border border-border rounded-xl"
-                    >
-                      <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
-                        <Activity className="w-5 h-5 text-accent" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-semibold text-text text-sm">
-                          {activity.title}
-                        </p>
-                        {activity.description && (
-                          <p className="text-xs text-text-light mt-1">
-                            {activity.description}
-                          </p>
-                        )}
-                        <p className="text-xs text-text-lighter mt-1">
-                          {new Date(activity.date).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* RIGHT SIDEBAR COLUMN */}
-        <div className="hidden lg:flex flex-col border-l border-border pl-8 py-2 border-dashed">
-          <div className="flex items-center justify-end gap-5 mb-10">
-            <div className="relative">
-              <Bell className="w-5 h-5 text-text-light" />
-              <div className="absolute top-0 right-0 w-2 h-2 bg-accent rounded-full border border-surface" />
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-surface border border-border flex items-center justify-center overflow-hidden">
-                <span className="text-sm font-bold text-text">
-                  {user?.name?.charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="text-sm font-medium text-text">
-                  {user?.name?.split(" ")[0]}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="mb-6 flex items-center justify-between">
-            <h3 className="font-semibold text-text">Statistic</h3>
-            <MoreVertical className="w-4 h-4 text-text-lighter" />
-          </div>
-
-          <div className="flex flex-col items-center mb-8">
-            {/* Circular Chart */}
-            <div className="w-32 h-32 rounded-full border-[6px] border-surface-secondary border-t-accent border-r-accent flex items-center justify-center mb-4 relative">
-              <div className="absolute -top-1 -right-1 bg-accent text-white text-[10px] font-bold px-1.5 rounded-full border-2 border-surface">
-                {dashboardStats?.readinessScore || 0}%
-              </div>
-              <div className="w-20 h-20 bg-surface border border-border rounded-full flex items-center justify-center">
-                <span className="text-2xl font-bold font-mono text-text">
+        {/* Sidebar column */}
+        <div className="lg:col-span-4 space-y-6 order-1 lg:order-2">
+          {/* Readiness gauge */}
+          <Card className="text-center">
+            <CardHeader border={false} className="mb-2">
+              <CardTitle className="text-sm">Technical Readiness</CardTitle>
+            </CardHeader>
+            <div className="relative w-32 h-32 mx-auto mb-4 flex items-center justify-center">
+              <svg className="w-full h-full -rotate-90" aria-hidden="true">
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="58"
+                  stroke="currentColor"
+                  strokeWidth="8"
+                  fill="transparent"
+                  className="text-surface-muted"
+                />
+                <circle
+                  cx="64"
+                  cy="64"
+                  r="58"
+                  stroke="currentColor"
+                  strokeWidth="8"
+                  fill="transparent"
+                  strokeDasharray={364.4}
+                  strokeDashoffset={
+                    364.4 * (1 - (dashboardStats?.readinessScore || 0) / 100)
+                  }
+                  className="text-brand transition-all duration-1000"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-semibold font-mono font-tabular text-text">
                   {dashboardStats?.readinessScore || 0}%
                 </span>
+                <span className="text-xs text-text-dim">Score</span>
               </div>
             </div>
-            <h4 className="font-bold text-text font-display text-lg mb-1">
-              Good Morning {user?.name?.split(" ")[0]}{" "}
-              <span role="img" aria-label="fire">
-                🔥
-              </span>
-            </h4>
-            <p className="text-xs text-text-light text-center px-4">
-              {dashboardStats?.readinessScore >= 70
-                ? "Great progress! Keep it up!"
-                : dashboardStats?.readinessScore >= 40
-                  ? "You're making progress. Keep going!"
-                  : "Start your assessments to boost readiness!"}
+            <p className="text-xs text-text-muted px-4 leading-relaxed">
+              {(dashboardStats?.readinessScore || 0) >= 70
+                ? "Excellent progress. You are in the top 10% of candidates."
+                : "Complete more assessments to increase your score."}
             </p>
-          </div>
-
-          {/* Chart Placeholder Box */}
-          <div className="w-full h-32 border border-border border-dashed rounded-xl flex items-center justify-center mb-10 bg-surface-secondary/30">
-            <div className="flex items-end gap-3 h-16">
-              <div className="w-6 bg-accent/20 rounded-t h-[40%]" />
-              <div className="w-6 bg-accent/40 rounded-t h-[70%]" />
-              <div className="w-6 bg-accent rounded-t h-full" />
-              <div className="w-6 bg-accent/20 rounded-t h-[30%]" />
+            <div className="mt-6 px-4 pb-2">
+              <Link to="/dashboard/reports" id="sidebar-analytics-link">
+                <Button
+                  variant="secondary"
+                  className="w-full bg-white text-text border-border hover:bg-surface-muted font-bold"
+                  size="sm"
+                  iconRight={ChevronRight}
+                >
+                  Full Analytics
+                </Button>
+              </Link>
             </div>
-          </div>
+          </Card>
 
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-text">Suggested Paths</h3>
-            <div className="w-6 h-6 rounded-full border border-border flex items-center justify-center">
-              <span className="text-text-lighter text-xs">+</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            {dashboardStats?.careerDna?.primaryDomain ? (
-              <>
-                <div className="flex items-center justify-between p-3 border border-border rounded-xl">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-surface-secondary flex items-center justify-center">
-                      <Users className="w-4 h-4 text-text-lighter" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-text mt-1">
-                        {dashboardStats.careerDna.primaryDomain}
-                      </p>
-                      <p className="text-[10px] text-text-light uppercase tracking-widest font-mono">
-                        Your Primary Domain
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-semibold text-accent border border-accent/20 bg-accent/5 px-2 py-1 rounded-lg">
-                    {dashboardStats.careerDna.confidence}%
-                  </span>
-                </div>
-                {dashboardStats.careerDna.secondaryDomains
-                  ?.slice(0, 2)
-                  .map((domain, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between p-3 border border-border rounded-xl"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-surface-secondary flex items-center justify-center">
-                          <Users className="w-4 h-4 text-text-lighter" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-text mt-1">
-                            {domain}
-                          </p>
-                          <p className="text-[10px] text-text-light uppercase tracking-widest font-mono">
-                            Alternative Path
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-semibold text-text-lighter border border-border bg-surface-secondary px-2 py-1 rounded-lg">
-                        Explore
+          {/* Recommendations from Career DNA */}
+          <Card id="recommendations-sidebar-card">
+            <CardHeader border={false}>
+              <CardTitle className="text-sm">Strategic Focus</CardTitle>
+            </CardHeader>
+            <div className="space-y-3">
+              {dashboardStats?.careerDna?.primaryDomain ? (
+                <>
+                  <div className="p-3 bg-surface-muted border border-border rounded-lg group hover:border-brand/30 transition-colors duration-150">
+                    <div className="flex items-center justify-between mb-2">
+                      <Badge variant="primary" size="sm">
+                        Primary
+                      </Badge>
+                      <span className="text-xs font-medium text-text font-tabular">
+                        {dashboardStats.careerDna.confidence}% Match
                       </span>
                     </div>
-                  ))}
-              </>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-sm text-text-lighter">
-                  Complete Career DNA to see suggested paths
-                </p>
+                    <h4 className="text-sm font-semibold text-text mb-1">
+                      {dashboardStats.careerDna.primaryDomain}
+                    </h4>
+                    <Link
+                      to="/dashboard/reports"
+                      className="text-xs font-medium text-brand flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+                    >
+                      View Details{" "}
+                      <ChevronRight className="w-3 h-3" aria-hidden="true" />
+                    </Link>
+                  </div>
+                  {dashboardStats.careerDna.secondaryDomains
+                    ?.slice(0, 1)
+                    .map((domain, i) => (
+                      <div
+                        key={i}
+                        className="p-3 border border-border rounded-lg"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <Badge variant="neutral" size="sm">
+                            Secondary
+                          </Badge>
+                        </div>
+                        <h4 className="text-sm font-semibold text-text">
+                          {domain}
+                        </h4>
+                      </div>
+                    ))}
+                </>
+              ) : (
+                <div className="py-8 text-center border border-dashed border-border rounded-xl">
+                  <Target
+                    className="w-5 h-5 text-text-dim mx-auto mb-2"
+                    aria-hidden="true"
+                  />
+                  <p className="text-xs text-text-muted px-4 font-medium">
+                    Complete mapping to unlock domain insights.
+                  </p>
+                </div>
+              )}
+            </div>
+          </Card>
+
+          {/* Verification CTA */}
+          <Card className="bg-text border-text text-white shadow-lg overflow-hidden relative">
+            <div className="absolute top-0 right-0 p-4 opacity-10 rotate-12 pointer-events-none">
+              <CheckCircle2 className="w-20 h-20" />
+            </div>
+            <div className="relative z-10 flex items-start gap-4">
+              <div className="w-9 h-9 rounded-lg bg-brand flex items-center justify-center shrink-0">
+                <CheckCircle2
+                  className="w-5 h-5 text-white"
+                  aria-hidden="true"
+                />
               </div>
-            )}
-          </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-sm font-bold text-white">
+                  Skill Verification
+                </h4>
+                <p className="text-xs text-white/70 mt-1 leading-relaxed">
+                  Validate your technical skills to unlock institutional
+                  endorsements.
+                </p>
+                <Link
+                  to="/dashboard/skill-verification"
+                  id="sidebar-verify-link"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-light mt-4 hover:text-white transition-all ring-1 ring-brand-light/20 px-2 py-1 rounded-md bg-brand-light/5"
+                >
+                  Verify Now{" "}
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
     </div>

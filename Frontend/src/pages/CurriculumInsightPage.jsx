@@ -10,42 +10,52 @@ import {
   BookOpen,
   Target,
   Lightbulb,
-  CheckCircle,
+  CheckCircle2,
   AlertCircle,
   ChevronDown,
   ChevronUp,
   Loader2,
-  TrendingUp,
   BarChart2,
   Zap,
   Info,
   RefreshCw,
+  TrendingUp,
+  ChevronRight,
+  ShieldCheck,
+  Brain,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
+import Card, {
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "../components/ui/Card";
+import DashboardHeader from "../components/dashboard/DashboardHeader";
+import StatCard from "../components/dashboard/StatCard";
+import LoadingState from "../components/dashboard/LoadingState";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import clsx from "clsx";
 
-// ─── PDF text extraction (client-side, no external lib needed) ───────────────
-// We read the PDF as base64 for hashing and extract readable text via a simple
-// approach: send the raw text layer of the PDF to the AI.
-// For a more robust solution the project can add pdfjs-dist later.
+// ─── PDF text extraction ───────────────────────────────────────────────────
 async function extractPdfData(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      const base64 = e.target.result.split(",")[1]; // strip data URI prefix
-      // Also grab a text version by re-reading as text (works for text-layer PDFs)
+      const base64 = e.target.result.split(",")[1];
       const textReader = new FileReader();
       textReader.onload = (te) => {
-        // Strip binary noise, keep printable ASCII + common punctuation
         const raw = te.target.result || "";
         const text = raw
           .replace(/[^\x20-\x7E\n\r\t]/g, " ")
           .replace(/\s{3,}/g, "\n")
           .trim();
-        resolve({ base64, text: text.slice(0, 60000) }); // cap at ~60k chars
+        resolve({ base64, text: text.slice(0, 60000) });
       };
       textReader.onerror = reject;
       textReader.readAsText(file);
@@ -56,19 +66,31 @@ async function extractPdfData(file) {
 }
 
 // ─── Priority config ─────────────────────────────────────────────────────────
-const PRIORITY = {
+const PRIORITY_THEME = {
   Critical: {
-    badge: "error",
-    bar: "border-red-600 bg-red-50",
-    label: "Critical",
+    badge: "danger",
+    border: "border-danger/20 bg-danger-light/30",
+    text: "text-danger",
+    label: "Critical Focus",
   },
   High: {
     badge: "warning",
-    bar: "border-amber-500 bg-amber-50",
-    label: "High",
+    border: "border-warning/20 bg-warning-light/30",
+    text: "text-warning-strong",
+    label: "High Priority",
   },
-  Medium: { badge: "info", bar: "border-blue-600 bg-blue-50", label: "Medium" },
-  Low: { badge: "neutral", bar: "border-gray-400 bg-gray-50", label: "Low" },
+  Medium: {
+    badge: "info",
+    border: "border-info/20 bg-info-light/30",
+    text: "text-info-strong",
+    label: "Core Subject",
+  },
+  Low: {
+    badge: "neutral",
+    border: "border-border bg-surface-muted/50",
+    text: "text-text-muted",
+    label: "Foundational",
+  },
 };
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
@@ -96,16 +118,15 @@ function UploadZone({ file, onFile, onClear, disabled }) {
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       onClick={() => !file && !disabled && inputRef.current?.click()}
-      className={`relative border-2 border-dashed transition-colors cursor-pointer rounded-sm
-        ${
-          file
-            ? "border-primary-600 bg-primary-50 cursor-default"
-            : dragging
-              ? "border-primary-600 bg-primary-50"
-              : "border-gray-300 hover:border-gray-400 hover:bg-gray-50"
-        }
-        ${disabled ? "opacity-50 cursor-not-allowed" : ""}
-      `}
+      className={clsx(
+        "relative border-2 border-dashed transition-all cursor-pointer rounded-xl p-8 flex flex-col items-center justify-center text-center group",
+        file
+          ? "border-brand-subtle bg-brand-subtle/20 cursor-default"
+          : dragging
+            ? "border-brand bg-brand-subtle/50"
+            : "border-border hover:border-brand/40 hover:bg-surface-muted/50",
+        disabled ? "opacity-50 cursor-not-allowed" : "",
+      )}
     >
       <input
         ref={inputRef}
@@ -117,16 +138,16 @@ function UploadZone({ file, onFile, onClear, disabled }) {
       />
 
       {file ? (
-        <div className="flex items-center gap-4 p-4">
-          <div className="w-10 h-10 border border-primary-200 bg-white flex items-center justify-center shrink-0 rounded-sm">
-            <FileText className="w-5 h-5 text-primary-700" />
+        <div className="w-full flex items-center gap-5">
+          <div className="w-12 h-12 rounded-xl bg-white border border-brand-subtle flex items-center justify-center shrink-0 shadow-sm transition-transform group-hover:scale-105">
+            <FileText className="w-6 h-6 text-brand" />
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-slate-800 truncate">
+          <div className="flex-1 min-w-0 text-left">
+            <p className="text-sm font-semibold text-text truncate">
               {file.name}
             </p>
-            <p className="text-xs text-slate-500 mt-0.5 font-mono">
-              {(file.size / 1024).toFixed(0)} KB
+            <p className="text-xs text-text-muted mt-0.5 font-tabular">
+              {(file.size / 1024).toFixed(0)} KB • PDF Document
             </p>
           </div>
           {!disabled && (
@@ -135,79 +156,106 @@ function UploadZone({ file, onFile, onClear, disabled }) {
                 e.stopPropagation();
                 onClear();
               }}
-              className="w-8 h-8 rounded-sm flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors border border-transparent hover:border-red-200"
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-text-dim hover:bg-danger-light hover:text-danger transition-all border border-transparent hover:border-danger/10"
+              aria-label="Remove file"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           )}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-2 py-10 px-6 text-center">
-          <Upload className="w-6 h-6 text-slate-400 mb-1" />
-          <p className="text-sm font-semibold text-slate-700">
-            Select Syllabus Document
-          </p>
-          <p className="text-xs text-slate-500">
-            PDF format only. Drag & Drop or Browse.
-          </p>
-        </div>
+        <>
+          <div className="w-16 h-16 rounded-2xl bg-surface-muted border border-border flex items-center justify-center mb-5 group-hover:bg-white group-hover:border-brand-subtle transition-all">
+            <Upload className="w-8 h-8 text-text-dim group-hover:text-brand transition-colors" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-text">
+              Drop your syllabus here
+            </p>
+            <p className="text-xs text-text-muted">
+              Only PDF documents with a text layer are supported
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-6 pointer-events-none group-hover:bg-white"
+          >
+            Browse Files
+          </Button>
+        </>
       )}
     </div>
   );
 }
 
-function ScoreBar({ score }) {
+function ScoreIndicator({ score }) {
   return (
-    <div className="flex items-center gap-2 mt-1">
-      <div className="w-32 h-1.5 bg-gray-200">
+    <div className="flex items-center gap-3">
+      <div className="w-24 h-1.5 bg-surface-muted rounded-full overflow-hidden border border-border/50">
         <div
-          className="h-full bg-slate-800 transition-all duration-300"
+          className="h-full bg-brand transition-all duration-1000 ease-out"
           style={{ width: `${score * 10}%` }}
         />
       </div>
-      <span className="text-[11px] font-mono font-medium text-slate-500 w-8">
-        {score}/10
+      <span className="text-[10px] font-bold font-tabular text-text-muted uppercase tracking-wider">
+        {score}/10 Relevance
       </span>
     </div>
   );
 }
 
-function SubjectCard({ subject }) {
+function SubjectItem({ subject }) {
   const [open, setOpen] = useState(false);
-  const p = PRIORITY[subject.priorityLevel] || PRIORITY.Medium;
+  const theme = PRIORITY_THEME[subject.priorityLevel] || PRIORITY_THEME.Medium;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-sm">
+    <Card
+      padding="none"
+      className="overflow-hidden border-border transition-all hover:shadow-sm"
+    >
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`w-full flex items-center gap-4 px-4 py-3 text-left hover:bg-gray-50 border-l-4 transition-colors ${p.bar.split(" ")[0]} ${open ? p.bar.split(" ")[1] : ""}`}
+        className={clsx(
+          "w-full flex items-center gap-5 px-5 py-4 text-left transition-colors border-l-4",
+          theme.border.split(" ")[0],
+          open ? "bg-surface-muted/50" : "hover:bg-surface-muted/30",
+        )}
       >
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold text-slate-800">
+          <div className="flex items-center gap-3 mb-1.5">
+            <span className="text-sm font-semibold text-text font-heading truncate">
               {subject.subjectName}
             </span>
             {subject.subjectCode && (
-              <span className="text-[10px] text-slate-500 font-mono border border-gray-200 bg-white px-1.5 py-0.5 rounded-sm">
+              <Badge
+                variant="neutral"
+                size="sm"
+                className="font-mono text-[10px]"
+              >
                 {subject.subjectCode}
-              </span>
+              </Badge>
             )}
           </div>
-          <ScoreBar score={subject.relevanceScore} />
+          <ScoreIndicator score={subject.relevanceScore} />
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-4 shrink-0">
           <Badge
-            variant={p.badge}
-            className="rounded-sm border uppercase text-[10px] tracking-wide font-bold"
+            variant={theme.badge}
+            size="sm"
+            className="font-bold border border-current/10"
           >
-            {p.label}
+            {theme.label}
           </Badge>
-          {open ? (
-            <ChevronUp className="w-4 h-4 text-gray-500" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-gray-400" />
-          )}
+          <div
+            className={clsx(
+              "transition-transform duration-200",
+              open && "rotate-180",
+            )}
+          >
+            <ChevronDown className="w-4 h-4 text-text-dim" />
+          </div>
         </div>
       </button>
 
@@ -217,25 +265,29 @@ function SubjectCard({ subject }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="overflow-hidden border-t border-gray-100 bg-gray-50/50"
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+            className="overflow-hidden border-t border-border bg-white"
           >
-            <div className="p-4 space-y-4">
-              <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                {subject.reason}
-              </p>
+            <div className="p-5 space-y-6">
+              <div className="flex gap-3">
+                <Lightbulb className="w-5 h-5 text-brand shrink-0 mt-0.5" />
+                <p className="text-sm text-text-muted leading-relaxed">
+                  {subject.reason}
+                </p>
+              </div>
 
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid sm:grid-cols-2 gap-8 pt-2">
                 {subject.focusTopics?.length > 0 && (
                   <div>
-                    <p className="text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-2 flex items-center gap-1.5 opacity-80">
-                      Focus Topics
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <h5 className="text-[10px] font-bold text-text uppercase tracking-widest mb-3 flex items-center gap-2">
+                      <Target className="w-3.5 h-3.5 text-brand" /> High Impact
+                      Topics
+                    </h5>
+                    <div className="flex flex-wrap gap-2">
                       {subject.focusTopics.map((t, i) => (
                         <span
                           key={i}
-                          className="text-[11px] font-semibold bg-white text-slate-800 border border-gray-300 px-2.5 py-0.5 rounded-sm"
+                          className="text-[11px] font-medium bg-surface-muted text-text border border-border px-2.5 py-1 rounded-lg"
                         >
                           {t}
                         </span>
@@ -245,14 +297,15 @@ function SubjectCard({ subject }) {
                 )}
                 {subject.skipTopics?.length > 0 && (
                   <div>
-                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5 opacity-80">
-                      De-prioritize
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <h5 className="text-[10px] font-bold text-text-dim uppercase tracking-widest mb-3 flex items-center gap-2">
+                      <Zap className="w-3.5 h-3.5 text-text-dim" /> Secondary
+                      Topics
+                    </h5>
+                    <div className="flex flex-wrap gap-2">
                       {subject.skipTopics.map((t, i) => (
                         <span
                           key={i}
-                          className="text-[11px] font-semibold bg-gray-100 text-slate-500 border border-gray-200 px-2.5 py-0.5 rounded-sm line-through decoration-slate-300"
+                          className="text-[11px] font-medium bg-white text-text-dim border border-border px-2.5 py-1 rounded-lg line-through decoration-text-dim/50"
                         >
                           {t}
                         </span>
@@ -265,7 +318,7 @@ function SubjectCard({ subject }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </Card>
   );
 }
 
@@ -273,32 +326,26 @@ function SubjectCard({ subject }) {
 
 export default function CurriculumInsightPage() {
   const { api } = useAuth();
-
   const [file, setFile] = useState(null);
-
   const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(true); // Initial load check
+  const [fetching, setFetching] = useState(true);
   const [error, setError] = useState("");
   const [insight, setInsight] = useState(null);
   const [cached, setCached] = useState(false);
   const [suggestedDomain, setSuggestedDomain] = useState("");
 
-  // ─── Initial Load ──────────────────────────────────────────────────────────
   useEffect(() => {
     const fetchExisting = async () => {
       try {
-        // Fetch CareerDNA to get suggested domain
-        const dnaResponse = await api.get("/career-dna");
+        const dnaResponse = await api.get("/career-dna/report");
         if (dnaResponse.data?.report?.domainFit?.primaryDomain) {
           setSuggestedDomain(dnaResponse.data.report.domainFit.primaryDomain);
         }
-
-        // Fetch existing curriculum insight
         const { data } = await api.get("/curriculum/insight");
         if (data.insight) setInsight(data.insight);
       } catch (err) {
         if (err.response?.status !== 404)
-          console.error("Fetch existing insight failed:", err);
+          console.error("Initial load error:", err);
       } finally {
         setFetching(false);
       }
@@ -306,140 +353,80 @@ export default function CurriculumInsightPage() {
     fetchExisting();
   }, [api]);
 
+  const sortedSubjects = insight?.analysis?.focusSubjects
+    ? [...insight.analysis.focusSubjects].sort(
+        (a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0),
+      )
+    : [];
+
   const handleDownloadPDF = () => {
     if (!insight) return;
-
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
-
-    // 1. Header
-    doc.setFillColor(37, 99, 235); // primary color
+    doc.setFillColor(15, 23, 42);
     doc.rect(0, 0, pageWidth, 40, "F");
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(22);
+    doc.setFontSize(24);
     doc.setFont("helvetica", "bold");
-    doc.text("HireSight", 15, 25);
+    doc.text("HireSight", 15, 26);
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-    doc.text("AI Curriculum Insight Report", 15, 32);
-
-    let currentY = 50;
-
-    // 2. Summary
-    doc.setTextColor(0, 0, 0);
-    doc.setFontSize(14);
+    doc.text("AI-Tailored Curriculum Strategy", 15, 33);
+    let currentY = 55;
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
-    doc.text("Analysis Summary", 15, currentY);
-    currentY += 8;
-
-    doc.setFontSize(10);
+    doc.text("Strategic Analysis", 15, currentY);
+    currentY += 10;
+    doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
     const summaryText = doc.splitTextToSize(
-      insight.analysis?.summary || "No summary available.",
+      insight.analysis?.summary || "",
       pageWidth - 30,
     );
     doc.text(summaryText, 15, currentY);
-    currentY += summaryText.length * 5 + 10;
-
-    // 3. Subject Table
+    currentY += summaryText.length * 6 + 15;
     autoTable(doc, {
       startY: currentY,
-      head: [["Subject", "Score", "Priority", "Strategic Goal"]],
+      head: [["Subject", "Score", "Priority", "Strategic Context"]],
       body: sortedSubjects.map((s) => [
         s.subjectName,
         `${s.relevanceScore}/10`,
         s.priorityLevel,
         s.reason,
       ]),
-      styles: { fontSize: 9, cellPadding: 3 },
-      headStyles: { fillStyle: "f", fillColor: [37, 99, 235] },
-      columnStyles: {
-        3: { cellWidth: 80 },
-      },
+      styles: { fontSize: 9, cellPadding: 4 },
+      headStyles: { fillColor: [37, 99, 235] },
+      columnStyles: { 3: { cellWidth: 80 } },
     });
-
-    currentY = doc.lastAutoTable.finalY + 15;
-
-    // 4. Strategic Advice
-    if (insight.analysis?.generalAdvice) {
-      if (currentY > 250) {
-        doc.addPage();
-        currentY = 20;
-      }
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "bold");
-      doc.text("Strategic Advice", 15, currentY);
-      currentY += 8;
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      const adviceText = doc.splitTextToSize(
-        insight.analysis.generalAdvice,
-        pageWidth - 30,
-      );
-      doc.text(adviceText, 15, currentY);
-      currentY += adviceText.length * 5 + 10;
-    }
-
-    // 5. Quick Wins
-    if (insight.analysis?.quickWins?.length > 0) {
-      if (currentY > 230) {
-        doc.addPage();
-        currentY = 20;
-      }
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "bold");
-      doc.text("Quick Wins", 15, currentY);
-      currentY += 8;
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      insight.analysis.quickWins.forEach((tip) => {
-        doc.text(`• ${tip}`, 15, currentY);
-        currentY += 6;
-      });
-    }
-
     doc.save(
-      `HireSight_Curriculum_Insight_${new Date().toISOString().split("T")[0]}.pdf`,
+      `HireSight_Strategy_${new Date().toISOString().split("T")[0]}.pdf`,
     );
   };
 
-  const formComplete = !!file;
-
   const handleGenerate = async () => {
-    if (!formComplete) return;
+    if (!file) return;
     setLoading(true);
     setError("");
-
     try {
       const { base64, text } = await extractPdfData(file);
-
       if (!text || text.length < 100) {
-        setError(
-          "Could not extract readable text from the PDF. Please ensure the PDF has a text layer (not a scanned image).",
-        );
-        setLoading(false);
-        return;
+        throw new Error("Could not extract readable text layer from PDF.");
       }
-
       const { data } = await api.post("/curriculum/insight", {
         syllabusBase64: base64,
         syllabusText: text,
       });
-
       setInsight(data.insight);
       setCached(data.cached);
     } catch (err) {
       const msg =
-        err.response?.data?.message ||
-        "Something went wrong. Please try again.";
-      const code = err.response?.data?.code;
-      if (code === "NO_CAREER_DNA") {
-        setError(
-          "You need to complete your Career DNA assessment first. Your career goal is used to tailor the analysis.",
-        );
-      } else {
-        setError(msg);
-      }
+        err.response?.data?.message || err.message || "Something went wrong.";
+      setError(
+        err.response?.data?.code === "NO_CAREER_DNA"
+          ? "Please complete your Career DNA identification first to personalize this analysis."
+          : msg,
+      );
     } finally {
       setLoading(false);
     }
@@ -452,386 +439,366 @@ export default function CurriculumInsightPage() {
     setFile(null);
   };
 
-  // ── Sort subjects: Critical → High → Medium → Low ──
-  const sortedSubjects = insight?.analysis?.focusSubjects
-    ? [...insight.analysis.focusSubjects].sort(
-        (a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0),
-      )
-    : [];
-
-  const criticalCount = sortedSubjects.filter(
-    (s) => s.priorityLevel === "Critical",
-  ).length;
-  const highCount = sortedSubjects.filter(
-    (s) => s.priorityLevel === "High",
-  ).length;
-
-  if (fetching) {
+  if (fetching)
     return (
-      <div className="flex flex-col items-center justify-center min-h-100">
-        <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
-        <p className="text-sm text-text-light italic">
-          Loading your curriculum insight...
-        </p>
-      </div>
+      <LoadingState message="Restoring curriculum records..." fullScreen />
     );
-  }
 
   return (
-    <div>
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
-      >
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-text">Curriculum Insight</h1>
-            <p className="text-sm text-text-light">
-              AI-powered subject focus guide based on your career goal
-            </p>
-          </div>
-        </div>
-      </motion.div>
+    <div className="max-w-6xl mx-auto space-y-8 pb-12">
+      <DashboardHeader
+        title="Curriculum Alignment"
+        subtitle="AI-Powered identification of critical subjects based on your industrial domain path."
+        badge="Strategy"
+        icon={BookOpen}
+        actions={
+          insight && (
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={handleReset}
+              >
+                New Analysis
+              </Button>
+              <Button size="sm" icon={FileText} onClick={handleDownloadPDF}>
+                Download Strategy
+              </Button>
+            </div>
+          )
+        }
+      />
 
       <AnimatePresence mode="wait">
         {!insight ? (
-          /* ── FORM ── */
           <motion.div
-            key="form"
-            initial={{ opacity: 0, y: 10 }}
+            key="config"
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
+            className="grid lg:grid-cols-12 gap-10"
           >
-            <div className="grid lg:grid-cols-5 gap-6">
-              {/* Left — form */}
-              <div className="lg:col-span-3 space-y-5">
-                {/* Academic details form removed per request */}
-
-                <div className="bg-surface rounded-xl border border-border p-6">
-                  <h2 className="text-sm font-semibold text-text mb-1">
-                    Upload Syllabus PDF
+            <div className="lg:col-span-7 space-y-8">
+              <Card className="p-8 border-none shadow-xl bg-white relative overflow-hidden">
+                <div
+                  className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <ShieldCheck className="w-40 h-40" />
+                </div>
+                <div className="relative z-10">
+                  <h2 className="text-xl font-bold text-text mb-2 font-heading">
+                    Initialization
                   </h2>
-                  <p className="text-xs text-text-lighter mb-4">
-                    Upload the official syllabus PDF for your current year. The
-                    AI will extract subjects and topics automatically.
+                  <p className="text-sm text-text-muted mb-8 max-w-md">
+                    Upload your university curriculum PDF. Our engine will map
+                    every subject to its industrial practical relevance.
                   </p>
+
                   <UploadZone
                     file={file}
                     onFile={setFile}
                     onClear={() => setFile(null)}
                     disabled={loading}
                   />
+
+                  {error && (
+                    <div className="mt-6 p-4 rounded-xl bg-danger-light border border-danger/10 flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+                      <AlertCircle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
+                      <p className="text-sm font-medium text-danger">{error}</p>
+                    </div>
+                  )}
+
+                  <div className="mt-10">
+                    <Button
+                      onClick={handleGenerate}
+                      disabled={!file}
+                      loading={loading}
+                      className="w-full h-12 shadow-lg shadow-brand/10"
+                      size="lg"
+                      icon={Zap}
+                    >
+                      {loading
+                        ? "Analysing Industrial Relevance..."
+                        : "Generate Strategic Guide"}
+                    </Button>
+                  </div>
                 </div>
+              </Card>
 
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200"
-                  >
-                    <AlertCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
-                    <p className="text-sm text-red-700">{error}</p>
-                  </motion.div>
-                )}
-
-                <Button
-                  onClick={handleGenerate}
-                  disabled={!formComplete}
-                  loading={loading}
-                  className="w-full"
-                  size="lg"
-                  icon={loading ? undefined : Zap}
-                >
-                  {loading
-                    ? "Analysing your syllabus..."
-                    : "Generate Curriculum Insight"}
-                </Button>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Card padding="sm" className="bg-surface-muted/30">
+                  <div className="flex gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center shrink-0">
+                      <Brain className="w-5 h-5 text-brand" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-text uppercase tracking-wider mb-1">
+                        Mapping Engine
+                      </h4>
+                      <p className="text-xs text-text-muted leading-relaxed">
+                        Cross-references subjects with 2,500+ industrial job
+                        role requirements.
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+                <Card padding="sm" className="bg-surface-muted/30">
+                  <div className="flex gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center shrink-0">
+                      <Target className="w-5 h-5 text-brand" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-text uppercase tracking-wider mb-1">
+                        Priority Focus
+                      </h4>
+                      <p className="text-xs text-text-muted leading-relaxed">
+                        Identifies high-impact topics to master for your
+                        specific placement domain.
+                      </p>
+                    </div>
+                  </div>
+                </Card>
               </div>
+            </div>
 
-              {/* Right — info panel */}
-              <div className="lg:col-span-2 space-y-4">
-                {suggestedDomain && (
-                  <div className="bg-accent/5 border border-accent/20 rounded-xl p-5">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Target className="w-4 h-4 text-accent" />
-                      <h3 className="text-sm font-semibold text-text">
-                        AI-Suggested Target
+            <div className="lg:col-span-5 space-y-6">
+              {suggestedDomain && (
+                <Card className="bg-text text-white border-none shadow-xl overflow-hidden group">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-brand blur-[100px] opacity-20 pointer-events-none" />
+                  <div className="relative z-10 p-2">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Target className="w-5 h-5 text-brand-light" />
+                      <h3 className="text-sm font-semibold uppercase tracking-widest text-brand-light">
+                        DNA Context
                       </h3>
                     </div>
-                    <p className="text-xs text-text-light mb-2">
-                      Based on your Career DNA assessment
-                    </p>
-                    <p className="text-base font-bold text-accent">
+                    <p className="text-3xl font-bold font-heading tracking-tight mb-2">
                       {suggestedDomain}
                     </p>
+                    <p className="text-sm text-white/60 mb-8 leading-relaxed">
+                      Analysis is automatically tuned for your identified career
+                      path.
+                    </p>
+                    <Link to="/dashboard/career-dna">
+                      <Button
+                        variant="secondary"
+                        className="bg-white/10 text-white border-white/20 hover:bg-white/20 w-full"
+                        size="sm"
+                        iconRight={ChevronRight}
+                      >
+                        View Career DNA
+                      </Button>
+                    </Link>
                   </div>
-                )}
-                <div className="bg-white rounded-sm border border-slate-200 p-5">
-                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
-                    <Info className="w-4 h-4 text-slate-800" />
-                    <h3 className="text-sm font-bold text-slate-800 uppercase tracking-widest text-[11px]">
-                      How it works
-                    </h3>
-                  </div>
-                  <ol className="space-y-4">
+                </Card>
+              )}
+
+              <Card>
+                <CardHeader border={true} className="pb-4">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Info className="w-4 h-4 text-brand" /> How it Works
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <div className="space-y-6">
                     {[
-                      [
-                        "Upload your syllabus PDF",
-                        "The official PDF from your university / institute.",
-                      ],
-                      [
-                        "AI analyses your curriculum",
-                        "Every subject is mapped to your career goal from Career DNA.",
-                      ],
-                      [
-                        "Get your focus guide",
-                        "Know exactly which subjects and topics to prioritise.",
-                      ],
-                    ].map(([title, desc], i) => (
-                      <li key={i} className="flex gap-3 items-start">
-                        <span className="w-5 h-5 rounded-sm bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 border border-slate-200">
+                      {
+                        t: "Extract",
+                        d: "Neural scanning of syllabus text components.",
+                      },
+                      {
+                        t: "Map",
+                        d: "Alignment with your primary Career DNA domain.",
+                      },
+                      {
+                        t: "Insight",
+                        d: "Priority identification for placement prep.",
+                      },
+                    ].map((step, i) => (
+                      <div key={i} className="flex gap-4">
+                        <span className="w-6 h-6 rounded-lg bg-surface-muted border border-border text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                           {i + 1}
                         </span>
                         <div>
-                          <p className="text-[13px] font-bold text-slate-800 leading-tight">
-                            {title}
+                          <p className="text-sm font-semibold text-text">
+                            {step.t}
                           </p>
-                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                            {desc}
+                          <p className="text-xs text-text-muted mt-0.5">
+                            {step.d}
                           </p>
                         </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                <div className="bg-slate-50 border border-slate-200 rounded-sm p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Target className="w-4 h-4 text-slate-600" />
-                    <p className="text-xs font-bold text-slate-700 uppercase tracking-widest">
-                      Career-aligned analysis
-                    </p>
-                  </div>
-                  <p className="text-xs text-slate-600 leading-relaxed font-medium mt-2">
-                    The analysis uses the career domain from your Career DNA
-                    report to give you a personalised, targeted guide — not
-                    generic study tips.
-                  </p>
-                  <Link
-                    to="/career-dna/report"
-                    className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 hover:text-primary-800 uppercase tracking-wide"
-                  >
-                    View Career DNA <ArrowLeft className="w-3 h-3 rotate-180" />
-                  </Link>
-                </div>
-
-                <div className="bg-red-50/50 border border-red-100 rounded-sm p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <AlertCircle className="w-4 h-4 text-red-600" />
-                    <p className="text-xs font-bold text-red-700 uppercase tracking-widest">
-                      PDF requirement
-                    </p>
-                  </div>
-                  <p className="text-xs text-red-600/90 leading-relaxed font-medium">
-                    The PDF must have a text layer. Scanned image-only PDFs
-                    cannot be processed.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        ) : (
-          /* ── RESULTS ── */
-          <motion.div
-            key="results"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            {/* Top bar */}
-            <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-base font-semibold text-text">
-                    Syllabus Analysis Result
-                  </h2>
-                  {cached && (
-                    <Badge variant="neutral">
-                      <CheckCircle className="w-3 h-3" /> Cached result
-                    </Badge>
-                  )}
-                </div>
-                <p className="text-sm text-text-light mt-0.5">
-                  Target:{" "}
-                  <span className="font-medium text-text">
-                    {insight.targetCareer}
-                  </span>
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={FileText}
-                  onClick={handleDownloadPDF}
-                >
-                  Download PDF Report
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  icon={RefreshCw}
-                  onClick={handleReset}
-                >
-                  Analyze Another PDF
-                </Button>
-              </div>
-            </div>
-
-            {/* Stats row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-              {[
-                {
-                  label: "Subjects Analysed",
-                  value: sortedSubjects.length,
-                  color: "text-slate-800",
-                },
-                {
-                  label: "Critical Subjects",
-                  value: criticalCount,
-                  color: "text-red-600",
-                },
-                {
-                  label: "High Priority",
-                  value: highCount,
-                  color: "text-amber-600",
-                },
-                {
-                  label: "Quick Wins",
-                  value: insight.analysis?.quickWins?.length ?? 0,
-                  color: "text-blue-600",
-                },
-              ].map((stat, i) => (
-                <div
-                  key={i}
-                  className="bg-white rounded-sm border border-gray-200 p-4"
-                >
-                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">
-                    {stat.label}
-                  </p>
-                  <p className={`text-2xl font-bold font-mono ${stat.color}`}>
-                    {stat.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid lg:grid-cols-3 gap-6">
-              {/* Subject list */}
-              <div className="lg:col-span-2 space-y-3">
-                <div className="flex items-center gap-2 mb-1">
-                  <BarChart2 className="w-4 h-4 text-text-lighter" />
-                  <h3 className="text-sm font-semibold text-text">
-                    Subject Breakdown
-                  </h3>
-                  <span className="text-xs text-text-lighter ml-auto">
-                    Sorted by relevance
-                  </span>
-                </div>
-
-                {/* Summary card */}
-                {insight.analysis?.summary && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.1 }}
-                    className="bg-primary-50 border border-primary-200 rounded-xl p-4"
-                  >
-                    <p className="text-sm text-primary-700 leading-relaxed">
-                      {insight.analysis.summary}
-                    </p>
-                  </motion.div>
-                )}
-
-                {sortedSubjects.length > 0 ? (
-                  sortedSubjects.map((subject, i) => (
-                    <SubjectCard key={i} subject={subject} index={i} />
-                  ))
-                ) : (
-                  <div className="bg-surface rounded-xl border border-border p-8 text-center">
-                    <BookOpen className="w-8 h-8 text-text-lighter mx-auto mb-3" />
-                    <p className="text-sm text-text-light">
-                      No subject breakdown available. The AI may not have found
-                      structured subject data in the PDF.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Sidebar — advice + quick wins */}
-              <div className="space-y-4">
-                {/* General advice */}
-                {insight.analysis?.generalAdvice && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-sm p-5">
-                    <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-3 pb-2 border-b border-slate-200">
-                      Strategic Advice
-                    </h4>
-                    <p className="text-[13px] text-slate-600 leading-relaxed font-medium">
-                      {insight.analysis.generalAdvice}
-                    </p>
-                  </div>
-                )}
-
-                {/* Quick wins */}
-                {insight.analysis?.quickWins?.length > 0 && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-sm p-5">
-                    <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-3 pb-2 border-b border-slate-200">
-                      Quick Wins
-                    </h4>
-                    <ul className="space-y-3">
-                      {insight.analysis.quickWins.map((tip, i) => (
-                        <li key={i} className="flex gap-3 items-start">
-                          <CheckCircle className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
-                          <p className="text-[13px] text-slate-600 leading-normal font-medium">
-                            {tip}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Priority legend */}
-                <div className="bg-white rounded-sm border border-gray-200 p-5">
-                  <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">
-                    Legend
-                  </h4>
-                  <div className="space-y-3 bg-gray-50 border border-gray-100 rounded-sm p-3">
-                    {Object.entries(PRIORITY).map(([key, val]) => (
-                      <div key={key} className="flex items-center gap-3">
-                        <div
-                          className={`w-3 h-3 rounded-sm border ${val.bar.split(" ")[0]}`}
-                        />
-                        <span className="text-xs font-semibold text-slate-700">
-                          {key}
-                        </span>
-                        <span className="text-[10px] font-mono text-slate-500 ml-auto bg-white border border-gray-200 px-1.5 py-0.5 rounded-sm">
-                          {key === "Critical"
-                            ? "8–10"
-                            : key === "High"
-                              ? "6–7"
-                              : key === "Medium"
-                                ? "4–5"
-                                : "1–3"}{" "}
-                          / 10
-                        </span>
                       </div>
                     ))}
                   </div>
+                </CardContent>
+              </Card>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="results"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-8"
+          >
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <StatCard
+                label="Subjects Analysed"
+                value={sortedSubjects.length}
+                icon={FileText}
+              />
+              <StatCard
+                label="Critical Depth"
+                value={
+                  sortedSubjects.filter((s) => s.priorityLevel === "Critical")
+                    .length
+                }
+                icon={AlertCircle}
+                active={sortedSubjects.some(
+                  (s) => s.priorityLevel === "Critical",
+                )}
+              />
+              <StatCard
+                label="High Intensity"
+                value={
+                  sortedSubjects.filter((s) => s.priorityLevel === "High")
+                    .length
+                }
+                icon={TrendingUp}
+              />
+              <StatCard
+                label="Strategic Wins"
+                value={insight.analysis?.quickWins?.length ?? 0}
+                icon={Zap}
+              />
+            </div>
+
+            <div className="grid lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-8 space-y-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base font-semibold text-text font-heading flex items-center gap-2">
+                    <BarChart2 className="w-5 h-5 text-brand" /> Industrial
+                    Breakdown
+                  </h3>
+                  {cached && (
+                    <Badge
+                      variant="neutral"
+                      size="sm"
+                      className="bg-surface-muted"
+                    >
+                      <CheckCircle2 className="w-3 h-3 mr-1.5" /> Synchronized
+                    </Badge>
+                  )}
+                </div>
+
+                {insight.analysis?.summary && (
+                  <Card className="bg-brand text-white border-none shadow-premium relative overflow-hidden group mb-8">
+                    <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                      <Brain className="w-20 h-20" />
+                    </div>
+                    <CardContent className="p-6 relative z-10 flex gap-4">
+                      <Sparkles className="w-6 h-6 text-brand-light shrink-0" />
+                      <p className="text-sm font-medium leading-relaxed">
+                        {insight.analysis.summary}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+
+                <div className="space-y-4">
+                  {sortedSubjects.length > 0 ? (
+                    sortedSubjects.map((subject, i) => (
+                      <SubjectItem key={i} subject={subject} />
+                    ))
+                  ) : (
+                    <Card className="p-12 text-center border-dashed border-2">
+                      <BookOpen className="w-10 h-10 text-text-dim mx-auto mb-4" />
+                      <p className="text-sm text-text-muted">
+                        No structured subject breakdown could be extracted.
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-6"
+                        onClick={handleReset}
+                      >
+                        Try Another File
+                      </Button>
+                    </Card>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-4 space-y-6">
+                {insight.analysis?.generalAdvice && (
+                  <Card className="border-border">
+                    <CardHeader
+                      border={true}
+                      className="pb-4 bg-surface-muted/30 rounded-t-xl"
+                    >
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-brand" /> Strategic
+                        Context
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-6">
+                      <p className="text-sm text-text-muted leading-relaxed font-medium">
+                        {insight.analysis.generalAdvice}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {insight.analysis?.quickWins?.length > 0 && (
+                  <Card>
+                    <CardHeader
+                      border={true}
+                      className="pb-4 bg-surface-muted/30 rounded-t-xl"
+                    >
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-success" /> High
+                        Yield Activity
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-6">
+                      <ul className="space-y-4">
+                        {insight.analysis.quickWins.map((tip, i) => (
+                          <li key={i} className="flex gap-3">
+                            <span className="w-1.5 h-1.5 rounded-full bg-success mt-1.5 shrink-0" />
+                            <p className="text-sm text-text-muted leading-snug">
+                              {tip}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                )}
+
+                <div className="bg-brand-subtle/20 border border-brand-subtle rounded-2xl p-6 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <FileText className="w-20 h-20" />
+                  </div>
+                  <h4 className="text-sm font-bold text-brand uppercase tracking-widest mb-3">
+                    Target Profile
+                  </h4>
+                  <p className="text-xl font-bold text-text truncate mb-1">
+                    {insight.targetCareer}
+                  </p>
+                  <p className="text-xs text-text-muted mb-6">
+                    Alignment confirmed via industrial mapping.
+                  </p>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                    onClick={handleDownloadPDF}
+                    icon={FileText}
+                  >
+                    Export Strategy PDF
+                  </Button>
                 </div>
               </div>
             </div>

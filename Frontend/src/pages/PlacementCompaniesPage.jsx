@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
-// eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Building2,
   Search,
@@ -9,6 +8,7 @@ import {
   Globe,
   Clock,
   Sparkles,
+  Zap,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import DomainSelector from "../components/placement/DomainSelector";
@@ -16,26 +16,29 @@ import CompanyCard from "../components/placement/CompanyCard";
 import CompanyFilters from "../components/placement/CompanyFilters";
 import CompanyListHeader from "../components/placement/CompanyListHeader";
 import Button from "../components/ui/Button";
+import Card, { CardContent } from "../components/ui/Card";
 
-function SkeletonCard() {
-  return <div className="h-[72px] skeleton rounded-[var(--radius-xl)]" />;
+function SkeletonCompany() {
+  return <div className="h-20 skeleton rounded-xl w-full" />;
 }
 
-function EmptyState({ hasFilters, onClear }) {
+function EmptyResults({ hasFilters, onClear }) {
   return (
-    <div className="flex flex-col items-center justify-center py-14 text-center">
-      <div className="w-12 h-12 rounded-[var(--radius-xl)] bg-surface-raised border border-border flex items-center justify-center mb-4">
-        <Building2 className="w-5 h-5 text-text-lighter" />
+    <div className="flex flex-col items-center justify-center py-20 text-center bg-surface-muted/30 border-2 border-dashed border-border rounded-2xl">
+      <div className="w-16 h-16 rounded-2xl bg-white border border-border flex items-center justify-center mb-6 shadow-sm">
+        <Building2 className="w-8 h-8 text-text-dim opacity-20" />
       </div>
-      <p className="text-sm font-semibold text-text mb-1">No companies found</p>
-      <p className="text-xs text-text-lighter mb-4 max-w-xs">
+      <h3 className="text-lg font-bold text-text mb-2 font-heading">
+        No industrial matches found
+      </h3>
+      <p className="text-sm text-text-muted mb-8 max-w-xs mx-auto leading-relaxed">
         {hasFilters
-          ? "Try loosening your filters."
-          : "No results returned for this search."}
+          ? "We couldn't find any companies matching your current filter criteria."
+          : "Initial search returned no results for this domain. Try refreshing the intelligence feed."}
       </p>
       {hasFilters && (
         <Button variant="outline" size="sm" onClick={onClear}>
-          Clear Filters
+          Clear All Filters
         </Button>
       )}
     </div>
@@ -44,7 +47,6 @@ function EmptyState({ hasFilters, onClear }) {
 
 export default function PlacementCompaniesPage() {
   const { api } = useAuth();
-
   const [selectedDomain, setSelectedDomain] = useState("");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -68,7 +70,7 @@ export default function PlacementCompaniesPage() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Failed to fetch company data. Please try again.",
+          "Failed to synchronize company intelligence. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -79,11 +81,12 @@ export default function PlacementCompaniesPage() {
     if (!data?.companies) return [];
     const q = search.toLowerCase();
     return data.companies.filter((c) => {
-      const matchSearch = !q
-        || c.name.toLowerCase().includes(q)
-        || c.roles?.some((r) => r.toLowerCase().includes(q))
-        || c.type?.toLowerCase().includes(q)
-        || c.notes?.toLowerCase().includes(q);
+      const matchSearch =
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.roles?.some((r) => r.toLowerCase().includes(q)) ||
+        c.type?.toLowerCase().includes(q) ||
+        c.notes?.toLowerCase().includes(q);
       const matchType = typeFilter === "All" || c.type === typeFilter;
       return matchSearch && matchType;
     });
@@ -102,8 +105,13 @@ export default function PlacementCompaniesPage() {
             </div>
             <span className="label-caps text-accent">Company Finder</span>
           </div>
-          <h1 className="text-2xl font-bold font-display text-text tracking-tight">Placement Companies</h1>
-          <p className="text-sm text-text-lighter mt-1">Live LinkedIn job listings with salary data, filtered by domain and location (India) via RapidAPI.</p>
+          <h1 className="text-2xl font-bold font-display text-text tracking-tight">
+            Placement Companies
+          </h1>
+          <p className="text-sm text-text-lighter mt-1">
+            Live LinkedIn job listings with salary data, filtered by domain and
+            location (India) via RapidAPI.
+          </p>
         </div>
 
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-surface text-xs text-text-lighter shadow-[var(--shadow-xs)]">
@@ -135,7 +143,7 @@ export default function PlacementCompaniesPage() {
             loading={loading}
             icon={loading ? undefined : Search}
           >
-            {loading ? "Searching live data..." : "Search Companies"}
+            {loading ? "Searching..." : "Search Companies"}
           </Button>
 
           {data && !loading && (
@@ -161,71 +169,72 @@ export default function PlacementCompaniesPage() {
         </div>
       </div>
 
-      {/* Error */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {error && (
           <motion.div
-            initial={{ opacity: 0, y: -4 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex items-start gap-3 p-4 rounded-[var(--radius-lg)] bg-error-subtle border border-red-200"
+            className="flex items-start gap-4 p-5 rounded-2xl bg-danger-light border border-danger/10"
           >
-            <AlertCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
-            <p className="text-sm text-red-700">{error}</p>
+            <AlertCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-bold text-danger">
+                Intelligence Failure
+              </p>
+              <p className="text-xs text-danger/80 mt-1 font-medium">{error}</p>
+            </div>
           </motion.div>
         )}
-      </AnimatePresence>
 
-      {/* Loading */}
-      <AnimatePresence>
         {loading && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="space-y-4"
+            className="space-y-6"
           >
-            <div className="flex items-center gap-2.5 px-4 py-3 bg-accent-lighter border border-accent/20 rounded-[var(--radius-lg)]">
-              <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-              <p className="text-sm text-accent font-medium">
-                Searching live web for{" "}
-                <span className="font-bold">{selectedDomain}</span> companies...
+            <div className="flex items-center gap-4 px-6 py-4 bg-brand/5 border border-brand/10 rounded-2xl animate-pulse">
+              <div className="w-2 h-2 rounded-full bg-brand" />
+              <p className="text-sm font-bold text-brand tracking-tight">
+                Mapping corporate landscape for{" "}
+                <span className="uppercase">{selectedDomain}</span>...
               </p>
             </div>
-            <div className="space-y-2.5">
-              {[...Array(8)].map((_, i) => (
-                <SkeletonCard key={i} />
+            <div className="grid grid-cols-1 gap-4">
+              {[...Array(6)].map((_, i) => (
+                <SkeletonCompany key={i} />
               ))}
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
 
-      {/* Results */}
-      <AnimatePresence>
         {data && !loading && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="space-y-5"
+            className="space-y-8"
           >
-            {/* Market insight banner */}
             {data.marketInsight && (
-              <div className="flex items-start gap-3 px-5 py-4 bg-accent-lighter border border-accent/15 rounded-[var(--radius-xl)]">
-                <Sparkles className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                <div>
-                  <p className="label-caps text-accent mb-1">
-                    Market Insight — {selectedDomain}
-                  </p>
-                  <p className="text-sm text-text-light leading-relaxed">
+              <Card className="bg-text text-white border-none shadow-xl relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none">
+                  <Sparkles className="w-40 h-40" />
+                </div>
+                <CardContent className="p-8 relative z-10">
+                  <div className="flex items-center gap-3 mb-4">
+                    <Zap className="w-5 h-5 text-white" />
+                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/50">
+                      Market Intelligence Summary
+                    </h4>
+                  </div>
+                  <p className="text-base text-white/90 leading-relaxed font-medium">
                     {data.marketInsight}
                   </p>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             )}
 
-            {/* Stats + download */}
             <CompanyListHeader
               domain={selectedDomain}
               data={data}
@@ -236,35 +245,34 @@ export default function PlacementCompaniesPage() {
               }
             />
 
-            {/* Filters */}
-            <div className="bg-surface border border-border rounded-[var(--radius-xl)] p-5 shadow-[var(--shadow-xs)]">
+            <div className="bg-white border border-border rounded-2xl p-6 shadow-sm overflow-hidden">
               <CompanyFilters
-                search={search} onSearch={setSearch}
-                type={typeFilter} onType={setTypeFilter}
+                search={search}
+                onSearch={setSearch}
+                type={typeFilter}
+                onType={setTypeFilter}
                 total={data.companies?.length || 0}
                 filtered={filteredCompanies.length}
               />
             </div>
 
-            {/* List */}
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 gap-4">
               {filteredCompanies.length > 0 ? (
                 filteredCompanies.map((company, i) => (
                   <motion.div
                     key={`${company.name}-${i}`}
-                    initial={{ opacity: 0, y: 5 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.02, duration: 0.18 }}
+                    transition={{ delay: i * 0.03 }}
                   >
                     <CompanyCard company={company} index={i} />
                   </motion.div>
                 ))
               ) : (
-                <EmptyState
+                <EmptyResults
                   hasFilters={hasFilters}
                   onClear={() => {
                     setSearch("");
-                    setTierFilter("All");
                     setTypeFilter("All");
                   }}
                 />
@@ -274,22 +282,21 @@ export default function PlacementCompaniesPage() {
         )}
       </AnimatePresence>
 
-      {/* Initial empty state */}
       {!data && !loading && !error && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="flex flex-col items-center justify-center py-20 text-center"
         >
-          <div className="w-16 h-16 rounded-[var(--radius-2xl)] bg-surface border border-border flex items-center justify-center mb-5 shadow-[var(--shadow-sm)]">
-            <Search className="w-6 h-6 text-text-lighter" />
+          <div className="w-20 h-20 rounded-3xl bg-surface-muted border border-border flex items-center justify-center mb-8 shadow-sm">
+            <Search className="w-8 h-8 text-text-dim opacity-20" />
           </div>
-          <p className="text-sm font-semibold text-text mb-1.5">
-            Select a domain to begin
-          </p>
-          <p className="text-xs text-text-lighter max-w-xs leading-relaxed">
-            Choose a career domain above and click Search. Live data is fetched
-            via AI-powered web search — no stale lists.
+          <h3 className="text-xl font-bold text-text mb-2 font-heading">
+            Start Industrial Exploration
+          </h3>
+          <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
+            Select a career domain above and initialize the identifying engine
+            to discover hiring partners.
           </p>
         </motion.div>
       )}

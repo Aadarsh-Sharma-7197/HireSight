@@ -43,7 +43,7 @@ export default function ShareableLink({ token }) {
           className={`flex items-center gap-1.5 h-10 px-4 rounded-[var(--radius-lg)] text-xs font-semibold shrink-0 transition-all duration-200 cursor-pointer ${
             copied
               ? "bg-success text-white shadow-[0_2px_8px_rgba(16,185,129,0.3)]"
-              : "bg-accent text-white hover:bg-accent-hover shadow-[0_2px_8px_rgba(13,147,115,0.3)]"
+              : "bg-accent text-grey hover:bg-accent-hover shadow-[0_2px_8px_rgba(13,147,115,0.3)]"
           }`}
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}

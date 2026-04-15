@@ -1,76 +1,58 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { Users, GraduationCap, Building, TrendingUp } from 'lucide-react';
+import Button from '../ui/Button';
 
-const avatars = [
-  { src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face', position: 'left-0 top-0' },
-  { src: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face', position: 'right-0 top-8' },
-  { src: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face', position: 'left-1/4 bottom-0' },
-  { src: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face', position: 'right-1/4 bottom-4' },
+const stats = [
+  { value: '5,000+', label: 'Students Assessed', icon: GraduationCap },
+  { value: '150+', label: 'Companies Connected', icon: Building },
+  { value: '40%', label: 'Higher Placement Rate', icon: TrendingUp },
+  { value: '50+', label: 'Partner Colleges', icon: Users },
 ];
 
 export default function ConnectSection() {
   return (
-    <section className="py-16 lg:py-20 bg-white">
-      <div className="max-w-[80rem] mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-20 lg:py-28 bg-surface-muted">
+      <div className="section-container">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto"
+          transition={{ duration: 0.5 }}
+          className="text-center mb-12"
         >
-          {/* Floating avatars around text */}
-          <div className="relative inline-block">
-            {/* Left avatar */}
-            <motion.img
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              src={avatars[0].src}
-              alt=""
-              className="absolute -left-16 top-0 w-10 h-10 rounded-full object-cover border-2 border-white shadow-md"
-            />
-            
-            <h2 className="font-[family-name:var(--font-display)] font-bold text-gray-900 text-2xl lg:text-3xl leading-tight">
-              Because we know how important is<br />
-              to <span className="text-[#0d9373]">Coonect</span> with people you care
-            </h2>
-            
-            {/* Right avatar */}
-            <motion.img
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-              src={avatars[1].src}
-              alt=""
-              className="absolute -right-12 top-0 w-10 h-10 rounded-full object-cover border-2 border-white shadow-md"
-            />
-          </div>
-
-          {/* Bottom avatars */}
-          <div className="flex justify-center items-center gap-4 mt-8">
-            <motion.img
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 }}
-              src={avatars[2].src}
-              alt=""
-              className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-md"
-            />
-            <span className="text-sm text-gray-400">Of course! let&apos;s do it</span>
-            <motion.img
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.5 }}
-              src={avatars[3].src}
-              alt=""
-              className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-md"
-            />
-          </div>
+          <h2 className="font-heading font-bold text-text text-2xl lg:text-3xl leading-tight mb-4">
+            Connecting Students, Colleges &<br />Companies
+          </h2>
+          <p className="text-text-muted max-w-lg mx-auto leading-relaxed">
+            HireSight bridges the gap between talent and opportunity with verified skills, intelligent matching, and data-driven placement insights.
+          </p>
         </motion.div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {stats.map((stat, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1, duration: 0.4 }}
+              className="bg-surface rounded-xl border border-border p-6 text-center shadow-sm hover:shadow-md transition-shadow duration-200"
+            >
+              <div className="w-11 h-11 rounded-xl bg-brand-subtle text-brand flex items-center justify-center mx-auto mb-4">
+                <stat.icon className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <p className="text-2xl font-bold text-text font-heading font-tabular mb-1">{stat.value}</p>
+              <p className="text-sm text-text-muted">{stat.label}</p>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="text-center mt-12">
+          <Link to="/register">
+            <Button size="lg">Join HireSight Today</Button>
+          </Link>
+        </div>
       </div>
     </section>
   );

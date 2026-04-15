@@ -28,7 +28,7 @@ export default function PitchReportHeader({ generating, onGenerate, hasReport })
           onClick={onGenerate}
           disabled={generating}
           id="generate-pitch-report-btn"
-          className="group flex items-center gap-2.5 px-6 py-3 bg-feat-purple text-white rounded-[var(--radius-xl)] text-sm font-semibold shrink-0 shadow-[0_4px_14px_rgba(139,92,246,0.35)] hover:bg-feat-purple/90 hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)] active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+          className="group flex items-center gap-2.5 px-6 py-3 bg-feat-purple text-grey rounded-[var(--radius-xl)] text-sm font-semibold shrink-0 shadow-[0_4px_14px_rgba(139,92,246,0.35)] hover:bg-feat-purple/90 hover:shadow-[0_6px_20px_rgba(139,92,246,0.4)] active:scale-[0.98] transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
           <Sparkles className={`w-4 h-4 ${generating ? "animate-pulse" : "group-hover:rotate-12 transition-transform duration-200"}`} />
           {generating ? "Generating..." : hasReport ? "Regenerate" : "Generate Report"}

@@ -6,6 +6,23 @@ import {
 } from "../models/skillVerification.model.js";
 import { User } from "../models/user.model.js";
 
+// Score threshold for automatic badge assignment
+const BADGE_SCORE_THRESHOLD = 75;
+
+// Mapping of domain names to badge names
+const DOMAIN_TO_BADGE_MAP = {
+  "Full-Stack Development": "Full-Stack Developer",
+  "Frontend Development": "Frontend Developer",
+  "Backend Development": "Backend Developer",
+  "Data Science & Analytics": "Data Scientist",
+  "Machine Learning / AI": "ML/AI Engineer",
+  "DevOps & Cloud Engineering": "DevOps Engineer",
+  "Mobile App Development": "Mobile Developer",
+  "UI/UX Design": "UI/UX Designer",
+  Cybersecurity: "Cybersecurity Analyst",
+  "Product Management": "Product Manager",
+};
+
 // Create a new skill verification request
 export async function createVerificationRequest(studentId, requestData) {
   try {
@@ -55,7 +72,13 @@ export async function createVerificationRequest(studentId, requestData) {
 
     return request;
   } catch (error) {
-    console.error("Create Verification Request Error:", error);
+    if (error.message.includes("already have an active verification request")) {
+      console.warn(
+        `Industrial Alert: ${error.message} (StudentID: ${studentId})`,
+      );
+    } else {
+      console.error("Create Verification Request System Error:", error);
+    }
     throw error;
   }
 }
@@ -134,18 +157,29 @@ export async function acceptRequest(requestId, interviewerId) {
       throw new Error("Request is no longer available");
     }
 
+    const roomId = `room-${requestId}-${Math.random().toString(36).substring(7)}`;
+
     request.interviewerId = interviewerId;
     request.status = "accepted";
+    request.roomId = roomId;
     request.requestHistory.push({
       action: "request_accepted",
       performedBy: interviewerId,
-      details: "Interviewer accepted the request",
+      timestamp: new Date(),
+      details: `Request accepted and secure room generated: ${roomId}`,
     });
 
     await request.save();
     return request;
   } catch (error) {
-    console.error("Accept Request Error:", error);
+    if (
+      error.message === "Request is no longer available" ||
+      error.message === "Request not found"
+    ) {
+      console.warn(`Industrial Alert: ${error.message} (ID: ${requestId})`);
+    } else {
+      console.error("Accept Request System Error:", error);
+    }
     throw error;
   }
 }
@@ -194,8 +228,10 @@ export async function scheduleInterview(
     request.status = "scheduled";
     request.scheduledDate = scheduleData.date;
     request.scheduledTime = scheduleData.time;
-    request.meetingLink = scheduleData.meetingLink || null;
-    request.roomId = scheduleData.roomId || null;
+    request.meetingLink = scheduleData.meetingLink || request.meetingLink;
+    if (scheduleData.roomId) {
+      request.roomId = scheduleData.roomId;
+    }
     request.requestHistory.push({
       action: "interview_scheduled",
       performedBy: interviewerId,
@@ -223,14 +259,16 @@ export async function startInterview(requestId, interviewerId) {
       throw new Error("Unauthorized");
     }
 
-    request.status = "in-progress";
-    request.requestHistory.push({
-      action: "interview_started",
-      performedBy: interviewerId,
-      details: "Interview session started",
-    });
+    if (request.status === "scheduled" || request.status === "accepted") {
+      request.status = "in-progress";
+      request.requestHistory.push({
+        action: "interview_started",
+        performedBy: interviewerId,
+        details: "Interview session joined and moved to in-progress",
+      });
+      await request.save();
+    }
 
-    await request.save();
     return request;
   } catch (error) {
     console.error("Start Interview Error:", error);
@@ -251,37 +289,69 @@ export async function completeInterview(requestId, interviewerId, resultData) {
       throw new Error("Unauthorized");
     }
 
+    // Determine pass/fail status based on score if provided
+    const score = resultData.score;
+    const passed =
+      resultData.passed !== undefined
+        ? resultData.passed
+        : score !== null &&
+          score !== undefined &&
+          score >= BADGE_SCORE_THRESHOLD;
+
     request.status = "completed";
     request.result = {
-      passed: resultData.passed,
-      badges: resultData.badges || [],
+      passed,
+      badges: [],
       feedback: resultData.feedback || "",
       strengths: resultData.strengths || [],
       areasToImprove: resultData.areasToImprove || [],
-      score: resultData.score || null,
+      metrics: resultData.metrics || {
+        technical: 0,
+        communication: 0,
+        problemSolving: 0,
+        readiness: 0,
+      },
+      score: score || null,
       completedAt: new Date(),
     };
     request.requestHistory.push({
       action: "interview_completed",
       performedBy: interviewerId,
-      details: `Interview completed. Result: ${resultData.passed ? "Passed" : "Failed"}`,
+      details: `Interview completed. Result: ${passed ? "Passed" : "Failed"}. Score: ${score || "N/A"}`,
     });
 
     await request.save();
 
-    // If passed, assign badges to student
+    // Automatic badge assignment: Assign domain-specific badge if score >= 75
     if (
-      resultData.passed &&
-      resultData.badges &&
-      resultData.badges.length > 0
+      passed &&
+      score !== null &&
+      score !== undefined &&
+      score >= BADGE_SCORE_THRESHOLD
     ) {
-      for (const badge of resultData.badges) {
+      const badgeName = DOMAIN_TO_BADGE_MAP[request.domain];
+
+      if (badgeName) {
+        // Determine level based on score
+        let level = "intermediate";
+        if (score >= 95) level = "expert";
+        else if (score >= 85) level = "advanced";
+        else if (score >= 75) level = "intermediate";
+
         await assignBadgeToStudent(
           request.studentId,
-          badge.name,
-          badge.level,
+          badgeName,
+          level,
           interviewerId,
           requestId,
+        );
+
+        // Update the result with the assigned badge
+        request.result.badges = [{ name: badgeName, level }];
+        await request.save();
+
+        console.log(
+          `Badge "${badgeName}" (${level}) auto-assigned to student for domain "${request.domain}" with score ${score}`,
         );
       }
     }
@@ -377,7 +447,22 @@ export async function getAvailableBadges() {
 // Get request statistics for interviewer dashboard
 export async function getInterviewerStats(interviewerId) {
   try {
-    const stats = await SkillVerificationRequest.aggregate([
+    const total = await SkillVerificationRequest.countDocuments({
+      interviewerId,
+    });
+    const active = await SkillVerificationRequest.countDocuments({
+      interviewerId,
+      status: { $in: ["accepted", "scheduled", "in-progress"] },
+    });
+    const completed = await SkillVerificationRequest.countDocuments({
+      interviewerId,
+      status: "completed",
+    });
+    const badgesAssigned = await StudentBadge.countDocuments({
+      issuedBy: interviewerId,
+    });
+
+    const statusStats = await SkillVerificationRequest.aggregate([
       { $match: { interviewerId: new mongoose.Types.ObjectId(interviewerId) } },
       {
         $group: {
@@ -387,27 +472,15 @@ export async function getInterviewerStats(interviewerId) {
       },
     ]);
 
-    const completedInterviews = await SkillVerificationRequest.countDocuments({
-      interviewerId,
-      status: "completed",
-      "result.passed": true,
-    });
-
-    const totalCompleted = await SkillVerificationRequest.countDocuments({
-      interviewerId,
-      status: "completed",
-    });
-
     return {
-      byStatus: stats.reduce((acc, curr) => {
+      total,
+      active,
+      completed,
+      badgesAssigned,
+      byStatus: statusStats.reduce((acc, curr) => {
         acc[curr._id] = curr.count;
         return acc;
       }, {}),
-      totalCompleted,
-      successRate:
-        totalCompleted > 0
-          ? Math.round((completedInterviews / totalCompleted) * 100)
-          : 0,
     };
   } catch (error) {
     console.error("Get Interviewer Stats Error:", error);
