@@ -52,12 +52,18 @@ function GapCard({ item, index }) {
   );
 }
 
-export default function GapFindings({ gaps, summary }) {
+export default function GapFindings({ gaps, summary, marketComparison }) {
   if (!gaps?.length) return null;
 
   return (
     <div className="space-y-4">
       {summary && <SummaryBanner summary={summary} />}
+      {marketComparison && (
+        <div className="bg-surface border border-border rounded-[var(--radius-xl)] p-5 shadow-[var(--shadow-sm)]">
+          <p className="label-caps text-text-lighter mb-2">Market Comparison</p>
+          <p className="text-sm text-text leading-relaxed">{marketComparison}</p>
+        </div>
+      )}
 
       <div className="flex items-center justify-between">
         <p className="label-caps text-text-lighter">Identified Gaps & Recommendations</p>

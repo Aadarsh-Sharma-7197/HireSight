@@ -58,7 +58,6 @@ export default function PlacementCompaniesPage() {
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
-  const [tierFilter, setTierFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
 
   const handleSearch = async () => {
@@ -67,7 +66,6 @@ export default function PlacementCompaniesPage() {
     setError("");
     setData(null);
     setSearch("");
-    setTierFilter("All");
     setTypeFilter("All");
     try {
       const { data: result } = await api.get("/placement/companies", {
@@ -88,32 +86,59 @@ export default function PlacementCompaniesPage() {
     if (!data?.companies) return [];
     const q = search.toLowerCase();
     return data.companies.filter((c) => {
-      const matchSearch =
-        !q ||
-        c.name.toLowerCase().includes(q) ||
-        c.roles?.some((r) => r.toLowerCase().includes(q)) ||
-        c.type?.toLowerCase().includes(q) ||
-        c.notes?.toLowerCase().includes(q);
-      const matchTier = tierFilter === "All" || c.tier === tierFilter;
+      const matchSearch = !q
+        || c.name.toLowerCase().includes(q)
+        || c.roles?.some((r) => r.toLowerCase().includes(q))
+        || c.type?.toLowerCase().includes(q)
+        || c.notes?.toLowerCase().includes(q);
       const matchType = typeFilter === "All" || c.type === typeFilter;
-      return matchSearch && matchTier && matchType;
+      return matchSearch && matchType;
     });
-  }, [data, search, tierFilter, typeFilter]);
+  }, [data, search, typeFilter]);
 
-  const hasFilters = !!(search || tierFilter !== "All" || typeFilter !== "All");
+  const hasFilters = !!(search || typeFilter !== "All");
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 pb-16">
-      <DashboardHeader
-        title="Company Intelligence"
-        subtitle="Real-time identification of hiring partners per industrial domain, curated via AI search."
-        badge="Discovery"
-        icon={Building2}
-        actions={data && !loading && (
-          <Button 
-            variant="secondary" 
-            size="sm" 
-            icon={RefreshCw} 
+    <div className="space-y-8 animate-[fade-in_0.5s_ease-out]">
+      {/* Page header */}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <div className="w-7 h-7 rounded-[var(--radius-md)] bg-accent-subtle flex items-center justify-center">
+              <Building2 className="w-3.5 h-3.5 text-accent" />
+            </div>
+            <span className="label-caps text-accent">Company Finder</span>
+          </div>
+          <h1 className="text-2xl font-bold font-display text-text tracking-tight">Placement Companies</h1>
+          <p className="text-sm text-text-lighter mt-1">Live LinkedIn job listings with salary data, filtered by domain and location (India) via RapidAPI.</p>
+        </div>
+
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-surface text-xs text-text-lighter shadow-[var(--shadow-xs)]">
+          <Globe className="w-3.5 h-3.5 text-accent" />
+          RapidAPI · Jobs API · LinkedIn / Bing Jobs
+        </div>
+      </div>
+
+      {/* Domain selector */}
+      <div className="bg-surface border border-border rounded-[var(--radius-2xl)] p-6 shadow-[var(--shadow-sm)]">
+        <div className="flex items-center gap-2 mb-5">
+          <Sparkles className="w-4 h-4 text-accent" />
+          <p className="text-sm font-semibold text-text font-display">
+            Select a Career Domain
+          </p>
+          <span className="text-xs text-text-lighter">— then hit Search</span>
+        </div>
+
+        <DomainSelector
+          selected={selectedDomain}
+          onSelect={setSelectedDomain}
+          disabled={loading}
+        />
+
+        <div className="mt-6 pt-5 border-t border-border flex items-center gap-4 flex-wrap">
+          <Button
+            onClick={handleSearch}
+            disabled={!selectedDomain}
             loading={loading}
             onClick={handleSearch}
           >
@@ -239,12 +264,8 @@ export default function PlacementCompaniesPage() {
 
             <div className="bg-white border border-border rounded-2xl p-6 shadow-sm overflow-hidden">
               <CompanyFilters
-                search={search}
-                onSearch={setSearch}
-                tier={tierFilter}
-                onTier={setTierFilter}
-                type={typeFilter}
-                onType={setTypeFilter}
+                search={search} onSearch={setSearch}
+                type={typeFilter} onType={setTypeFilter}
                 total={data.companies?.length || 0}
                 filtered={filteredCompanies.length}
               />

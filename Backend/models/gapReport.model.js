@@ -11,6 +11,7 @@ const gapReportSchema = new mongoose.Schema({
       problemSolving: Number,
       attitude: Number,
     },
+    marketComparison: String,
     topGaps: [{ gap: String, recommendation: String }],
     rawText: String,
   },

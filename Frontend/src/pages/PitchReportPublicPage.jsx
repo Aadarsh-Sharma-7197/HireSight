@@ -245,9 +245,20 @@ export default function PitchReportPublicPage() {
                 Autonomous Placement Intelligence System v4.12.0
              </p>
           </div>
-          <div className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-muted/50 border border-border text-[10px] font-bold text-text-muted uppercase tracking-widest">
-            <ShieldCheck className="w-3.5 h-3.5 mr-2 text-brand" />
-            Verified Cryptographic Audit Trail Active
+        )}
+
+        {report.batchStats?.students?.length > 0 && (
+          <StudentPitchList students={report.batchStats.students} isPublic={true} />
+        )}
+
+        {/* Footer */}
+        <div className="border-t border-border pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs text-text-lighter">
+            Verified data powered by <span className="font-semibold text-accent">BridgeAI</span> — AI-driven placement intelligence.
+          </p>
+          <div className="flex items-center gap-1.5 text-xs text-text-lighter">
+            <Shield className="w-3.5 h-3.5" />
+            This is a read-only shared report
           </div>
         </footer>
       </div>
