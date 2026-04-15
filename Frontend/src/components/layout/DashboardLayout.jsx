@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function DashboardLayout() {
@@ -14,10 +15,7 @@ export default function DashboardLayout() {
     <div className="flex min-h-screen bg-bg">
       <Sidebar />
 
-      <main
-        id="main-content"
-        className="flex-1 overflow-y-auto min-w-0"
-      >
+      <main id="main-content" className="flex-1 overflow-y-auto min-w-0">
         <div className="max-w-7xl mx-auto px-6 lg:px-10 py-8 lg:py-10">
           <AnimatePresence mode="wait">
             <motion.div

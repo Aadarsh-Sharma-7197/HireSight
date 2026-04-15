@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import {
   Building2,
   Search,
@@ -8,11 +8,7 @@ import {
   Globe,
   Clock,
   Sparkles,
-  ChevronRight,
-  Filter,
-  BarChart2,
   Zap,
-  Info
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import DomainSelector from "../components/placement/DomainSelector";
@@ -20,10 +16,7 @@ import CompanyCard from "../components/placement/CompanyCard";
 import CompanyFilters from "../components/placement/CompanyFilters";
 import CompanyListHeader from "../components/placement/CompanyListHeader";
 import Button from "../components/ui/Button";
-import Badge from "../components/ui/Badge";
-import Card, { CardHeader, CardTitle, CardDescription, CardContent } from "../components/ui/Card";
-import DashboardHeader from "../components/dashboard/DashboardHeader";
-import LoadingState from "../components/dashboard/LoadingState";
+import Card, { CardContent } from "../components/ui/Card";
 
 function SkeletonCompany() {
   return <div className="h-20 skeleton rounded-xl w-full" />;
@@ -35,7 +28,9 @@ function EmptyResults({ hasFilters, onClear }) {
       <div className="w-16 h-16 rounded-2xl bg-white border border-border flex items-center justify-center mb-6 shadow-sm">
         <Building2 className="w-8 h-8 text-text-dim opacity-20" />
       </div>
-      <h3 className="text-lg font-bold text-text mb-2 font-heading">No industrial matches found</h3>
+      <h3 className="text-lg font-bold text-text mb-2 font-heading">
+        No industrial matches found
+      </h3>
       <p className="text-sm text-text-muted mb-8 max-w-xs mx-auto leading-relaxed">
         {hasFilters
           ? "We couldn't find any companies matching your current filter criteria."
@@ -86,11 +81,12 @@ export default function PlacementCompaniesPage() {
     if (!data?.companies) return [];
     const q = search.toLowerCase();
     return data.companies.filter((c) => {
-      const matchSearch = !q
-        || c.name.toLowerCase().includes(q)
-        || c.roles?.some((r) => r.toLowerCase().includes(q))
-        || c.type?.toLowerCase().includes(q)
-        || c.notes?.toLowerCase().includes(q);
+      const matchSearch =
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.roles?.some((r) => r.toLowerCase().includes(q)) ||
+        c.type?.toLowerCase().includes(q) ||
+        c.notes?.toLowerCase().includes(q);
       const matchType = typeFilter === "All" || c.type === typeFilter;
       return matchSearch && matchType;
     });
@@ -109,8 +105,13 @@ export default function PlacementCompaniesPage() {
             </div>
             <span className="label-caps text-accent">Company Finder</span>
           </div>
-          <h1 className="text-2xl font-bold font-display text-text tracking-tight">Placement Companies</h1>
-          <p className="text-sm text-text-lighter mt-1">Live LinkedIn job listings with salary data, filtered by domain and location (India) via RapidAPI.</p>
+          <h1 className="text-2xl font-bold font-display text-text tracking-tight">
+            Placement Companies
+          </h1>
+          <p className="text-sm text-text-lighter mt-1">
+            Live LinkedIn job listings with salary data, filtered by domain and
+            location (India) via RapidAPI.
+          </p>
         </div>
 
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-surface text-xs text-text-lighter shadow-[var(--shadow-xs)]">
@@ -140,59 +141,32 @@ export default function PlacementCompaniesPage() {
             onClick={handleSearch}
             disabled={!selectedDomain}
             loading={loading}
-            onClick={handleSearch}
+            icon={loading ? undefined : Search}
           >
-            Refresh Intel
+            {loading ? "Searching..." : "Search Companies"}
           </Button>
-        )}
-      />
 
-      <div className="animate-in fade-in duration-700">
-        <Card className="border-none shadow-xl bg-white overflow-hidden p-0">
-          <div className="p-8 sm:p-10">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-brand" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-text font-heading">Trajectory Selection</h3>
-                <p className="text-xs text-text-muted">Analyze high-impact companies aligned with your career domain.</p>
-              </div>
+          {data && !loading && (
+            <button
+              onClick={handleSearch}
+              className="flex items-center gap-1.5 text-sm text-text-lighter hover:text-text transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh
+            </button>
+          )}
+
+          {data?.searchedAt && (
+            <div className="flex items-center gap-1.5 text-xs text-text-lighter ml-auto">
+              <Clock className="w-3 h-3" />
+              {new Date(data.searchedAt).toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
             </div>
-
-            <DomainSelector
-              selected={selectedDomain}
-              onSelect={setSelectedDomain}
-              disabled={loading}
-            />
-
-            <div className="mt-10 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-muted/50 border border-border text-xs font-medium text-text-muted">
-                <Globe className="w-3.5 h-3.5 text-brand" />
-                Live Industrial Grounding Synchronized
-              </div>
-
-              <div className="flex items-center gap-6 w-full sm:w-auto">
-                {data?.searchedAt && (
-                  <div className="flex items-center gap-2 text-xs font-semibold text-text-dim font-tabular">
-                    <Clock className="w-3.5 h-3.5" />
-                    Last Insight: {new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(data.searchedAt))}
-                  </div>
-                )}
-                <Button
-                  onClick={handleSearch}
-                  disabled={!selectedDomain}
-                  loading={loading}
-                  size="lg"
-                  className="h-12 px-8 shadow-lg shadow-brand/10 min-w-[200px]"
-                  icon={loading ? undefined : Search}
-                >
-                  {loading ? "Scanning Ecosystem..." : "Identify Partners"}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Card>
+          )}
+        </div>
       </div>
 
       <AnimatePresence mode="wait">
@@ -205,7 +179,9 @@ export default function PlacementCompaniesPage() {
           >
             <AlertCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-bold text-danger">Intelligence Failure</p>
+              <p className="text-sm font-bold text-danger">
+                Intelligence Failure
+              </p>
               <p className="text-xs text-danger/80 mt-1 font-medium">{error}</p>
             </div>
           </motion.div>
@@ -221,7 +197,8 @@ export default function PlacementCompaniesPage() {
             <div className="flex items-center gap-4 px-6 py-4 bg-brand/5 border border-brand/10 rounded-2xl animate-pulse">
               <div className="w-2 h-2 rounded-full bg-brand" />
               <p className="text-sm font-bold text-brand tracking-tight">
-                Mapping corporate landscape for <span className="uppercase">{selectedDomain}</span>...
+                Mapping corporate landscape for{" "}
+                <span className="uppercase">{selectedDomain}</span>...
               </p>
             </div>
             <div className="grid grid-cols-1 gap-4">
@@ -247,7 +224,9 @@ export default function PlacementCompaniesPage() {
                 <CardContent className="p-8 relative z-10">
                   <div className="flex items-center gap-3 mb-4">
                     <Zap className="w-5 h-5 text-white" />
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/50">Market Intelligence Summary</h4>
+                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/50">
+                      Market Intelligence Summary
+                    </h4>
                   </div>
                   <p className="text-base text-white/90 leading-relaxed font-medium">
                     {data.marketInsight}
@@ -259,13 +238,19 @@ export default function PlacementCompaniesPage() {
             <CompanyListHeader
               domain={selectedDomain}
               data={data}
-              companies={filteredCompanies.length ? filteredCompanies : data.companies || []}
+              companies={
+                filteredCompanies.length
+                  ? filteredCompanies
+                  : data.companies || []
+              }
             />
 
             <div className="bg-white border border-border rounded-2xl p-6 shadow-sm overflow-hidden">
               <CompanyFilters
-                search={search} onSearch={setSearch}
-                type={typeFilter} onType={setTypeFilter}
+                search={search}
+                onSearch={setSearch}
+                type={typeFilter}
+                onType={setTypeFilter}
                 total={data.companies?.length || 0}
                 filtered={filteredCompanies.length}
               />
@@ -288,7 +273,6 @@ export default function PlacementCompaniesPage() {
                   hasFilters={hasFilters}
                   onClear={() => {
                     setSearch("");
-                    setTierFilter("All");
                     setTypeFilter("All");
                   }}
                 />
@@ -307,9 +291,12 @@ export default function PlacementCompaniesPage() {
           <div className="w-20 h-20 rounded-3xl bg-surface-muted border border-border flex items-center justify-center mb-8 shadow-sm">
             <Search className="w-8 h-8 text-text-dim opacity-20" />
           </div>
-          <h3 className="text-xl font-bold text-text mb-2 font-heading">Start Industrial Exploration</h3>
+          <h3 className="text-xl font-bold text-text mb-2 font-heading">
+            Start Industrial Exploration
+          </h3>
           <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
-            Select a career domain above and initialize the identifying engine to discover hiring partners.
+            Select a career domain above and initialize the identifying engine
+            to discover hiring partners.
           </p>
         </motion.div>
       )}

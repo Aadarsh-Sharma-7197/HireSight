@@ -115,6 +115,7 @@ export function useInterviewerVerification() {
   const [pendingRequests, setPendingRequests] = useState([]);
   const [assignedRequests, setAssignedRequests] = useState([]);
   const [stats, setStats] = useState(null);
+  const [availableBadges, setAvailableBadges] = useState([]);
   const [loading, setLoading] = useState(false);
 
   // Get pending requests
@@ -161,6 +162,16 @@ export function useInterviewerVerification() {
       setStats(data.stats);
     } catch (err) {
       console.error("Failed to fetch stats:", err);
+    }
+  }, [api]);
+
+  // Get available badges for assignment
+  const fetchAvailableBadges = useCallback(async () => {
+    try {
+      const { data } = await api.get("/skill-verification/badges");
+      setAvailableBadges(data.badges);
+    } catch (err) {
+      console.error("Failed to fetch available badges:", err);
     }
   }, [api]);
 
@@ -240,10 +251,12 @@ export function useInterviewerVerification() {
     pendingRequests,
     assignedRequests,
     stats,
+    availableBadges,
     loading,
     fetchPendingRequests,
     fetchAssignedRequests,
     fetchDashboardStats,
+    fetchAvailableBadges,
     acceptRequest,
     declineRequest,
     scheduleInterview,

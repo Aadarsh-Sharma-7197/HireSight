@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Link } from "react-router-dom";
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
@@ -22,12 +23,18 @@ import {
   ChevronRight,
   ShieldCheck,
   Brain,
-  Sparkles
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
-import Card, { CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "../components/ui/Card";
+import Card, {
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "../components/ui/Card";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import StatCard from "../components/dashboard/StatCard";
 import LoadingState from "../components/dashboard/LoadingState";
@@ -72,17 +79,17 @@ const PRIORITY_THEME = {
     text: "text-warning-strong",
     label: "High Priority",
   },
-  Medium: { 
-    badge: "info", 
-    border: "border-info/20 bg-info-light/30", 
+  Medium: {
+    badge: "info",
+    border: "border-info/20 bg-info-light/30",
     text: "text-info-strong",
-    label: "Core Subject" 
+    label: "Core Subject",
   },
-  Low: { 
-    badge: "neutral", 
-    border: "border-border bg-surface-muted/50", 
+  Low: {
+    badge: "neutral",
+    border: "border-border bg-surface-muted/50",
     text: "text-text-muted",
-    label: "Foundational" 
+    label: "Foundational",
   },
 };
 
@@ -118,7 +125,7 @@ function UploadZone({ file, onFile, onClear, disabled }) {
           : dragging
             ? "border-brand bg-brand-subtle/50"
             : "border-border hover:border-brand/40 hover:bg-surface-muted/50",
-        disabled ? "opacity-50 cursor-not-allowed" : ""
+        disabled ? "opacity-50 cursor-not-allowed" : "",
       )}
     >
       <input
@@ -169,7 +176,13 @@ function UploadZone({ file, onFile, onClear, disabled }) {
               Only PDF documents with a text layer are supported
             </p>
           </div>
-          <Button variant="outline" size="sm" className="mt-6 pointer-events-none group-hover:bg-white">Browse Files</Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-6 pointer-events-none group-hover:bg-white"
+          >
+            Browse Files
+          </Button>
         </>
       )}
     </div>
@@ -197,13 +210,16 @@ function SubjectItem({ subject }) {
   const theme = PRIORITY_THEME[subject.priorityLevel] || PRIORITY_THEME.Medium;
 
   return (
-    <Card padding="none" className="overflow-hidden border-border transition-all hover:shadow-sm">
+    <Card
+      padding="none"
+      className="overflow-hidden border-border transition-all hover:shadow-sm"
+    >
       <button
         onClick={() => setOpen((v) => !v)}
         className={clsx(
           "w-full flex items-center gap-5 px-5 py-4 text-left transition-colors border-l-4",
-          theme.border.split(' ')[0],
-          open ? "bg-surface-muted/50" : "hover:bg-surface-muted/30"
+          theme.border.split(" ")[0],
+          open ? "bg-surface-muted/50" : "hover:bg-surface-muted/30",
         )}
       >
         <div className="flex-1 min-w-0">
@@ -212,7 +228,11 @@ function SubjectItem({ subject }) {
               {subject.subjectName}
             </span>
             {subject.subjectCode && (
-              <Badge variant="neutral" size="sm" className="font-mono text-[10px]">
+              <Badge
+                variant="neutral"
+                size="sm"
+                className="font-mono text-[10px]"
+              >
                 {subject.subjectCode}
               </Badge>
             )}
@@ -228,7 +248,12 @@ function SubjectItem({ subject }) {
           >
             {theme.label}
           </Badge>
-          <div className={clsx("transition-transform duration-200", open && "rotate-180")}>
+          <div
+            className={clsx(
+              "transition-transform duration-200",
+              open && "rotate-180",
+            )}
+          >
             <ChevronDown className="w-4 h-4 text-text-dim" />
           </div>
         </div>
@@ -255,7 +280,8 @@ function SubjectItem({ subject }) {
                 {subject.focusTopics?.length > 0 && (
                   <div>
                     <h5 className="text-[10px] font-bold text-text uppercase tracking-widest mb-3 flex items-center gap-2">
-                      <Target className="w-3.5 h-3.5 text-brand" /> High Impact Topics
+                      <Target className="w-3.5 h-3.5 text-brand" /> High Impact
+                      Topics
                     </h5>
                     <div className="flex flex-wrap gap-2">
                       {subject.focusTopics.map((t, i) => (
@@ -272,7 +298,8 @@ function SubjectItem({ subject }) {
                 {subject.skipTopics?.length > 0 && (
                   <div>
                     <h5 className="text-[10px] font-bold text-text-dim uppercase tracking-widest mb-3 flex items-center gap-2">
-                      <Zap className="w-3.5 h-3.5 text-text-dim" /> Secondary Topics
+                      <Zap className="w-3.5 h-3.5 text-text-dim" /> Secondary
+                      Topics
                     </h5>
                     <div className="flex flex-wrap gap-2">
                       {subject.skipTopics.map((t, i) => (
@@ -317,7 +344,8 @@ export default function CurriculumInsightPage() {
         const { data } = await api.get("/curriculum/insight");
         if (data.insight) setInsight(data.insight);
       } catch (err) {
-        if (err.response?.status !== 404) console.error("Initial load error:", err);
+        if (err.response?.status !== 404)
+          console.error("Initial load error:", err);
       } finally {
         setFetching(false);
       }
@@ -326,14 +354,16 @@ export default function CurriculumInsightPage() {
   }, [api]);
 
   const sortedSubjects = insight?.analysis?.focusSubjects
-    ? [...insight.analysis.focusSubjects].sort((a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0))
+    ? [...insight.analysis.focusSubjects].sort(
+        (a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0),
+      )
     : [];
 
   const handleDownloadPDF = () => {
     if (!insight) return;
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
-    doc.setFillColor(15, 23, 42); 
+    doc.setFillColor(15, 23, 42);
     doc.rect(0, 0, pageWidth, 40, "F");
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(24);
@@ -350,18 +380,28 @@ export default function CurriculumInsightPage() {
     currentY += 10;
     doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
-    const summaryText = doc.splitTextToSize(insight.analysis?.summary || "", pageWidth - 30);
+    const summaryText = doc.splitTextToSize(
+      insight.analysis?.summary || "",
+      pageWidth - 30,
+    );
     doc.text(summaryText, 15, currentY);
     currentY += summaryText.length * 6 + 15;
     autoTable(doc, {
       startY: currentY,
       head: [["Subject", "Score", "Priority", "Strategic Context"]],
-      body: sortedSubjects.map((s) => [s.subjectName, `${s.relevanceScore}/10`, s.priorityLevel, s.reason]),
+      body: sortedSubjects.map((s) => [
+        s.subjectName,
+        `${s.relevanceScore}/10`,
+        s.priorityLevel,
+        s.reason,
+      ]),
       styles: { fontSize: 9, cellPadding: 4 },
       headStyles: { fillColor: [37, 99, 235] },
       columnStyles: { 3: { cellWidth: 80 } },
     });
-    doc.save(`HireSight_Strategy_${new Date().toISOString().split("T")[0]}.pdf`);
+    doc.save(
+      `HireSight_Strategy_${new Date().toISOString().split("T")[0]}.pdf`,
+    );
   };
 
   const handleGenerate = async () => {
@@ -380,10 +420,13 @@ export default function CurriculumInsightPage() {
       setInsight(data.insight);
       setCached(data.cached);
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || "Something went wrong.";
-      setError(err.response?.data?.code === "NO_CAREER_DNA" 
-        ? "Please complete your Career DNA identification first to personalize this analysis." 
-        : msg);
+      const msg =
+        err.response?.data?.message || err.message || "Something went wrong.";
+      setError(
+        err.response?.data?.code === "NO_CAREER_DNA"
+          ? "Please complete your Career DNA identification first to personalize this analysis."
+          : msg,
+      );
     } finally {
       setLoading(false);
     }
@@ -396,7 +439,10 @@ export default function CurriculumInsightPage() {
     setFile(null);
   };
 
-  if (fetching) return <LoadingState message="Restoring curriculum records..." fullScreen />;
+  if (fetching)
+    return (
+      <LoadingState message="Restoring curriculum records..." fullScreen />
+    );
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 pb-12">
@@ -405,12 +451,23 @@ export default function CurriculumInsightPage() {
         subtitle="AI-Powered identification of critical subjects based on your industrial domain path."
         badge="Strategy"
         icon={BookOpen}
-        actions={insight && (
-          <div className="flex gap-2">
-            <Button variant="secondary" size="sm" icon={RefreshCw} onClick={handleReset}>New Analysis</Button>
-            <Button size="sm" icon={FileText} onClick={handleDownloadPDF}>Download Strategy</Button>
-          </div>
-        )}
+        actions={
+          insight && (
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={handleReset}
+              >
+                New Analysis
+              </Button>
+              <Button size="sm" icon={FileText} onClick={handleDownloadPDF}>
+                Download Strategy
+              </Button>
+            </div>
+          )
+        }
       />
 
       <AnimatePresence mode="wait">
@@ -424,15 +481,21 @@ export default function CurriculumInsightPage() {
           >
             <div className="lg:col-span-7 space-y-8">
               <Card className="p-8 border-none shadow-xl bg-white relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none" aria-hidden="true">
+                <div
+                  className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none"
+                  aria-hidden="true"
+                >
                   <ShieldCheck className="w-40 h-40" />
                 </div>
                 <div className="relative z-10">
-                  <h2 className="text-xl font-bold text-text mb-2 font-heading">Initialization</h2>
+                  <h2 className="text-xl font-bold text-text mb-2 font-heading">
+                    Initialization
+                  </h2>
                   <p className="text-sm text-text-muted mb-8 max-w-md">
-                    Upload your university curriculum PDF. Our engine will map every subject to its industrial practical relevance.
+                    Upload your university curriculum PDF. Our engine will map
+                    every subject to its industrial practical relevance.
                   </p>
-                  
+
                   <UploadZone
                     file={file}
                     onFile={setFile}
@@ -456,7 +519,9 @@ export default function CurriculumInsightPage() {
                       size="lg"
                       icon={Zap}
                     >
-                      {loading ? "Analysing Industrial Relevance..." : "Generate Strategic Guide"}
+                      {loading
+                        ? "Analysing Industrial Relevance..."
+                        : "Generate Strategic Guide"}
                     </Button>
                   </div>
                 </div>
@@ -464,26 +529,36 @@ export default function CurriculumInsightPage() {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <Card padding="sm" className="bg-surface-muted/30">
-                   <div className="flex gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center shrink-0">
-                        <Brain className="w-5 h-5 text-brand" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-text uppercase tracking-wider mb-1">Mapping Engine</h4>
-                        <p className="text-xs text-text-muted leading-relaxed">Cross-references subjects with 2,500+ industrial job role requirements.</p>
-                      </div>
-                   </div>
+                  <div className="flex gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center shrink-0">
+                      <Brain className="w-5 h-5 text-brand" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-text uppercase tracking-wider mb-1">
+                        Mapping Engine
+                      </h4>
+                      <p className="text-xs text-text-muted leading-relaxed">
+                        Cross-references subjects with 2,500+ industrial job
+                        role requirements.
+                      </p>
+                    </div>
+                  </div>
                 </Card>
                 <Card padding="sm" className="bg-surface-muted/30">
-                   <div className="flex gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center shrink-0">
-                        <Target className="w-5 h-5 text-brand" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-text uppercase tracking-wider mb-1">Priority Focus</h4>
-                        <p className="text-xs text-text-muted leading-relaxed">Identifies high-impact topics to master for your specific placement domain.</p>
-                      </div>
-                   </div>
+                  <div className="flex gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center shrink-0">
+                      <Target className="w-5 h-5 text-brand" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-text uppercase tracking-wider mb-1">
+                        Priority Focus
+                      </h4>
+                      <p className="text-xs text-text-muted leading-relaxed">
+                        Identifies high-impact topics to master for your
+                        specific placement domain.
+                      </p>
+                    </div>
+                  </div>
                 </Card>
               </div>
             </div>
@@ -495,14 +570,26 @@ export default function CurriculumInsightPage() {
                   <div className="relative z-10 p-2">
                     <div className="flex items-center gap-3 mb-4">
                       <Target className="w-5 h-5 text-brand-light" />
-                      <h3 className="text-sm font-semibold uppercase tracking-widest text-brand-light">DNA Context</h3>
+                      <h3 className="text-sm font-semibold uppercase tracking-widest text-brand-light">
+                        DNA Context
+                      </h3>
                     </div>
-                    <p className="text-3xl font-bold font-heading tracking-tight mb-2">{suggestedDomain}</p>
+                    <p className="text-3xl font-bold font-heading tracking-tight mb-2">
+                      {suggestedDomain}
+                    </p>
                     <p className="text-sm text-white/60 mb-8 leading-relaxed">
-                      Analysis is automatically tuned for your identified career path. 
+                      Analysis is automatically tuned for your identified career
+                      path.
                     </p>
                     <Link to="/dashboard/career-dna">
-                      <Button variant="secondary" className="bg-white/10 text-white border-white/20 hover:bg-white/20 w-full" size="sm" iconRight={ChevronRight}>View Career DNA</Button>
+                      <Button
+                        variant="secondary"
+                        className="bg-white/10 text-white border-white/20 hover:bg-white/20 w-full"
+                        size="sm"
+                        iconRight={ChevronRight}
+                      >
+                        View Career DNA
+                      </Button>
                     </Link>
                   </div>
                 </Card>
@@ -517,15 +604,30 @@ export default function CurriculumInsightPage() {
                 <CardContent className="pt-6">
                   <div className="space-y-6">
                     {[
-                      { t: "Extract", d: "Neural scanning of syllabus text components." },
-                      { t: "Map", d: "Alignment with your primary Career DNA domain." },
-                      { t: "Insight", d: "Priority identification for placement prep." },
+                      {
+                        t: "Extract",
+                        d: "Neural scanning of syllabus text components.",
+                      },
+                      {
+                        t: "Map",
+                        d: "Alignment with your primary Career DNA domain.",
+                      },
+                      {
+                        t: "Insight",
+                        d: "Priority identification for placement prep.",
+                      },
                     ].map((step, i) => (
                       <div key={i} className="flex gap-4">
-                        <span className="w-6 h-6 rounded-lg bg-surface-muted border border-border text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i+1}</span>
+                        <span className="w-6 h-6 rounded-lg bg-surface-muted border border-border text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          {i + 1}
+                        </span>
                         <div>
-                          <p className="text-sm font-semibold text-text">{step.t}</p>
-                          <p className="text-xs text-text-muted mt-0.5">{step.d}</p>
+                          <p className="text-sm font-semibold text-text">
+                            {step.t}
+                          </p>
+                          <p className="text-xs text-text-muted mt-0.5">
+                            {step.d}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -542,20 +644,50 @@ export default function CurriculumInsightPage() {
             className="space-y-8"
           >
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <StatCard label="Subjects Analysed" value={sortedSubjects.length} icon={FileText} />
-              <StatCard label="Critical Depth" value={sortedSubjects.filter(s => s.priorityLevel === 'Critical').length} icon={AlertCircle} active={sortedSubjects.some(s => s.priorityLevel === 'Critical')} />
-              <StatCard label="High Intensity" value={sortedSubjects.filter(s => s.priorityLevel === 'High').length} icon={TrendingUp} />
-              <StatCard label="Strategic Wins" value={insight.analysis?.quickWins?.length ?? 0} icon={Zap} />
+              <StatCard
+                label="Subjects Analysed"
+                value={sortedSubjects.length}
+                icon={FileText}
+              />
+              <StatCard
+                label="Critical Depth"
+                value={
+                  sortedSubjects.filter((s) => s.priorityLevel === "Critical")
+                    .length
+                }
+                icon={AlertCircle}
+                active={sortedSubjects.some(
+                  (s) => s.priorityLevel === "Critical",
+                )}
+              />
+              <StatCard
+                label="High Intensity"
+                value={
+                  sortedSubjects.filter((s) => s.priorityLevel === "High")
+                    .length
+                }
+                icon={TrendingUp}
+              />
+              <StatCard
+                label="Strategic Wins"
+                value={insight.analysis?.quickWins?.length ?? 0}
+                icon={Zap}
+              />
             </div>
 
             <div className="grid lg:grid-cols-12 gap-10">
               <div className="lg:col-span-8 space-y-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-base font-semibold text-text font-heading flex items-center gap-2">
-                    <BarChart2 className="w-5 h-5 text-brand" /> Industrial Breakdown
+                    <BarChart2 className="w-5 h-5 text-brand" /> Industrial
+                    Breakdown
                   </h3>
                   {cached && (
-                    <Badge variant="neutral" size="sm" className="bg-surface-muted">
+                    <Badge
+                      variant="neutral"
+                      size="sm"
+                      className="bg-surface-muted"
+                    >
                       <CheckCircle2 className="w-3 h-3 mr-1.5" /> Synchronized
                     </Badge>
                   )}
@@ -583,8 +715,17 @@ export default function CurriculumInsightPage() {
                   ) : (
                     <Card className="p-12 text-center border-dashed border-2">
                       <BookOpen className="w-10 h-10 text-text-dim mx-auto mb-4" />
-                      <p className="text-sm text-text-muted">No structured subject breakdown could be extracted.</p>
-                      <Button variant="outline" size="sm" className="mt-6" onClick={handleReset}>Try Another File</Button>
+                      <p className="text-sm text-text-muted">
+                        No structured subject breakdown could be extracted.
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-6"
+                        onClick={handleReset}
+                      >
+                        Try Another File
+                      </Button>
                     </Card>
                   )}
                 </div>
@@ -593,9 +734,13 @@ export default function CurriculumInsightPage() {
               <div className="lg:col-span-4 space-y-6">
                 {insight.analysis?.generalAdvice && (
                   <Card className="border-border">
-                    <CardHeader border={true} className="pb-4 bg-surface-muted/30 rounded-t-xl">
+                    <CardHeader
+                      border={true}
+                      className="pb-4 bg-surface-muted/30 rounded-t-xl"
+                    >
                       <CardTitle className="text-sm flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-brand" /> Strategic Context
+                        <TrendingUp className="w-4 h-4 text-brand" /> Strategic
+                        Context
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-6">
@@ -608,9 +753,13 @@ export default function CurriculumInsightPage() {
 
                 {insight.analysis?.quickWins?.length > 0 && (
                   <Card>
-                    <CardHeader border={true} className="pb-4 bg-surface-muted/30 rounded-t-xl">
+                    <CardHeader
+                      border={true}
+                      className="pb-4 bg-surface-muted/30 rounded-t-xl"
+                    >
                       <CardTitle className="text-sm flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-success" /> High Yield Activity
+                        <CheckCircle2 className="w-4 h-4 text-success" /> High
+                        Yield Activity
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-6">
@@ -618,7 +767,9 @@ export default function CurriculumInsightPage() {
                         {insight.analysis.quickWins.map((tip, i) => (
                           <li key={i} className="flex gap-3">
                             <span className="w-1.5 h-1.5 rounded-full bg-success mt-1.5 shrink-0" />
-                            <p className="text-sm text-text-muted leading-snug">{tip}</p>
+                            <p className="text-sm text-text-muted leading-snug">
+                              {tip}
+                            </p>
                           </li>
                         ))}
                       </ul>
@@ -627,13 +778,27 @@ export default function CurriculumInsightPage() {
                 )}
 
                 <div className="bg-brand-subtle/20 border border-brand-subtle rounded-2xl p-6 relative overflow-hidden group">
-                   <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                      <FileText className="w-20 h-20" />
-                   </div>
-                   <h4 className="text-sm font-bold text-brand uppercase tracking-widest mb-3">Target Profile</h4>
-                   <p className="text-xl font-bold text-text truncate mb-1">{insight.targetCareer}</p>
-                   <p className="text-xs text-text-muted mb-6">Alignment confirmed via industrial mapping.</p>
-                   <Button variant="primary" size="sm" className="w-full" onClick={handleDownloadPDF} icon={FileText}>Export Strategy PDF</Button>
+                  <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <FileText className="w-20 h-20" />
+                  </div>
+                  <h4 className="text-sm font-bold text-brand uppercase tracking-widest mb-3">
+                    Target Profile
+                  </h4>
+                  <p className="text-xl font-bold text-text truncate mb-1">
+                    {insight.targetCareer}
+                  </p>
+                  <p className="text-xs text-text-muted mb-6">
+                    Alignment confirmed via industrial mapping.
+                  </p>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="w-full"
+                    onClick={handleDownloadPDF}
+                    icon={FileText}
+                  >
+                    Export Strategy PDF
+                  </Button>
                 </div>
               </div>
             </div>

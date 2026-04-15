@@ -24,13 +24,7 @@ const sidebarLinks = [
   { label: "Curriculum", to: "/dashboard/curriculum", icon: FileText },
   { label: "Verification", to: "/dashboard/skill-verification", icon: BadgeCheck },
   { label: "Analytics", to: "/dashboard/reports", icon: BarChart3 },
-  { label: "Companies", to: "/dashboard/companies", icon: Building2 },
-  { label: "Curriculum Analysis", to: "/dashboard/curriculum", icon: FileText },
-  {
-    label: "Skill Verification",
-    to: "/dashboard/skill-verification",
-    icon: BadgeCheck,
-  },
+  { label: "Companies", to: "/dashboard/companies", icon: Building2 },  
   { label: "Reports", to: "/dashboard/reports", icon: FileText },
 ];
 
