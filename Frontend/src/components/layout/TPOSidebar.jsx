@@ -36,12 +36,9 @@ export default function TPOSidebar() {
         to="/tpo"
         className="h-16 flex items-center gap-2.5 px-4 border-b border-border shrink-0"
       >
-        <div className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center shrink-0 shadow-sm">
-          <ShieldCheck className="w-4 h-4 text-white" aria-hidden="true" />
-        </div>
+        <img src="/images/logo.png" alt="HireSight" className={clsx("h-25 w-auto object-contain", collapsed && "mx-auto")} />
         <div className={clsx("overflow-hidden transition-all duration-300", collapsed ? "w-0 opacity-0" : "w-auto opacity-100")}>
           <p className="text-sm font-semibold font-heading text-text tracking-tight whitespace-nowrap" translate="no">TPO Portal</p>
-          <p className="text-[10px] text-text-dim whitespace-nowrap">HireSight</p>
         </div>
       </Link>
 

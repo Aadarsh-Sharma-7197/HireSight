@@ -47,15 +47,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-14">
           {/* Brand Identity */}
           <Link to="/" className="flex items-center gap-3.5 group relative z-10">
-            <div className="w-10 h-10 bg-text rounded-xl flex items-center justify-center shadow-lg shadow-text/10 group-hover:shadow-brand/20 transition-all duration-500">
-              <Zap className="w-5.5 h-5.5 text-brand group-hover:scale-110 transition-transform" aria-hidden="true" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-lg font-bold text-text font-heading tracking-tight leading-none mb-1 group-hover:text-brand transition-colors" translate="no">
-                HireSight
-              </span>
-              <span className="text-[9px] font-bold text-text-dim uppercase tracking-[0.2em] leading-none opacity-60">Neural Engine</span>
-            </div>
+            <img src="/images/logo.png" alt="HireSight" className="h-25 w-auto object-contain" />
           </Link>
 
           {/* Desktop Intelligence Links */}

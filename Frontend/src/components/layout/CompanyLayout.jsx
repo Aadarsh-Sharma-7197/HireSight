@@ -16,9 +16,7 @@ export default function CompanyLayout() {
     <div className="flex min-h-screen bg-bg">
       <aside className="w-60 h-screen sticky top-0 bg-white border-r border-border flex flex-col">
         <Link to="/company" className="h-16 flex items-center px-4 border-b border-border shrink-0 gap-2.5">
-          <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center shadow-sm">
-            <Building2 className="w-4 h-4 text-white" aria-hidden="true" />
-          </div>
+          <img src="/images/logo.png" alt="HireSight" className="h-25 w-auto object-contain" />
           <span className="text-sm font-semibold text-text font-heading tracking-tight">Company Portal</span>
         </Link>
 

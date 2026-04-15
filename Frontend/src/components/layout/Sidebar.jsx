@@ -54,14 +54,7 @@ export default function Sidebar() {
       {/* Brand */}
       <div className="h-16 flex items-center px-4 border-b border-border shrink-0">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center shrink-0 shadow-sm">
-            <Zap className="w-4 h-4 text-white" aria-hidden="true" />
-          </div>
-          {!collapsed && (
-            <span className="text-sm font-semibold text-text font-heading tracking-tight" translate="no">
-              HireSight
-            </span>
-          )}
+           <img src="/images/logo.png" alt="HireSight" className={clsx("h-25 w-auto object-contain", collapsed && "mx-auto")} />
         </Link>
       </div>
 
