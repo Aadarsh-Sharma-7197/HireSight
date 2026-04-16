@@ -252,7 +252,7 @@ export default function PitchReportPublicPage() {
                     <Brain className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-bold text-text font-heading tracking-tight">
+                    <h2 className="text-2xl font-bold text-text font-heading tracking-tight mt-6">
                       Elite Profile Spotlights
                     </h2>
                     <p className="text-sm text-text-muted font-medium">
@@ -260,7 +260,6 @@ export default function PitchReportPublicPage() {
                     </p>
                   </div>
                 </div>
-                <StudentPitchList students={report.batchStats.students} />
               </div>
             )}
           </div>
@@ -317,6 +316,13 @@ export default function PitchReportPublicPage() {
           </div>
         </div>
 
+        {report.batchStats?.students?.length > 0 && (
+          <StudentPitchList
+            students={report.batchStats.students}
+            isPublic={true}
+          />
+        )}
+
         {/* Footer Audit Signature */}
         <footer className="pt-20 border-t border-border flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex items-center gap-6">
@@ -332,13 +338,6 @@ export default function PitchReportPublicPage() {
             </p>
           </div>
         </footer>
-
-        {report.batchStats?.students?.length > 0 && (
-          <StudentPitchList
-            students={report.batchStats.students}
-            isPublic={true}
-          />
-        )}
 
         {/* Footer */}
         <div className="border-t border-border pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
