@@ -84,9 +84,16 @@ export const generatePitchReport = async (req, res) => {
 
 export const getMyPitchReports = async (req, res) => {
   try {
-    // Show all reports to both TPOs and Admins
-    const reports = await TpoReport.find().sort({ createdAt: -1 }).lean();
-    res.status(200).json({ reports });
+    // Show all reports to both TPOs and Admins, with live talent pool stats
+    const [reports, liveBatchStats] = await Promise.all([
+      TpoReport.find().sort({ createdAt: -1 }).lean(),
+      getBatchStatsData(),
+    ]);
+    const enrichedReports = reports.map((r) => ({
+      ...r,
+      batchStats: liveBatchStats,
+    }));
+    res.status(200).json({ reports: enrichedReports });
   } catch (err) {
     console.error("getMyPitchReports Error:", err);
     res.status(500).json({ message: "Failed to fetch reports." });
@@ -97,7 +104,8 @@ export const getPitchReportByToken = async (req, res) => {
   try {
     const report = await TpoReport.findOne({ shareToken: req.params.token }).lean();
     if (!report) return res.status(404).json({ message: "Report not found." });
-    res.status(200).json({ report });
+    const liveBatchStats = await getBatchStatsData();
+    res.status(200).json({ report: { ...report, batchStats: liveBatchStats } });
   } catch (err) {
     console.error("getPitchReportByToken Error:", err);
     res.status(500).json({ message: "Failed to fetch report." });

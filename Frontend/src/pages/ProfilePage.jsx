@@ -37,7 +37,7 @@ import DashboardHeader from "../components/dashboard/DashboardHeader";
 /**
  * Premium SaaS Social Profile Link component.
  */
-// eslint-disable-next-line no-unused-vars
+ 
 function SocialProfileLink({ platform, username, icon: Icon, link, stats }) {
   if (!username) return null;
   return (

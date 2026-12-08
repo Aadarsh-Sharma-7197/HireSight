@@ -23,7 +23,7 @@ export default function useCareerDna() {
       try {
         const { data } = await api.get('/career-dna/questions');
         if (mounted) setQuestions(data.questions || []);
-      } catch (err) {
+      } catch {
         if (mounted) setError('Failed to load questions.');
       } finally {
         if (mounted) setLoadingQuestions(false);
@@ -44,7 +44,7 @@ export default function useCareerDna() {
   const setAnswer = useCallback((value) => {
     if (!currentQuestion) return;
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: value }));
-  }, [currentQuestion?.id]);
+  }, [currentQuestion]);
 
   const goNext = useCallback(() => { if (currentStep < totalQuestions - 1) setCurrentStep((s) => s + 1); }, [currentStep, totalQuestions]);
   const goPrev = useCallback(() => { if (currentStep > 0) setCurrentStep((s) => s - 1); }, [currentStep]);

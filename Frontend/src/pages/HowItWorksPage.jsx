@@ -16,7 +16,6 @@ import {
   Database,
   BarChart2
 } from 'lucide-react';
-import { clsx } from "clsx";
 
 export default function HowItWorksPage() {
   const faqs = [

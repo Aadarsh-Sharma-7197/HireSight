@@ -36,10 +36,9 @@ import LoadingState from "../components/dashboard/LoadingState";
  * AI Content Parser to handle structured rendering
  */
 function AIFormattedContent({ content, fallback = "No data available." }) {
-  if (!content) return <p className="text-text-muted italic">{fallback}</p>;
-
   // Simple parser for AI text (paragraphs and bullet points)
   const segments = useMemo(() => {
+    if (!content) return [];
     return content.split('\n').filter(line => line.trim() !== '').map(line => {
       if (line.trim().startsWith('-') || line.trim().startsWith('*')) {
         return { type: 'list-item', text: line.trim().substring(1).trim() };
@@ -50,6 +49,8 @@ function AIFormattedContent({ content, fallback = "No data available." }) {
       return { type: 'paragraph', text: line.trim() };
     });
   }, [content]);
+
+  if (!content) return <p className="text-text-muted italic">{fallback}</p>;
 
   return (
     <div className="space-y-4">

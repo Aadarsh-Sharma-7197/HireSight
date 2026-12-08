@@ -3,6 +3,7 @@ import { z } from "zod";
 import bcrypt from "bcrypt";
 import generateToken from "../utils/generateToken.js";
 import { ActivityLog } from "../models/activityLog.model.js";
+import { syncStudentMetrics } from "../services/studentMetrics.service.js";
 
 const registerUser = async (req, res) => {
   const registerSchema = z.object({
@@ -145,12 +146,22 @@ const updateProfile = async (req, res) => {
 
       const updatedUser = await user.save();
 
+      if (req.body.socialLinks && updatedUser.role === "student") {
+        try {
+          const syncedMetrics = await syncStudentMetrics(updatedUser._id);
+          if (syncedMetrics) updatedUser.metrics = syncedMetrics;
+        } catch (syncErr) {
+          console.error("Auto metrics sync failed:", syncErr.message);
+        }
+      }
+
       res.json({
         _id: updatedUser._id,
         name: updatedUser.name,
         email: updatedUser.email,
         role: updatedUser.role,
         socialLinks: updatedUser.socialLinks,
+        metrics: updatedUser.metrics,
         college: updatedUser.college,
         branch: updatedUser.branch,
         year: updatedUser.year,

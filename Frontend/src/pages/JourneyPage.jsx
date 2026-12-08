@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { motion, useScroll, useSpring, useTransform,AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   CheckCircle2, 
   Circle, 
@@ -99,13 +99,12 @@ function CurvedPath({ nodes, color, progress }) {
   );
 }
 
-function JourneyNode({ node, color }) {
+function JourneyNode({ node }) {
   const isCompleted = node.status === 'completed';
   const isActive = node.status === 'active';
   const isLocked = node.status === 'locked';
 
   const stageInfo = STAGES.find(s => s.id === node.stage);
-  const nodeColor = isLocked ? 'var(--color-text-dim)' : color;
 
   return (
     <div 

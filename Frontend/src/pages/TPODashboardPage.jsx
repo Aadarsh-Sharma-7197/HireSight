@@ -141,7 +141,7 @@ export default function TPODashboardPage() {
                 <CardContent className="space-y-6 pt-8 pb-10">
                     {loading ? (
                         [...Array(6)].map((_, i) => <div key={i} className="h-10 skeleton rounded-xl" />)
-                    ) : stats?.domainDistribution?.slice(0, 8).map((d, i) => (
+                    ) : stats?.domainDistribution?.slice(0, 8).map((d) => (
                         <div key={d.name} className="space-y-2 group">
                             <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-text-muted transition-colors group-hover:text-text">
                                 <span className="truncate pr-4">{d.name}</span>

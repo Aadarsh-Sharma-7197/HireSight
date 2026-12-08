@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, Activity } from "react";
 import { useNavigate, Link } from "react-router-dom";
-// eslint-disable-next-line no-unused-vars
+ 
 import { motion, AnimatePresence } from "framer-motion";
 import { useInterviewerVerification } from "../hooks/useSkillVerification";
 import { useAuth } from "../context/AuthContext";
@@ -172,7 +172,7 @@ function StatusBadge({ status }) {
 function ProfessionalStatCard({
   title,
   value,
-  // eslint-disable-next-line no-unused-vars
+   
   icon: Icon,
   trend,
   trendUp = true,

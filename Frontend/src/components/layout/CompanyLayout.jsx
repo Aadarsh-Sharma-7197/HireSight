@@ -1,7 +1,6 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Building2, MessageSquareDot, LogOut, ShieldCheck } from 'lucide-react';
-import { clsx } from 'clsx';
 
 export default function CompanyLayout() {
   const { user, logout } = useAuth();
