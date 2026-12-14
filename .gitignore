@@ -48,3 +48,7 @@ desktop.ini
 *.local
 *.tmp
 *.bak
+
+# Local agent skills and documentation
+/.agents/
+/docs/
