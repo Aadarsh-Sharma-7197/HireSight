@@ -169,4 +169,4 @@ The backend suite covers skill aliases, syllabus chunking and hashing, retrieved
 
 The repository has separate Vercel configurations for `Frontend/` and `Backend/`. The frontend builds a static React app with a route fallback. The backend exports the Express app and connects to MongoDB Atlas.
 
-For deployment, set `VITE_API_URL` to the backend HTTPS URL with the `/api/v1` suffix, allow the exact frontend origin in the backend environment, and create the Atlas vector index for RAG. After deployment, use `/health` to check the backend, then sign in through the frontend to verify browser session cookies.
+The frontend's Vercel rewrite proxies `/api/v1` to the deployed API. Set the frontend's production `VITE_API_URL` to `/api/v1` so session cookies use the frontend domain. If you deploy a separate copy, update the rewrite target in `Frontend/vercel.json` and allow the exact frontend origin in the backend environment. Create the Atlas vector index for RAG, then check the backend's `/health` endpoint and sign in through the frontend.
