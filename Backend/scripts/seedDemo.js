@@ -23,7 +23,7 @@ import { getBatchStatsData } from "../services/tpoBatchAnalytics.service.js";
 
 dotenv.config();
 
-export const DEMO_INSTITUTION = "Apex Institute of Technology (Demo)";
+export const DEMO_INSTITUTION = "ITS Engineering College (Demo)";
 const DEMO_PASSWORD = process.env.DEMO_SEED_PASSWORD || "Demo@12345";
 
 const DOMAINS = [
@@ -568,7 +568,7 @@ export async function runDemoSeed() {
     await TpoReport.create({
       tpoId: demoTpo._id,
       isDemo: true,
-      title: "Apex Institute 2026 Placement Showcase (Demo)",
+      title: "ITS Engineering College 2026 Placement Showcase (Demo)",
       batchYear: "2026",
       shareToken: "demo-apex-2026-showcase",
       narrative: {

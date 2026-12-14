@@ -23,7 +23,7 @@ export default function DemoBanner() {
       <div className="flex items-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
         <span>
-          <strong>Demo Workspace</strong> · {user.college || "Apex Institute of Technology (Demo)"} — Isolated synthetic showcase data
+          <strong>Demo Workspace</strong> · {user.college || "ITS Engineering College (Demo)"} — Isolated synthetic showcase data
         </span>
       </div>
       {user.role === "student" && (
