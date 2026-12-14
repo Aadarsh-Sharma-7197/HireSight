@@ -11,7 +11,8 @@ const companyFeedbackSchema = new mongoose.Schema({
     attitude: { type: Number, min: 1, max: 5, required: true },
   },
   comments: { type: String, default: "" },
-  batchYear: { type: String, default: () => new String(new Date().getFullYear()) },
+  batchYear: { type: String, default: () => String(new Date().getFullYear()) },
+  isDemo: { type: Boolean, default: false, index: true },
 }, { timestamps: true });
 
 export const CompanyFeedback = mongoose.model("CompanyFeedback", companyFeedbackSchema);

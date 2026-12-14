@@ -7,7 +7,9 @@ import { TpoReport } from "../models/tpoReport.model.js";
 import { CompanyFeedback } from "../models/companyFeedback.model.js";
 import { GapReport } from "../models/gapReport.model.js";
 import { CareerDna } from "../models/careerDna.model.js";
+import { TrainingIntervention } from "../models/trainingIntervention.model.js";
 import { fetchCompaniesForDomain } from "../services/placementCompanies.service.js";
+import { startDocumentIngestion } from "../services/ai/ingestion.service.js";
 
 const VALID_DOMAINS = [
   "Full-Stack Development", "Frontend Development", "Backend Development",
@@ -34,8 +36,14 @@ export const getCompaniesByDomain = async (req, res) => {
 
 export const getBatchStats = async (req, res) => {
   try {
-    const { domain } = req.query;
-    const stats = await getBatchStatsData({ domain });
+    const { domain, branch, year, institution } = req.query;
+    const stats = await getBatchStatsData({
+      domain,
+      branch,
+      year,
+      institution,
+      isDemo: Boolean(req.user?.isDemo),
+    });
     res.status(200).json(stats);
   } catch (err) {
     console.error("getBatchStats Error:", err);
@@ -57,12 +65,14 @@ export const getStudentDetail = async (req, res) => {
 
 export const generatePitchReport = async (req, res) => {
   try {
-    const stats = await getBatchStatsData();
+    const isDemo = Boolean(req.user?.isDemo);
+    const stats = await getBatchStatsData({ isDemo });
     const narrative = await generatePitchNarrative(stats);
     const token = uuidv4();
 
     const report = await TpoReport.create({
       tpoId: req.user._id,
+      isDemo,
       narrative,
       batchStats: {
         totalStudents: stats.totalStudents,
@@ -84,10 +94,11 @@ export const generatePitchReport = async (req, res) => {
 
 export const getMyPitchReports = async (req, res) => {
   try {
-    // Show all reports to both TPOs and Admins, with live talent pool stats
+    const isDemo = Boolean(req.user?.isDemo);
+    const filter = { isDemo: isDemo ? true : { $ne: true } };
     const [reports, liveBatchStats] = await Promise.all([
-      TpoReport.find().sort({ createdAt: -1 }).lean(),
-      getBatchStatsData(),
+      TpoReport.find(filter).sort({ createdAt: -1 }).lean(),
+      getBatchStatsData({ isDemo }),
     ]);
     const enrichedReports = reports.map((r) => ({
       ...r,
@@ -104,7 +115,7 @@ export const getPitchReportByToken = async (req, res) => {
   try {
     const report = await TpoReport.findOne({ shareToken: req.params.token }).lean();
     if (!report) return res.status(404).json({ message: "Report not found." });
-    const liveBatchStats = await getBatchStatsData();
+    const liveBatchStats = await getBatchStatsData({ isDemo: Boolean(report.isDemo) });
     res.status(200).json({ report: { ...report, batchStats: liveBatchStats } });
   } catch (err) {
     console.error("getPitchReportByToken Error:", err);
@@ -119,13 +130,27 @@ export const submitFeedback = async (req, res) => {
       return res.status(400).json({ message: "All four rating dimensions are required." });
     }
 
+    const isDemo = Boolean(req.user?.isDemo);
     const feedback = await CompanyFeedback.create({
       companyId: req.user._id,
       companyName: req.user.name,
       ratings,
       comments: comments || "",
       visitDate: visitDate || new Date(),
+      isDemo,
     });
+
+    if (comments && comments.trim().length >= 10) {
+      startDocumentIngestion({
+        sourceType: "recruiter_feedback",
+        sourceId: feedback._id.toString(),
+        title: `Recruiter Feedback - ${req.user.name}`,
+        rawText: `Company: ${req.user.name}\nRatings: ${JSON.stringify(ratings)}\nComments: ${comments}`,
+        institution: req.user?.college || "global",
+        visibility: "institution",
+        createdBy: req.user._id,
+      }).catch((e) => console.warn("Feedback RAG indexing skipped:", e.message));
+    }
 
     res.status(201).json({ message: "Feedback submitted successfully.", feedback });
   } catch (err) {
@@ -136,23 +161,27 @@ export const submitFeedback = async (req, res) => {
 
 export const triggerGapAnalysis = async (req, res) => {
   try {
-    const feedbacks = await CompanyFeedback.find().sort({ createdAt: -1 }).lean();
+    const isDemo = Boolean(req.user?.isDemo);
+    const feedbacks = await CompanyFeedback.find({ isDemo: isDemo ? true : { $ne: true } }).sort({ createdAt: -1 }).lean();
     if (!feedbacks.length) return res.status(400).json({ message: "No feedback available to analyze." });
 
-    const analysis = await analyzeGapReport(feedbacks);
+    const analysis = await analyzeGapReport(feedbacks, {
+      institution: req.user?.college || "global",
+      domain: req.body?.domain || "",
+    });
 
-    // Use a shared gap report for the institution (global for now as per project structure)
-    const existing = await GapReport.findOne(); 
+    const existing = await GapReport.findOne({ isDemo: isDemo ? true : { $ne: true } });
     if (existing) {
       existing.feedbackCount = feedbacks.length;
       existing.analysis = analysis;
-      existing.tpoId = req.user._id; // Track who last updated it
+      existing.tpoId = req.user._id;
       await existing.save();
       return res.status(200).json({ message: "Gap report updated.", report: existing });
     }
 
     const report = await GapReport.create({
       tpoId: req.user._id,
+      isDemo,
       feedbackCount: feedbacks.length,
       analysis,
     });
@@ -166,8 +195,8 @@ export const triggerGapAnalysis = async (req, res) => {
 
 export const getGapReport = async (req, res) => {
   try {
-    // Show the most recent global gap report
-    const report = await GapReport.findOne().sort({ createdAt: -1 }).lean();
+    const isDemo = Boolean(req.user?.isDemo);
+    const report = await GapReport.findOne({ isDemo: isDemo ? true : { $ne: true } }).sort({ createdAt: -1 }).lean();
     if (!report) return res.status(200).json({ report: null });
     res.status(200).json({ report });
   } catch (err) {
@@ -183,5 +212,63 @@ export const syncBatchMetricsData = async (req, res) => {
   } catch (err) {
     console.error("Batch Sync Error:", err);
     res.status(500).json({ message: "Failed to sync batch metrics." });
+  }
+};
+
+export const getInterventions = async (req, res) => {
+  try {
+    const isDemo = Boolean(req.user?.isDemo);
+    const institution = req.user?.college || "";
+    const filter = {
+      isDemo: isDemo ? true : { $ne: true },
+      ...(req.user.role !== "admin" && institution ? { institution } : {}),
+    };
+    const interventions = await TrainingIntervention.find(filter).sort({ createdAt: -1 }).lean();
+    res.status(200).json({ interventions });
+  } catch {
+    res.status(500).json({ message: "Failed to fetch training interventions." });
+  }
+};
+
+export const createIntervention = async (req, res) => {
+  try {
+    const { title, targetBatch, targetSkills, selectedStudents, objective, resources, startDate, endDate } = req.body;
+    if (!title || !objective) {
+      return res.status(400).json({ message: "title and objective are required." });
+    }
+    const intervention = await TrainingIntervention.create({
+      tpoId: req.user._id,
+      institution: req.user?.college || "",
+      isDemo: Boolean(req.user?.isDemo),
+      title,
+      targetBatch: targetBatch || "",
+      targetSkills: Array.isArray(targetSkills) ? targetSkills : [],
+      selectedStudents: Array.isArray(selectedStudents) ? selectedStudents : [],
+      objective,
+      resources: Array.isArray(resources) ? resources : [],
+      startDate: startDate || null,
+      endDate: endDate || null,
+    });
+    res.status(201).json({ intervention });
+  } catch {
+    res.status(500).json({ message: "Failed to create training intervention." });
+  }
+};
+
+export const updateIntervention = async (req, res) => {
+  try {
+    const { status, preAssessmentAvg, postAssessmentAvg, outcomesSummary } = req.body;
+    const intervention = await TrainingIntervention.findById(req.params.id);
+    if (!intervention) return res.status(404).json({ message: "Intervention not found." });
+
+    if (status) intervention.status = status;
+    if (preAssessmentAvg !== undefined) intervention.preAssessmentAvg = preAssessmentAvg;
+    if (postAssessmentAvg !== undefined) intervention.postAssessmentAvg = postAssessmentAvg;
+    if (outcomesSummary !== undefined) intervention.outcomesSummary = outcomesSummary;
+    await intervention.save();
+
+    res.status(200).json({ intervention });
+  } catch {
+    res.status(500).json({ message: "Failed to update training intervention." });
   }
 };

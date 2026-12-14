@@ -1,4 +1,5 @@
 import * as skillVerificationService from "../services/skillVerification.service.js";
+import { generateZegoToken04 } from "../utils/zegoToken.js";
 
 // Student: Create a new verification request
 export const createRequest = async (req, res) => {
@@ -81,7 +82,10 @@ export const getPendingRequests = async (req, res) => {
     if (domain) filters.domain = domain;
     if (skills) filters.skills = skills.split(",");
 
-    const requests = await skillVerificationService.getPendingRequests(filters);
+    const requests = await skillVerificationService.getPendingRequests(
+      filters,
+      Boolean(req.user?.isDemo),
+    );
     res.json({ requests });
   } catch (error) {
     console.error("Get Pending Requests Error:", error);
@@ -246,6 +250,48 @@ export const getRequestById = async (req, res) => {
     res.json({ request });
   } catch (error) {
     console.error("Get Request By ID Error:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Generate server-side ZegoCloud video room token for authorized participants
+export const getVideoRoomToken = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const request = await skillVerificationService.getRequestById(id);
+
+    if (!request) {
+      return res.status(404).json({ message: "Verification request not found" });
+    }
+
+    const isAuthorized =
+      request.studentId._id.toString() === req.user._id.toString() ||
+      (request.interviewerId &&
+        request.interviewerId._id.toString() === req.user._id.toString()) ||
+      req.user.role === "admin";
+
+    if (!isAuthorized) {
+      return res.status(403).json({ message: "Unauthorized for this interview room" });
+    }
+
+    const appId = process.env.ZEGO_APP_ID;
+    const secret = process.env.ZEGO_SERVER_SECRET;
+    if (!appId || !secret) {
+      return res.status(503).json({ message: "Video service credentials are not configured on the server." });
+    }
+
+    const roomId = request.roomId || `room-${id}`;
+    const token = generateZegoToken04({
+      appId,
+      userId: req.user._id.toString(),
+      secret,
+      roomId,
+      effectiveTimeInSeconds: 7200,
+    });
+
+    res.json({ appId: Number(appId), token, roomId });
+  } catch (error) {
+    console.error("Video Room Token Error:", error);
     res.status(500).json({ message: error.message });
   }
 };

@@ -1,142 +1,189 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  ShieldCheck,
-  Sparkles,
   Dna,
-  ArrowRight,
+  BarChart3,
+  Activity,
+  Zap,
+  Award,
+  TrendingUp,
+  Sparkles,
+  ShieldCheck,
+  Code2,
 } from 'lucide-react';
-import Button from '../ui/Button';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] } },
-};
+const isoTiles = [
+  { icon: Dna, color: 'text-rose-500', bg: 'bg-rose-50', delay: 0 },
+  { icon: BarChart3, color: 'text-amber-500', bg: 'bg-amber-50', delay: 0.08 },
+  { icon: Activity, color: 'text-pink-600', bg: 'bg-pink-50', featured: true, delay: 0.16 },
+  { icon: Zap, color: 'text-brand', bg: 'bg-brand-subtle', delay: 0.24 },
+  { icon: Award, color: 'text-yellow-500', bg: 'bg-yellow-50', delay: 0.32 },
+];
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden pt-32 pb-20 lg:pt-44 lg:pb-28 bg-white">
-      {/* Subtle background glow */}
-      <div className="absolute inset-0 z-0" aria-hidden="true">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-brand/5 blur-[120px] rounded-full" />
-      </div>
-
-      <div className="section-container relative z-10 text-center">
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={{
-            visible: { transition: { staggerChildren: 0.1 } }
-          }}
-          className="space-y-6"
-        >
-          {/* Badge */}
+    <>
+      {/* Section 1: Centered Hero + Isometric Floating Tiles */}
+      <section className="relative overflow-hidden pt-32 pb-20 lg:pt-40 lg:pb-24 bg-[#fafafa]">
+        <div className="section-container relative z-10 text-center">
           <motion.div
-            variants={fadeUp}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-subtle border border-brand/10 text-xs font-medium text-brand"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
+            className="max-w-3xl mx-auto space-y-6"
           >
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            AI-Powered Placement Intelligence
-          </motion.div>
+            <h1
+              className="font-heading font-bold text-[#0a0a0c] leading-[1.08] tracking-tight"
+              style={{ fontSize: 'clamp(2.5rem, 5.2vw, 4.1rem)' }}
+            >
+              Your skills. Your <br className="hidden sm:block" />
+              DNA.{' '}
+              <span className="inline-block bg-[#fde047] text-[#0a0a0c] px-3 py-0.5 rounded-lg">
+                Your Offer.
+              </span>
+            </h1>
 
-          {/* Heading */}
-          <motion.h1
-            variants={fadeUp}
-            className="font-heading font-bold text-text leading-[1.1] tracking-tight"
-            style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)' }}
-          >
-            Discover Your Career Path. <br />
-            <span className="text-brand">Get Placed.</span>
-          </motion.h1>
+            <p className="text-text-muted text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+              Take full control with the AI campus placement platform where you discover your career path, verify skills, and match with top companies.
+            </p>
 
-          {/* Subheading */}
-          <motion.p
-            variants={fadeUp}
-            className="text-text-muted text-lg max-w-2xl mx-auto leading-relaxed"
-          >
-            Map your strengths with Career DNA analysis, verify your skills with real challenges, and match with top companies through your college placement cell.
-          </motion.p>
-
-          {/* CTA */}
-          <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-            <Link to="/register">
-              <Button size="lg" iconRight={ArrowRight} className="shadow-md shadow-brand/15">
-                Get Started Free
-              </Button>
-            </Link>
-            <Link to="/how-it-works">
-              <Button variant="ghost" size="lg">
-                How It Works
-              </Button>
-            </Link>
-          </motion.div>
-        </motion.div>
-
-        {/* Dashboard mockup */}
-        <motion.div
-          initial={{ opacity: 0, y: 48 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-          className="mt-20 relative max-w-5xl mx-auto"
-        >
-          <div className="relative rounded-2xl border border-border bg-surface-muted p-2 shadow-xl">
-            <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden aspect-[16/10] flex">
-              {/* Mock sidebar */}
-              <div className="w-16 border-r border-border bg-surface-muted flex flex-col items-center py-6 gap-8" aria-hidden="true">
-                <div className="w-7 h-7 rounded-lg bg-brand" />
-                <div className="flex flex-col gap-4 opacity-20">
-                  {[1, 2, 3, 4].map(i => <div key={i} className="w-7 h-7 rounded-lg bg-text" />)}
-                </div>
-              </div>
-              {/* Mock content */}
-              <div className="flex-1 p-8" aria-hidden="true">
-                <div className="flex items-center justify-between mb-8">
-                  <div className="space-y-2">
-                    <div className="h-3 w-24 bg-surface-muted rounded" />
-                    <div className="h-6 w-48 bg-surface-muted rounded" />
-                  </div>
-                  <div className="h-9 w-28 bg-surface-muted rounded-lg" />
-                </div>
-                <div className="grid grid-cols-3 gap-4 mb-8">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="h-24 rounded-xl bg-surface-muted border border-border" />
-                  ))}
-                </div>
-                <div className="h-48 rounded-xl bg-text/5 border border-border" />
-              </div>
+            <div className="pt-2 flex items-center justify-center gap-3">
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-lg shadow-brand/25 transition-all duration-200 hover:-translate-y-0.5"
+              >
+                Explore Platform
+              </Link>
             </div>
+          </motion.div>
+
+          {/* 5 Isometric Floating Squircle Tiles */}
+          <div className="mt-16 lg:mt-20 grid grid-cols-3 sm:grid-cols-5 gap-5 sm:gap-7 max-w-4xl mx-auto items-center justify-items-center">
+            {isoTiles.map((tile, idx) => (
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: [0, idx % 2 === 0 ? -8 : 8, 0] }}
+                transition={{
+                  opacity: { duration: 0.5, delay: 0.2 + tile.delay },
+                  y: { duration: 4 + idx * 0.4, repeat: Infinity, ease: 'easeInOut', delay: tile.delay },
+                }}
+                whileHover={{ scale: 1.08, y: -10 }}
+                className={`${idx >= 3 ? 'hidden sm:flex' : 'flex'} items-center justify-center`}
+              >
+                <div
+                  className={`w-24 h-24 sm:w-28 sm:h-28 rounded-3xl flex items-center justify-center shadow-[0_18px_35px_-12px_rgba(15,23,42,0.14)] border transition-all duration-300 ${
+                    tile.featured
+                      ? 'bg-pink-500 border-pink-400 shadow-pink-500/25'
+                      : 'bg-white border-border/80'
+                  }`}
+                  style={{
+                    transform: 'perspective(700px) rotateX(28deg) rotateZ(-14deg)',
+                  }}
+                >
+                  <tile.icon
+                    className={`w-9 h-9 sm:w-10 sm:h-10 ${tile.featured ? 'text-white' : tile.color}`}
+                    aria-hidden="true"
+                  />
+                </div>
+              </motion.div>
+            ))}
           </div>
+        </div>
+      </section>
 
-          {/* Floating badges */}
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-8 -left-8 bg-white rounded-xl shadow-lg p-3 border border-border flex items-center gap-3 hidden lg:flex"
-          >
-            <div className="w-9 h-9 rounded-lg bg-brand-subtle text-brand flex items-center justify-center">
-              <Dna className="w-4 h-4" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-text-dim">Career Match</p>
-              <p className="text-sm font-semibold text-text">98% Fit</p>
-            </div>
-          </motion.div>
+      {/* Section 2: Split Intelligence Platform + Concentric Orbit Rings */}
+      <section className="py-20 lg:py-28 bg-white overflow-hidden">
+        <div className="section-container">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            {/* Left Heading with inline UI card + Yellow Highlight */}
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.5 }}
+              className="lg:col-span-6 space-y-6"
+            >
+              <h2
+                className="font-heading font-bold text-[#0a0a0c] leading-[1.12] tracking-tight"
+                style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}
+              >
+                HireSight career <br />
+                <span className="inline-flex items-center gap-2.5 align-middle mr-2">
+                  <span className="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg bg-surface-muted border border-border shadow-xs">
+                    <TrendingUp className="w-5 h-5 text-brand" aria-hidden="true" />
+                  </span>
+                </span>
+                <span className="inline-block bg-[#fde047] text-[#0a0a0c] px-3 py-0.5 rounded-lg">
+                  intelligence
+                </span>{' '}
+                <br />
+                platform
+              </h2>
 
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute top-1/2 -right-10 bg-white rounded-xl shadow-lg p-3 border border-border flex items-center gap-3 hidden lg:flex"
-          >
-            <div className="w-9 h-9 rounded-lg bg-success-light text-success flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-text-dim">Skills</p>
-              <p className="text-sm font-semibold text-text">Verified</p>
-            </div>
-          </motion.div>
-        </motion.div>
-      </div>
-    </section>
+              <p className="text-text-muted text-base max-w-md leading-relaxed">
+                Map cognitive strengths, verify real engineering skills, and deliver recruiter-ready student dossiers without chaotic spreadsheets.
+              </p>
+            </motion.div>
+
+            {/* Right Concentric Orbiting Rings */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-6 flex items-center justify-center"
+            >
+              <div className="relative w-[310px] h-[310px] sm:w-[380px] sm:h-[380px] flex items-center justify-center">
+                {/* Concentric rings */}
+                <div className="absolute inset-0 rounded-full border border-border/60" />
+                <div className="absolute inset-8 rounded-full border border-border/70" />
+                <div className="absolute inset-16 rounded-full border border-border/80" />
+                <div className="absolute inset-24 rounded-full bg-surface-muted/40 border border-border" />
+
+                {/* Center card */}
+                <div className="relative z-10 w-20 h-20 rounded-2xl bg-white border border-border shadow-lg flex items-center justify-center">
+                  <TrendingUp className="w-8 h-8 text-rose-500" aria-hidden="true" />
+                </div>
+
+                {/* Slowly orbiting ring of 3 floating badges */}
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-4 rounded-full pointer-events-none"
+                >
+                  {/* Badge 1 (top-right) */}
+                  <motion.div
+                    animate={{ rotate: -360 }}
+                    transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+                    className="absolute -top-3 right-10 w-12 h-12 rounded-full bg-pink-500 text-white shadow-lg flex items-center justify-center"
+                  >
+                    <Sparkles className="w-5 h-5" aria-hidden="true" />
+                  </motion.div>
+
+                  {/* Badge 2 (bottom-left) */}
+                  <motion.div
+                    animate={{ rotate: -360 }}
+                    transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+                    className="absolute bottom-6 left-2 w-12 h-12 rounded-full bg-[#fde047] text-[#0a0a0c] shadow-lg flex items-center justify-center"
+                  >
+                    <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                  </motion.div>
+
+                  {/* Badge 3 (bottom-right) */}
+                  <motion.div
+                    animate={{ rotate: -360 }}
+                    transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+                    className="absolute bottom-10 right-2 w-11 h-11 rounded-full bg-white border border-border text-brand shadow-lg flex items-center justify-center"
+                  >
+                    <Code2 className="w-5 h-5" aria-hidden="true" />
+                  </motion.div>
+                </motion.div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

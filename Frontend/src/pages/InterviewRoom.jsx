@@ -43,15 +43,6 @@ export default function InterviewRoom() {
         const finalRoomId = data.request.roomId || `room-${requestId}`;
         setRoomId(finalRoomId);
 
-        // If interviewer joins and roomId wasn't set, persist it to the record
-        if (user.role === "interviewer" && !data.request.roomId) {
-          await api.post(`/skill-verification/schedule/${requestId}`, {
-            date: data.request.scheduledDate || new Date().toISOString(),
-            time: data.request.scheduledTime || new Date().toLocaleTimeString(),
-            roomId: finalRoomId,
-          });
-        }
-
         setLoading(false);
       } catch (err) {
         setError(err.response?.data?.message || "Internal failure synchronizing verification session.");
@@ -134,6 +125,7 @@ export default function InterviewRoom() {
   return (
     <div className="fixed inset-0 z-[200] bg-black overflow-hidden select-none">
       <VideoCall
+        requestId={requestId}
         roomId={roomId}
         userId={user._id}
         userName={user.name}

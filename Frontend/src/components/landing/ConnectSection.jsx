@@ -35,9 +35,10 @@ export default function ConnectSection() {
               key={i}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -4, scale: 1.02 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.4 }}
-              className="bg-surface rounded-xl border border-border p-6 text-center shadow-sm hover:shadow-md transition-shadow duration-200"
+              className="bg-surface rounded-xl border border-border p-6 text-center shadow-sm hover:shadow-md hover:border-brand/25 transition-all duration-200"
             >
               <div className="w-11 h-11 rounded-xl bg-brand-subtle text-brand flex items-center justify-center mx-auto mb-4">
                 <stat.icon className="w-5 h-5" aria-hidden="true" />

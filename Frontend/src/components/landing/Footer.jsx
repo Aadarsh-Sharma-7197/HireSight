@@ -1,99 +1,92 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Zap, Github, Twitter, Linkedin } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Zap, Github, Twitter, Linkedin } from 'lucide-react';
 
-const footerLinks = {
-  Intelligence: [
-    { label: 'System Features', href: '/features' },
-    { label: 'Evaluation Protocols', href: '/how-it-works' },
-    { label: 'Institutional About', href: '/about' },
-  ],
-  'Student Flow': [
-    { label: 'Career DNA Report', href: '/register' },
-    { label: 'Technical Dossier', href: '/register' },
-    { label: 'Simulation Hub', href: '/register' },
-  ],
-  Governance: [
-    { label: 'Help Terminal', href: '#' },
-    { label: 'Privacy Standards', href: '#' },
-    { label: 'Institutional Terms', href: '#' },
-  ],
-};
+const navLinks = [
+  { label: 'Features', href: '/features' },
+  { label: 'How It Works', href: '/how-it-works' },
+  { label: 'About', href: '/about' },
+  { label: 'Sign In', href: '/login' },
+];
 
 export default function Footer() {
   return (
-    <footer className="bg-surface-muted border-t border-border pt-20 pb-10">
-      <div className="max-w-[85rem] mx-auto px-6">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
-          {/* Brand & Mission */}
-          <div className="sm:col-span-2 lg:col-span-4 space-y-6">
-            <Link to="/" className="inline-flex items-center gap-3">
-              <div className="w-9 h-9 bg-text rounded-xl flex items-center justify-center shadow-lg shadow-text/10">
-                <Zap className="w-5 h-5 text-brand" aria-hidden="true" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-base font-bold text-text font-heading leading-tight" translate="no">HireSight</span>
-                <span className="text-[9px] font-bold text-brand uppercase tracking-widest leading-none">Neural Engine</span>
-              </div>
-            </Link>
-            <p className="text-sm text-text-muted leading-relaxed max-w-sm font-medium">
-              Autonomous campus placement intelligence. Identifying career DNA, verifying industrial depth, and bridging the institutional talent gap.
-            </p>
-            <div className="flex items-center gap-4 pt-2">
-                <a href="#" className="p-2.5 rounded-xl bg-white border border-border text-text-dim hover:text-brand hover:border-brand transition-all">
-                    <Linkedin className="w-4 h-4" />
-                </a>
-                <a href="#" className="p-2.5 rounded-xl bg-white border border-border text-text-dim hover:text-brand hover:border-brand transition-all">
-                    <Twitter className="w-4 h-4" />
-                </a>
-                <a href="#" className="p-2.5 rounded-xl bg-white border border-border text-text-dim hover:text-brand hover:border-brand transition-all">
-                    <Github className="w-4 h-4" />
-                </a>
-            </div>
-          </div>
-
-          {/* Dynamic Link Architecture */}
-          <div className="sm:col-span-2 lg:col-span-8 grid grid-cols-2 md:grid-cols-3 gap-8">
-            {Object.entries(footerLinks).map(([title, links]) => (
-              <div key={title} className="space-y-6">
-                <h4 className="text-[10px] font-bold text-text uppercase tracking-[0.2em]">
-                  {title}
-                </h4>
-                <ul className="space-y-4">
-                  {links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={link.href}
-                        className="text-sm font-medium text-text-muted hover:text-brand transition-colors duration-200"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+    <footer className="bg-[#0a0a0c] text-white border-t border-white/[0.07] pt-16 pb-14">
+      <div className="section-container flex flex-col items-center space-y-10">
+        {/* Centered Pill Navbar */}
+        <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-6 px-5 py-2.5 rounded-full bg-[#141417] border border-white/[0.08]">
+          <Link to="/" className="inline-flex items-center gap-2 pr-3 sm:border-r sm:border-white/10">
+            <Zap className="w-4 h-4 text-brand" aria-hidden="true" />
+            <span className="text-sm font-bold font-heading text-white" translate="no">HireSight</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            {navLinks.map((link) => (
+              <Link
+                key={link.label}
+                to={link.href}
+                className="text-xs font-medium text-white/60 hover:text-white transition-colors"
+              >
+                {link.label}
+              </Link>
             ))}
           </div>
         </div>
 
-        {/* System Integrity & Bottom Bar */}
-        <div className="pt-10 border-t border-border flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-6">
-            <p className="text-[10px] font-bold text-text-dim uppercase tracking-widest">
-              &copy; {new Date().getFullYear()} HireSight. Institutional Ready.
-            </p>
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-brand/5 border border-brand/5">
-                <ShieldCheck className="w-3.5 h-3.5 text-brand" />
-                <span className="text-[9px] font-bold text-brand uppercase tracking-widest">Cryptographic Audit trail active</span>
-            </div>
+        {/* Giant Rounded CTA Pill Banner */}
+        <motion.div
+          whileHover={{ scale: 1.01 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+          className="w-full max-w-3xl"
+        >
+          <Link
+            to="/register"
+            className="w-full flex items-center justify-between px-8 sm:px-14 py-9 sm:py-12 rounded-3xl bg-[#141417] border border-white/[0.08] hover:border-brand/50 transition-all group"
+          >
+            <span className="w-2.5 h-2.5 rounded-full bg-[#fde047] shadow-[0_0_12px_#fde047]" aria-hidden="true" />
+            <span
+              className="font-heading font-bold text-white group-hover:text-[#fde047] transition-colors"
+              style={{ fontSize: 'clamp(1.75rem, 4vw, 3rem)' }}
+            >
+              Get started free
+            </span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#fde047] shadow-[0_0_12px_#fde047]" aria-hidden="true" />
+          </Link>
+        </motion.div>
+
+        {/* Social Squircles & Copyright */}
+        <div className="flex flex-col items-center gap-4">
+          <div className="flex items-center gap-3">
+            <a
+              href="https://linkedin.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              className="w-10 h-10 rounded-xl bg-[#141417] border border-white/[0.08] flex items-center justify-center text-white/60 hover:text-white hover:border-white/25 transition-colors"
+            >
+              <Linkedin className="w-4 h-4" />
+            </a>
+            <a
+              href="https://x.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="X"
+              className="w-10 h-10 rounded-xl bg-[#141417] border border-white/[0.08] flex items-center justify-center text-white/60 hover:text-white hover:border-white/25 transition-colors"
+            >
+              <Twitter className="w-4 h-4" />
+            </a>
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              className="w-10 h-10 rounded-xl bg-[#141417] border border-white/[0.08] flex items-center justify-center text-white/60 hover:text-white hover:border-white/25 transition-colors"
+            >
+              <Github className="w-4 h-4" />
+            </a>
           </div>
-          
-          <div className="flex items-center gap-6">
-             <span className="text-[10px] font-bold text-text-dim/40 uppercase tracking-widest">System Status: Optimal</span>
-             <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                <span className="text-[10px] font-bold text-text-dim uppercase tracking-widest">Uptime: 99.9%</span>
-             </div>
-          </div>
+          <p className="text-[11px] text-white/35 font-medium">
+            &copy; {new Date().getFullYear()} HireSight. Campus Placement Intelligence.
+          </p>
         </div>
       </div>
     </footer>

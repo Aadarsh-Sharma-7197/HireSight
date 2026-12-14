@@ -104,17 +104,23 @@ async function fetchLiveJobData(domain) {
 }
 
 async function fetchExpectedSalary(domain) {
+  const rapidApiKey = process.env.RAPIDAPI_KEY;
+  if (!rapidApiKey) {
+    return "Not specified";
+  }
+
   const titleQuery = DOMAIN_QUERY_MAP[domain] ?? domain;
   
   const options = {
     method: 'GET',
     url: 'https://jobs-api14.p.rapidapi.com/v2/salary/range',
+    timeout: 8000,
     params: {
       query: titleQuery,
       countryCode: 'in' // Target India
     },
     headers: {
-      'x-rapidapi-key': '8b149a80d9mshbf740f0f829ddf9p18d6e9jsnd24c55a1f6d7',
+      'x-rapidapi-key': rapidApiKey,
       'x-rapidapi-host': 'jobs-api14.p.rapidapi.com',
       'Content-Type': 'application/json'
     }

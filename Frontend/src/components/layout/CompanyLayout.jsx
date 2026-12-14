@@ -1,6 +1,7 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Building2, MessageSquareDot, LogOut, ShieldCheck } from 'lucide-react';
+import DemoBanner from './DemoBanner';
 
 export default function CompanyLayout() {
   const { user, logout } = useAuth();
@@ -51,6 +52,7 @@ export default function CompanyLayout() {
 
       <main className="flex-1 overflow-y-auto min-w-0">
         <div className="max-w-4xl mx-auto px-6 lg:px-8 py-8 lg:py-10">
+          <DemoBanner />
           <Outlet />
         </div>
       </main>

@@ -42,6 +42,7 @@ const userSchema = new mongoose.Schema(
       leetcode: { type: String, default: "" },
     },
     college: { type: String, default: "" },
+    isDemo: { type: Boolean, default: false, index: true },
     branch: { type: String, default: "" },
     year: { type: Number, default: 1, min: 1, max: 4 },
     semester: { type: Number, default: 1, min: 1, max: 8 },
@@ -51,13 +52,32 @@ const userSchema = new mongoose.Schema(
     metrics: {
       githubRepos: { type: Number, default: 0 },
       leetcodeSolved: { type: Number, default: 0 },
-      linkedinConnections: { type: Number, default: 0 },
+      linkedinConnections: { type: Number, default: null },
+    },
+    metricsMeta: {
+      github: {
+        status: { type: String, enum: ["synced", "unavailable", "error", "not_linked"], default: "not_linked" },
+        lastSyncedAt: { type: Date, default: null },
+        error: { type: String, default: null },
+      },
+      leetcode: {
+        status: { type: String, enum: ["synced", "unavailable", "error", "not_linked"], default: "not_linked" },
+        lastSyncedAt: { type: Date, default: null },
+        error: { type: String, default: null },
+      },
+      linkedin: {
+        status: { type: String, enum: ["synced", "unavailable", "error", "not_linked"], default: "not_linked" },
+        lastSyncedAt: { type: Date, default: null },
+        error: { type: String, default: null },
+      },
     },
   },
   {
     timestamps: true,
   },
 );
+
+userSchema.index({ role: 1, college: 1, branch: 1, year: 1 });
 
 // REMOVED pre-save hook as per user request to move hashing to controller
 

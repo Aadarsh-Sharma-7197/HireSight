@@ -23,6 +23,7 @@ const skillVerificationRequestSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    isDemo: { type: Boolean, default: false, index: true },
     technology: {
       type: String,
       default: "",

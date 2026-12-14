@@ -22,11 +22,26 @@ function AuthSkeleton() {
   );
 }
 
-export default function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children, allowedRoles = null }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) return <AuthSkeleton />;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (Array.isArray(allowedRoles) && allowedRoles.length > 0) {
+    if (!allowedRoles.includes(user.role)) {
+      return <Navigate to="/redirect" replace />;
+    }
+    return children;
+  }
+  if (user.role === 'placement_officer' || user.role === 'admin') {
+    return <Navigate to="/tpo" replace />;
+  }
+  if (user.role === 'recruiter') {
+    return <Navigate to="/company/feedback" replace />;
+  }
+  if (user.role === 'interviewer') {
+    return <Navigate to="/interviewer" replace />;
+  }
   return children;
 }

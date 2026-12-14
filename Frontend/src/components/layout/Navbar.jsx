@@ -7,9 +7,9 @@ import Badge from '../ui/Badge';
 import { clsx } from 'clsx';
 
 const navLinks = [
-  { label: 'Intelligence', href: '/features' },
-  { label: 'Protocols', href: '/how-it-works' },
-  { label: 'Manifesto', href: '/about' },
+  { label: 'Features', href: '/features' },
+  { label: 'How It Works', href: '/how-it-works' },
+  { label: 'About', href: '/about' },
 ];
 
 export default function Navbar() {
@@ -44,10 +44,14 @@ export default function Navbar() {
       aria-label="Global System Navigation"
     >
       <div className="max-w-[85rem] mx-auto px-6">
-        <div className="flex items-center justify-between h-14">
+        <div className="flex items-center justify-between h-16">
           {/* Brand Identity */}
           <Link to="/" className="flex items-center gap-3.5 group relative z-10">
-            <img src="/images/logo.png" alt="HireSight" className="h-25 w-auto object-contain" />
+            <img
+              src="/images/logo.png"
+              alt="HireSight"
+              className="h-14 sm:h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+            />
           </Link>
 
           {/* Desktop Intelligence Links */}
@@ -72,8 +76,8 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-4">
             {user ? (
               <div className="flex items-center gap-4">
-                <Link to="/dashboard">
-                  <Button size="sm" className="h-10 px-6 text-[11px] font-bold uppercase tracking-widest" iconRight={ChevronRight}>Terminal</Button>
+                <Link to="/redirect">
+                  <Button size="sm" className="h-10 px-6 text-[11px] font-bold uppercase tracking-widest" iconRight={ChevronRight}>Dashboard</Button>
                 </Link>
                 <div className="flex items-center gap-4 pl-4 border-l border-border h-8">
                   <Link to="/dashboard/profile" className="group">
@@ -92,11 +96,13 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-3">
-                <Link to="/login">
-                  <Button variant="ghost" size="sm" className="text-[11px] font-bold uppercase tracking-widest">Identify</Button>
+                <Link to="/login" className="text-xs font-semibold text-text-secondary hover:text-text px-3 py-2 transition-colors">
+                  Sign In
                 </Link>
                 <Link to="/register">
-                  <Button size="sm" className="h-10 px-6 text-[11px] font-bold uppercase tracking-widest bg-text text-white hover:bg-text-muted border-none shadow-xl shadow-text/10">Initialize App</Button>
+                  <Button size="sm" className="h-10 px-5 rounded-full bg-[#0a0a0c] hover:bg-[#1e1e24] text-white text-xs font-semibold border-none">
+                    Try HireSight
+                  </Button>
                 </Link>
               </div>
             )}
@@ -138,8 +144,8 @@ export default function Navbar() {
           <div className="pt-6 border-t border-border flex flex-col gap-3">
             {user ? (
               <>
-                <Link to="/dashboard" onClick={() => setMobileOpen(false)}>
-                  <Button size="lg" className="w-full text-xs font-bold uppercase tracking-widest">Enter Dashboard</Button>
+                <Link to="/redirect" onClick={() => setMobileOpen(false)}>
+                  <Button size="lg" className="w-full text-xs font-bold uppercase tracking-widest">Go to Dashboard</Button>
                 </Link>
                 <Button variant="ghost" size="lg" className="w-full text-xs font-bold uppercase tracking-widest text-danger hover:bg-danger/5" onClick={handleLogout} icon={LogOut}>
                   Sign Out

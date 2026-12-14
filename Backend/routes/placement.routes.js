@@ -12,6 +12,9 @@ import {
   triggerGapAnalysis,
   getGapReport,
   syncBatchMetricsData,
+  getInterventions,
+  createIntervention,
+  updateIntervention,
 } from "../controllers/placement.controller.js";
 
 const router = express.Router();
@@ -48,5 +51,10 @@ router.get("/gap-report", protect, isTPO, getGapReport);
 
 // Sync metrics
 router.post('/sync-metrics', protect, isTPO, syncBatchMetricsData);
+
+// Training interventions
+router.get('/interventions', protect, isTPO, getInterventions);
+router.post('/interventions', protect, isTPO, createIntervention);
+router.patch('/interventions/:id', protect, isTPO, updateIntervention);
 
 export default router;

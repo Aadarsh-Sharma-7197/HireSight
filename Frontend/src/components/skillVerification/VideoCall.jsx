@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { PhoneOff, Mic, MicOff, Video, VideoOff } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 
-// Get ZegoCloud credentials from environment
-const APP_ID = import.meta.env.VITE_ZEGO_APP_ID;
-const SERVER_SECRET = import.meta.env.VITE_ZEGO_SERVER_SECRET;
-
-export default function VideoCall({ roomId, userId, userName, onEndCall }) {
+export default function VideoCall({ requestId, roomId, userId, userName, onEndCall }) {
+  const { api } = useAuth();
   const videoContainerRef = useRef(null);
   const zpRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,27 +17,26 @@ export default function VideoCall({ roomId, userId, userName, onEndCall }) {
 
     const initZego = async () => {
       try {
-        // Dynamically import ZegoCloud
-        const zegoModule = await import("@zegocloud/zego-uikit-prebuilt");
+        const [{ ZegoUIKitPrebuilt: ZegoClass }, tokenRes] = await Promise.all([
+          import("@zegocloud/zego-uikit-prebuilt"),
+          api.post(`/skill-verification/token/${requestId}`),
+        ]);
 
         if (!isMounted) return;
 
-        ZegoUIKitPrebuilt = zegoModule.ZegoUIKitPrebuilt;
+        ZegoUIKitPrebuilt = ZegoClass;
+        const { appId, token, roomId: serverRoomId } = tokenRes.data;
 
-        if (!APP_ID || !SERVER_SECRET) {
-          throw new Error(
-            "ZegoCloud credentials not configured. Please set VITE_ZEGO_APP_ID and VITE_ZEGO_SERVER_SECRET environment variables.",
-          );
+        if (!appId || !token) {
+          throw new Error("Video service token could not be issued.");
         }
 
-        // Generate Kit Token
-        const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(
-          parseInt(APP_ID),
-          SERVER_SECRET,
-          roomId,
+        const kitToken = ZegoUIKitPrebuilt.generateKitTokenForProduction(
+          Number(appId),
+          token,
+          serverRoomId || roomId,
           userId,
           userName,
-          720, // Token expiry in minutes
         );
 
         // Create instance

@@ -13,6 +13,7 @@ const tpoReportSchema = new mongoose.Schema({
   },
   batchStats: { type: mongoose.Schema.Types.Mixed },
   shareToken: { type: String, default: uuidv4, unique: true },
+  isDemo: { type: Boolean, default: false, index: true },
 }, { timestamps: true });
 
 export const TpoReport = mongoose.model("TpoReport", tpoReportSchema);

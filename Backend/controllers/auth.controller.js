@@ -1,9 +1,12 @@
 import { User } from "../models/user.model.js";
 import { z } from "zod";
 import bcrypt from "bcrypt";
-import generateToken from "../utils/generateToken.js";
+import generateToken, { getCookieOptions } from "../utils/generateToken.js";
 import { ActivityLog } from "../models/activityLog.model.js";
 import { syncStudentMetrics } from "../services/studentMetrics.service.js";
+import { Roadmap } from "../models/roadmap.model.js";
+import { JobApplication } from "../models/jobApplication.model.js";
+import { getOrBuildRoadmap } from "../services/roadmap.service.js";
 
 const registerUser = async (req, res) => {
   const registerSchema = z.object({
@@ -15,16 +18,7 @@ const registerUser = async (req, res) => {
         message: "Only @its.edu.in emails are allowed",
       }),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    role: z
-      .enum([
-        "user",
-        "admin",
-        "student",
-        "placement_officer",
-        "recruiter",
-        "interviewer",
-      ])
-      .default("user"),
+    role: z.enum(["user", "student"]).default("student"),
   });
 
   try {
@@ -68,12 +62,14 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ email });
 
     if (user && (await user.matchPassword(password))) {
-      generateToken(res, user._id);
+      generateToken(res, user._id, user.role);
       res.json({
         _id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
+        isDemo: Boolean(user.isDemo),
+        college: user.college || "",
       });
     } else {
       res.status(401).json({ message: "Invalid email or password" });
@@ -84,11 +80,12 @@ const loginUser = async (req, res) => {
 };
 
 const logoutUser = (req, res) => {
+  const opts = getCookieOptions();
   res.cookie("jwt", "", {
-    httpOnly: true,
+    httpOnly: opts.httpOnly,
+    secure: opts.secure,
+    sameSite: opts.sameSite,
     expires: new Date(0),
-    secure: true,
-    sameSite: "none",
   });
   res.status(200).json({ message: "Logged out successfully" });
 };
@@ -178,4 +175,61 @@ const updateProfile = async (req, res) => {
   }
 };
 
-export { registerUser, loginUser, logoutUser, getProfile, updateProfile };
+const DEMO_EMAIL_BY_ROLE = {
+  student: "demo.student@demo.hiresight.in",
+  student_aiml: "demo.aiml@demo.hiresight.in",
+  student_beginner: "demo.beginner@demo.hiresight.in",
+  placement_officer: "demo.tpo@demo.hiresight.in",
+  interviewer: "demo.interviewer@demo.hiresight.in",
+  recruiter: "demo.recruiter@demo.hiresight.in",
+  admin: "demo.admin@demo.hiresight.in",
+};
+
+const demoLogin = async (req, res) => {
+  try {
+    const roleKey = String(req.body?.role || "student").trim();
+    const demoEmail = DEMO_EMAIL_BY_ROLE[roleKey];
+    if (!demoEmail) {
+      return res.status(400).json({ message: "Unsupported demo role requested." });
+    }
+
+    const user = await User.findOne({ email: demoEmail, isDemo: true });
+    if (!user) {
+      return res.status(404).json({
+        message: "Demo account not seeded yet. Run npm run seed:demo in Backend.",
+      });
+    }
+
+    generateToken(res, user._id, user.role);
+    res.json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      isDemo: true,
+      college: user.college || "",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const resetDemoSession = async (req, res) => {
+  try {
+    if (!req.user?.isDemo) {
+      return res.status(403).json({ message: "Reset is only permitted for demo accounts." });
+    }
+
+    if (req.user.role === "student") {
+      await Roadmap.deleteOne({ userId: req.user._id });
+      await getOrBuildRoadmap(req.user._id, { regenerate: true });
+      await JobApplication.deleteMany({ userId: req.user._id, source: "Demo Sandbox" });
+    }
+
+    res.status(200).json({ message: "Demo workspace reset to showcase defaults." });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export { registerUser, loginUser, logoutUser, getProfile, updateProfile, demoLogin, resetDemoSession };

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import mongoose from "mongoose";
 import {
   SkillVerificationRequest,
@@ -98,10 +99,13 @@ export async function getStudentRequests(studentId) {
   }
 }
 
-// Get all pending requests for interviewers
-export async function getPendingRequests(filters = {}) {
+// Get all pending requests for interviewers (isolated by demo vs production)
+export async function getPendingRequests(filters = {}, isDemo = false) {
   try {
-    const query = { status: "pending" };
+    const query = {
+      status: "pending",
+      isDemo: isDemo ? true : { $ne: true },
+    };
 
     if (filters.domain) {
       query.domain = filters.domain;
@@ -144,223 +148,196 @@ export async function getInterviewerRequests(interviewerId, status = null) {
   }
 }
 
-// Accept a verification request
+// Accept a verification request atomically to prevent concurrent acceptance
 export async function acceptRequest(requestId, interviewerId) {
-  try {
-    const request = await SkillVerificationRequest.findById(requestId);
+  const roomId = `room-${crypto.randomUUID()}`;
+  const updated = await SkillVerificationRequest.findOneAndUpdate(
+    { _id: requestId, status: "pending" },
+    {
+      $set: { interviewerId, status: "accepted", roomId },
+      $push: {
+        requestHistory: {
+          action: "request_accepted",
+          performedBy: interviewerId,
+          timestamp: new Date(),
+          details: "Request accepted and secure room generated",
+        },
+      },
+    },
+    { new: true },
+  );
 
-    if (!request) {
-      throw new Error("Request not found");
-    }
-
-    if (request.status !== "pending") {
-      throw new Error("Request is no longer available");
-    }
-
-    const roomId = `room-${requestId}-${Math.random().toString(36).substring(7)}`;
-
-    request.interviewerId = interviewerId;
-    request.status = "accepted";
-    request.roomId = roomId;
-    request.requestHistory.push({
-      action: "request_accepted",
-      performedBy: interviewerId,
-      timestamp: new Date(),
-      details: `Request accepted and secure room generated: ${roomId}`,
-    });
-
-    await request.save();
-    return request;
-  } catch (error) {
-    if (
-      error.message === "Request is no longer available" ||
-      error.message === "Request not found"
-    ) {
-      console.warn(`Industrial Alert: ${error.message} (ID: ${requestId})`);
-    } else {
-      console.error("Accept Request System Error:", error);
-    }
-    throw error;
+  if (!updated) {
+    const exists = await SkillVerificationRequest.exists({ _id: requestId });
+    throw new Error(exists ? "Request is no longer available" : "Request not found");
   }
+
+  return updated;
 }
 
 // Decline a verification request
 export async function declineRequest(requestId, interviewerId, reason = "") {
-  try {
-    const request = await SkillVerificationRequest.findById(requestId);
+  const request = await SkillVerificationRequest.findById(requestId);
+  if (!request) throw new Error("Request not found");
 
-    if (!request) {
-      throw new Error("Request not found");
-    }
-
-    request.status = "declined";
-    request.requestHistory.push({
-      action: "request_declined",
-      performedBy: interviewerId,
-      details: reason || "Interviewer declined the request",
-    });
-
-    await request.save();
-    return request;
-  } catch (error) {
-    console.error("Decline Request Error:", error);
-    throw error;
+  if (!["pending", "accepted"].includes(request.status)) {
+    throw new Error(`Cannot decline request in "${request.status}" state`);
   }
+
+  if (
+    request.status === "accepted" &&
+    request.interviewerId &&
+    request.interviewerId.toString() !== interviewerId.toString()
+  ) {
+    throw new Error("Unauthorized");
+  }
+
+  request.status = "declined";
+  request.requestHistory.push({
+    action: "request_declined",
+    performedBy: interviewerId,
+    timestamp: new Date(),
+    details: reason || "Interviewer declined the request",
+  });
+
+  await request.save();
+  return request;
 }
 
 // Schedule an interview
-export async function scheduleInterview(
-  requestId,
-  interviewerId,
-  scheduleData,
-) {
-  try {
-    const request = await SkillVerificationRequest.findById(requestId);
+export async function scheduleInterview(requestId, interviewerId, scheduleData) {
+  const request = await SkillVerificationRequest.findById(requestId);
+  if (!request) throw new Error("Request not found");
 
-    if (!request) {
-      throw new Error("Request not found");
-    }
-
-    if (request.interviewerId.toString() !== interviewerId.toString()) {
-      throw new Error("Unauthorized");
-    }
-
-    request.status = "scheduled";
-    request.scheduledDate = scheduleData.date;
-    request.scheduledTime = scheduleData.time;
-    request.meetingLink = scheduleData.meetingLink || request.meetingLink;
-    if (scheduleData.roomId) {
-      request.roomId = scheduleData.roomId;
-    }
-    request.requestHistory.push({
-      action: "interview_scheduled",
-      performedBy: interviewerId,
-      details: `Interview scheduled for ${scheduleData.date} at ${scheduleData.time}`,
-    });
-
-    await request.save();
-    return request;
-  } catch (error) {
-    console.error("Schedule Interview Error:", error);
-    throw error;
+  if (!request.interviewerId || request.interviewerId.toString() !== interviewerId.toString()) {
+    throw new Error("Unauthorized");
   }
+
+  if (!["accepted", "scheduled"].includes(request.status)) {
+    throw new Error(`Cannot schedule interview in "${request.status}" state`);
+  }
+
+  request.status = "scheduled";
+  request.scheduledDate = scheduleData.date;
+  request.scheduledTime = scheduleData.time;
+  request.meetingLink = scheduleData.meetingLink || request.meetingLink;
+  if (!request.roomId) {
+    request.roomId = `room-${crypto.randomUUID()}`;
+  }
+  request.requestHistory.push({
+    action: "interview_scheduled",
+    performedBy: interviewerId,
+    timestamp: new Date(),
+    details: `Interview scheduled for ${scheduleData.date} at ${scheduleData.time}`,
+  });
+
+  await request.save();
+  return request;
 }
 
 // Start an interview
 export async function startInterview(requestId, interviewerId) {
-  try {
-    const request = await SkillVerificationRequest.findById(requestId);
+  const request = await SkillVerificationRequest.findById(requestId);
+  if (!request) throw new Error("Request not found");
 
-    if (!request) {
-      throw new Error("Request not found");
-    }
-
-    if (request.interviewerId.toString() !== interviewerId.toString()) {
-      throw new Error("Unauthorized");
-    }
-
-    if (request.status === "scheduled" || request.status === "accepted") {
-      request.status = "in-progress";
-      request.requestHistory.push({
-        action: "interview_started",
-        performedBy: interviewerId,
-        details: "Interview session joined and moved to in-progress",
-      });
-      await request.save();
-    }
-
-    return request;
-  } catch (error) {
-    console.error("Start Interview Error:", error);
-    throw error;
+  if (!request.interviewerId || request.interviewerId.toString() !== interviewerId.toString()) {
+    throw new Error("Unauthorized");
   }
+
+  if (request.status === "in-progress") {
+    return request;
+  }
+
+  if (!["scheduled", "accepted"].includes(request.status)) {
+    throw new Error(`Cannot start interview in "${request.status}" state`);
+  }
+
+  request.status = "in-progress";
+  request.requestHistory.push({
+    action: "interview_started",
+    performedBy: interviewerId,
+    timestamp: new Date(),
+    details: "Interview session joined and moved to in-progress",
+  });
+  await request.save();
+  return request;
 }
 
-// Complete interview and submit results
+// Complete interview and submit results (idempotent)
 export async function completeInterview(requestId, interviewerId, resultData) {
-  try {
-    const request = await SkillVerificationRequest.findById(requestId);
+  const request = await SkillVerificationRequest.findById(requestId);
+  if (!request) throw new Error("Request not found");
 
-    if (!request) {
-      throw new Error("Request not found");
-    }
-
-    if (request.interviewerId.toString() !== interviewerId.toString()) {
-      throw new Error("Unauthorized");
-    }
-
-    // Determine pass/fail status based on score if provided
-    const score = resultData.score;
-    const passed =
-      resultData.passed !== undefined
-        ? resultData.passed
-        : score !== null &&
-          score !== undefined &&
-          score >= BADGE_SCORE_THRESHOLD;
-
-    request.status = "completed";
-    request.result = {
-      passed,
-      badges: [],
-      feedback: resultData.feedback || "",
-      strengths: resultData.strengths || [],
-      areasToImprove: resultData.areasToImprove || [],
-      metrics: resultData.metrics || {
-        technical: 0,
-        communication: 0,
-        problemSolving: 0,
-        readiness: 0,
-      },
-      score: score || null,
-      completedAt: new Date(),
-    };
-    request.requestHistory.push({
-      action: "interview_completed",
-      performedBy: interviewerId,
-      details: `Interview completed. Result: ${passed ? "Passed" : "Failed"}. Score: ${score || "N/A"}`,
-    });
-
-    await request.save();
-
-    // Automatic badge assignment: Assign domain-specific badge if score >= 75
-    if (
-      passed &&
-      score !== null &&
-      score !== undefined &&
-      score >= BADGE_SCORE_THRESHOLD
-    ) {
-      const badgeName = DOMAIN_TO_BADGE_MAP[request.domain];
-
-      if (badgeName) {
-        // Determine level based on score
-        let level = "intermediate";
-        if (score >= 95) level = "expert";
-        else if (score >= 85) level = "advanced";
-        else if (score >= 75) level = "intermediate";
-
-        await assignBadgeToStudent(
-          request.studentId,
-          badgeName,
-          level,
-          interviewerId,
-          requestId,
-        );
-
-        // Update the result with the assigned badge
-        request.result.badges = [{ name: badgeName, level }];
-        await request.save();
-
-        console.log(
-          `Badge "${badgeName}" (${level}) auto-assigned to student for domain "${request.domain}" with score ${score}`,
-        );
-      }
-    }
-
-    return request;
-  } catch (error) {
-    console.error("Complete Interview Error:", error);
-    throw error;
+  if (!request.interviewerId || request.interviewerId.toString() !== interviewerId.toString()) {
+    throw new Error("Unauthorized");
   }
+
+  if (request.status === "completed") {
+    return request;
+  }
+
+  if (!["accepted", "scheduled", "in-progress"].includes(request.status)) {
+    throw new Error(`Cannot complete interview in "${request.status}" state`);
+  }
+
+  const score = resultData.score;
+  if (score !== undefined && score !== null) {
+    if (typeof score !== "number" || Number.isNaN(score) || score < 0 || score > 100) {
+      throw new Error("Score must be a number between 0 and 100");
+    }
+  }
+
+  const metrics = resultData.metrics || {
+    technical: 0,
+    communication: 0,
+    problemSolving: 0,
+    readiness: 0,
+  };
+  for (const k of ["technical", "communication", "problemSolving", "readiness"]) {
+    const val = Number(metrics[k] ?? 0);
+    if (Number.isNaN(val) || val < 0 || val > 5) {
+      throw new Error(`Metric "${k}" must be between 0 and 5`);
+    }
+  }
+
+  const passed =
+    resultData.passed !== undefined
+      ? Boolean(resultData.passed)
+      : score !== null && score !== undefined && score >= BADGE_SCORE_THRESHOLD;
+
+  let assignedBadges = [];
+  if (passed && score !== null && score !== undefined && score >= BADGE_SCORE_THRESHOLD) {
+    const badgeName = DOMAIN_TO_BADGE_MAP[request.domain];
+    if (badgeName) {
+      let level = "intermediate";
+      if (score >= 95) level = "expert";
+      else if (score >= 85) level = "advanced";
+
+      await assignBadgeToStudent(request.studentId, badgeName, level, interviewerId, requestId);
+      assignedBadges = [{ name: badgeName, level, issuedAt: new Date() }];
+    }
+  }
+
+  request.status = "completed";
+  request.result = {
+    passed,
+    badges: assignedBadges,
+    feedback: resultData.feedback || "",
+    strengths: Array.isArray(resultData.strengths) ? resultData.strengths : [],
+    areasToImprove: Array.isArray(resultData.areasToImprove) ? resultData.areasToImprove : [],
+    metrics,
+    score: score ?? null,
+    completedAt: new Date(),
+  };
+  request.requestHistory.push({
+    action: "interview_completed",
+    performedBy: interviewerId,
+    timestamp: new Date(),
+    details: `Interview completed. Result: ${passed ? "Passed" : "Failed"}. Score: ${score ?? "N/A"}`,
+  });
+
+  await request.save();
+  return request;
 }
 
 // Assign badge to student
@@ -501,7 +478,7 @@ export async function cancelRequest(requestId, studentId) {
       throw new Error("Unauthorized");
     }
 
-    if (!["pending", "accepted"].includes(request.status)) {
+    if (!["pending", "accepted", "scheduled"].includes(request.status)) {
       throw new Error("Cannot cancel request at this stage");
     }
 

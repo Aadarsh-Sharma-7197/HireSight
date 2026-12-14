@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
+import DemoBanner from "./DemoBanner";
  
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -17,6 +18,7 @@ export default function DashboardLayout() {
 
       <main id="main-content" className="flex-1 overflow-y-auto min-w-0">
         <div className="max-w-7xl mx-auto px-6 lg:px-10 py-8 lg:py-10">
+          <DemoBanner />
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

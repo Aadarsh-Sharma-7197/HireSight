@@ -74,5 +74,6 @@ router.get(
 // Common routes
 router.get("/badges", skillVerificationController.getAvailableBadges);
 router.get("/request/:id", skillVerificationController.getRequestById);
+router.post("/token/:id", skillVerificationController.getVideoRoomToken);
 
 export default router;

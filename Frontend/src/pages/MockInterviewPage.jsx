@@ -1,63 +1,227 @@
-import { Sparkles, Monitor, ShieldCheck, ChevronRight, Zap, Target } from "lucide-react";
-import Button from "../components/ui/Button";
-import Card, { CardContent } from "../components/ui/Card";
+import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import { MessageSquare, Sparkles, CheckCircle2, AlertCircle, RotateCcw, Send } from "lucide-react";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
+import Card, { CardHeader, CardTitle, CardContent } from "../components/ui/Card";
+import Button from "../components/ui/Button";
+import Badge from "../components/ui/Badge";
+
+const ROLES = [
+  "Full-Stack Development",
+  "Frontend Development",
+  "Backend Development",
+  "Data Science & Analytics",
+  "Machine Learning / AI",
+  "DevOps & Cloud Engineering",
+];
 
 export default function MockInterviewPage() {
+  const { api } = useAuth();
+  const [role, setRole] = useState("Full-Stack Development");
+  const [interviewType, setInterviewType] = useState("technical");
+  const [difficulty, setDifficulty] = useState("intermediate");
+
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState({});
+  const [aiStatus, setAiStatus] = useState(null);
+  const [evaluation, setEvaluation] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleStart = async () => {
+    setLoading(true);
+    setError("");
+    setEvaluation(null);
+    try {
+      const { data } = await api.post("/intelligence/mock-interview/start", {
+        role,
+        interviewType,
+        difficulty,
+      });
+      setQuestions(data.questions || []);
+      setAiStatus(data.aiStatus);
+      setAnswers({});
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to generate practice interview.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEvaluate = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const qaPairs = questions.map((q) => ({
+        question: q.question,
+        topic: q.topic,
+        answer: answers[q.id] || "",
+      }));
+      const { data } = await api.post("/intelligence/mock-interview/evaluate", {
+        role,
+        interviewType,
+        difficulty,
+        qaPairs,
+      });
+      setEvaluation(data.evaluation);
+      setAiStatus(data.aiStatus);
+    } catch (err) {
+      setError(err.response?.data?.message || "Evaluation failed. Please retry.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="max-w-5xl mx-auto space-y-10 pb-16">
-      <DashboardHeader 
-        title="Adaptive AI Simulation"
-        subtitle="Practice high-fidelity technical and behavioral interviews with our neural evaluation engine."
-        badge="Coming Soon"
-        icon={Monitor}
+    <div className="max-w-5xl mx-auto space-y-6 pb-16">
+      <DashboardHeader
+        title="AI Interview Coach"
+        subtitle="Practice technical and behavioral interviews with structured feedback. Practice scores do not issue human-verified badges."
+        badge="Practice Mode"
+        icon={MessageSquare}
       />
 
-      <div className="animate-in fade-in duration-1000">
-        <Card className="border-none shadow-premium bg-white overflow-hidden p-0">
-          <div className="bg-text p-12 sm:p-20 text-center relative overflow-hidden group">
-              <div className="absolute inset-0 opacity-10 pointer-events-none">
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand blur-[120px] rounded-full group-hover:scale-110 transition-transform duration-[3000ms]" />
-              </div>
-              
-              <div className="relative z-10 space-y-10">
-                  <div className="w-20 h-20 bg-brand/20 text-brand rounded-[2rem] flex items-center justify-center mx-auto border border-brand/30 shadow-2xl shadow-brand/20">
-                      <Sparkles className="w-10 h-10" />
-                  </div>
-                  
-                  <div className="space-y-4 max-w-2xl mx-auto">
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white font-heading tracking-tight leading-tight">
-                        The Future of <span className="text-brand-light">Neural Practice</span> is Arriving
-                    </h2>
-                    <p className="text-white/60 text-base sm:text-lg leading-relaxed font-medium">
-                        We're calibrating the adaptive questioning engine to provide industrial-grade simulations across 50+ technical domains.
-                    </p>
-                  </div>
+      {error && (
+        <div className="p-4 rounded-xl bg-danger-light border border-danger/20 flex items-center gap-3 text-sm text-danger">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                      <Button size="lg" className="h-14 px-10 shadow-xl shadow-brand/20" variant="primary">Join Waitlist</Button>
-                      <Button variant="ghost" className="h-14 px-10 text-white/80 hover:text-white hover:bg-white/10" size="lg">Review Roadmap</Button>
-                  </div>
+      {questions.length === 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Configure Practice Session</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-text-muted mb-1.5">Target Role</label>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-text"
+                >
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
               </div>
-          </div>
+              <div>
+                <label className="block text-xs font-semibold text-text-muted mb-1.5">Interview Type</label>
+                <select
+                  value={interviewType}
+                  onChange={(e) => setInterviewType(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-text"
+                >
+                  <option value="technical">Technical</option>
+                  <option value="behavioral">Behavioral</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-text-muted mb-1.5">Difficulty</label>
+                <select
+                  value={difficulty}
+                  onChange={(e) => setDifficulty(e.target.value)}
+                  className="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-text"
+                >
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
 
-          <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
-              {[
-                  { icon: Target, title: "Contextual Depth", desc: "AI adapts questions based on your unique career DNA and verified skills." },
-                  { icon: Zap, title: "Real-time Feedback", desc: "Instant diagnostic of communication clarity, tone, and technical accuracy." },
-                  { icon: ShieldCheck, title: "Integrity Score", desc: "Mock reports validated via proctoring signals for high-fidelity practice." }
-              ].map((feat, i) => (
-                  <div key={i} className="p-10 space-y-4 group hover:bg-surface-muted/30 transition-colors">
-                      <div className="w-10 h-10 rounded-xl bg-surface-muted border border-border flex items-center justify-center text-text-dim group-hover:bg-brand/10 group-hover:text-brand transition-all">
-                          <feat.icon className="w-5 h-5" />
-                      </div>
-                      <h4 className="text-sm font-bold text-text font-heading">{feat.title}</h4>
-                      <p className="text-xs text-text-muted leading-relaxed font-medium">{feat.desc}</p>
-                  </div>
-              ))}
-          </div>
+            <Button onClick={handleStart} loading={loading} icon={Sparkles}>
+              Start Practice Interview
+            </Button>
+          </CardContent>
         </Card>
-      </div>
+      ) : evaluation ? (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Practice Evaluation Summary</CardTitle>
+              <p className="text-xs text-text-muted mt-1">{role} · {interviewType} ({difficulty})</p>
+            </div>
+            <Badge variant="primary" size="md">{evaluation.overallScore}% Score</Badge>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <p className="text-sm text-text-secondary leading-relaxed">{evaluation.summary}</p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {Object.entries(evaluation.dimensions || {}).map(([k, v]) => (
+                <div key={k} className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
+                  <p className="text-[11px] text-text-muted capitalize">{k.replace(/([A-Z])/g, " $1")}</p>
+                  <p className="text-xl font-bold font-heading text-text mt-1">{v}%</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-border p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-success mb-2">Strengths</p>
+                <ul className="space-y-1.5 text-sm text-text-secondary">
+                  {(evaluation.strengths || []).map((s, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-xl border border-border p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-warning mb-2">Areas to Improve</p>
+                <ul className="space-y-1.5 text-sm text-text-secondary">
+                  {(evaluation.areasToImprove || []).map((a, i) => (
+                    <li key={i}>• {a}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <Button onClick={() => { setQuestions([]); setEvaluation(null); }} variant="outline" icon={RotateCcw}>
+              Start New Session
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <form onSubmit={handleEvaluate} className="space-y-4">
+          {aiStatus === "degraded" && (
+            <div className="p-3 rounded-xl bg-warning-light text-warning text-xs font-medium">
+              AI question generator is in fallback mode; standard practice questions loaded.
+            </div>
+          )}
+          {questions.map((q, idx) => (
+            <Card key={q.id}>
+              <CardContent className="space-y-3 pt-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-brand">Question {idx + 1} · {q.topic}</span>
+                  <Badge size="xs" variant="neutral">{q.difficulty}</Badge>
+                </div>
+                <p className="text-sm font-semibold text-text">{q.question}</p>
+                <textarea
+                  rows={4}
+                  required
+                  value={answers[q.id] || ""}
+                  onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                  placeholder="Write your structured answer..."
+                  className="w-full rounded-xl border border-border bg-surface-muted/30 p-3 text-sm text-text focus:outline-none focus:border-brand"
+                />
+              </CardContent>
+            </Card>
+          ))}
+          <div className="flex items-center gap-3">
+            <Button type="submit" loading={loading} icon={Send}>
+              Submit for AI Evaluation
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setQuestions([])}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

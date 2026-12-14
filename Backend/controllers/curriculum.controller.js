@@ -70,10 +70,12 @@ export const generateInsight = async (req, res) => {
       return res.status(200).json({ insight: existing, cached: true });
     }
 
-    // 4. Run AI
+    // 4. Run AI + RAG
     const analysis = await analyzeCurriculum({
       syllabusText,
       targetCareer,
+      institution: req.user?.college || "global",
+      userId,
     });
 
     // 5. Upsert

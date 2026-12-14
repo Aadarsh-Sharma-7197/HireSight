@@ -1,103 +1,139 @@
 import { motion } from 'framer-motion';
-import { Dna, BadgeCheck, Target, Briefcase } from 'lucide-react';
+import { Dna, BarChart3, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const steps = [
-  {
-    number: '01',
-    title: 'Discover Your DNA',
-    description:
-      'Answer 18 structured questions about how you think, what excites you, and where your strengths lie.',
-    icon: Dna,
-    color: 'text-brand bg-brand-subtle',
-  },
-  {
-    number: '02',
-    title: 'Verify Your Skills',
-    description:
-      'Pick your claimed skills and solve real tasks. Earn verified badges that companies can trust.',
-    icon: BadgeCheck,
-    color: 'text-success bg-success-light',
-  },
-  {
-    number: '03',
-    title: 'Practice Interviews',
-    description:
-      'Take adaptive AI mock interviews that adjust difficulty based on your performance in real time.',
-    icon: Target,
-    color: 'text-warning bg-warning-light',
-  },
-  {
-    number: '04',
-    title: 'Get Placed',
-    description:
-      'Your verified profile and scores flow to your college TPO, attracting better companies to your campus.',
-    icon: Briefcase,
-    color: 'text-info bg-info-light',
-  },
+const primaryNodes = [
+  { title: 'Map Career DNA', dot: 'bg-brand' },
+  { title: 'Verify Live Skills', dot: 'bg-brand' },
+  { title: 'Sync Coding Proof', dot: 'bg-brand' },
+  { title: 'Match Hiring Drives', dot: 'bg-brand' },
+];
+
+const secondaryNodes = [
+  { title: 'Identify Curriculum Gaps', dot: 'bg-brand' },
+  { title: 'Generate Pitch Reports', dot: 'bg-brand' },
 ];
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="py-20 lg:py-28 bg-white relative">
-      <div className="section-container">
-        {/* Section header */}
-        <div className="text-center mb-16">
-          <span className="inline-block px-3 py-1.5 rounded-full bg-brand-subtle text-brand text-xs font-medium mb-4 border border-brand/10">
-            How It Works
-          </span>
+    <section id="how-it-works" className="py-20 lg:py-28 bg-white">
+      <div className="section-container text-center">
+        {/* 3 small floating icon squares */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="flex items-center justify-center gap-3 mb-6"
+        >
+          <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-xs">
+            <Dna className="w-4 h-4" aria-hidden="true" />
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-500 shadow-xs">
+            <BarChart3 className="w-4 h-4" aria-hidden="true" />
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-brand-subtle border border-brand/15 flex items-center justify-center text-brand shadow-xs">
+            <Zap className="w-4 h-4" aria-hidden="true" />
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45 }}
+          className="max-w-2xl mx-auto space-y-4 mb-10"
+        >
           <h2
-            className="font-heading font-bold text-text mb-4"
-            style={{ fontSize: 'clamp(1.5rem, 3vw, 2.25rem)' }}
+            className="font-heading font-bold text-[#0a0a0c] leading-tight"
+            style={{ fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)' }}
           >
-            From Zero Direction to Placement Ready
+            Build better placements with a <br className="hidden sm:block" />
+            data-centric approach
           </h2>
-          <p className="text-text-muted max-w-2xl mx-auto leading-relaxed">
-            A step-by-step journey that turns uncertainty into a clear, verified career path.
+          <p className="text-sm sm:text-base text-text-muted max-w-lg mx-auto leading-relaxed">
+            With HireSight, skill verification, readiness tracking, and recruiter insights stay connected across the entire campus workflow.
           </p>
+        </motion.div>
+
+        {/* Blue Central Hub Pill */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          className="inline-block relative z-10"
+        >
+          <Link
+            to="/register"
+            className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-lg shadow-brand/25 transition-all"
+          >
+            AI Placement Workflow
+          </Link>
+        </motion.div>
+
+        {/* Branching Connector Tree (Desktop SVG lines) */}
+        <div className="hidden lg:block max-w-4xl mx-auto -mt-1 pointer-events-none" aria-hidden="true">
+          <svg viewBox="0 0 900 72" className="w-full h-16" fill="none">
+            <motion.path
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, ease: 'easeInOut' }}
+              d="M450 0 V24 M112 24 H788 M112 24 V72 M337 24 V72 M563 24 V72 M788 24 V72"
+              stroke="#cbd5e1"
+              strokeWidth="1.5"
+            />
+          </svg>
         </div>
 
-        {/* Steps */}
-        <div className="relative">
-          {/* Connecting line — desktop */}
-          <div className="hidden lg:block absolute top-14 left-[calc(12.5%+1rem)] right-[calc(12.5%+1rem)] h-px bg-border" aria-hidden="true" />
+        {/* Row 1: 4 Workflow Nodes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-4xl mx-auto mt-6 lg:mt-0">
+          {primaryNodes.map((node, i) => (
+            <motion.div
+              key={node.title}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -4 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: i * 0.08 }}
+              className="rounded-2xl bg-white border border-border p-5 text-left shadow-xs hover:shadow-md hover:border-brand/30 transition-all"
+            >
+              <span className={`inline-block w-2 h-2 rounded-full ${node.dot} mb-4`} />
+              <p className="text-sm font-semibold text-text leading-snug">{node.title}</p>
+            </motion.div>
+          ))}
+        </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-            {steps.map((step, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.4,
-                  delay: i * 0.1,
-                  ease: [0.25, 0.1, 0.25, 1],
-                }}
-                className="relative"
-              >
-                <div className="bg-surface rounded-xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow duration-200 relative group">
-                  {/* Step number */}
-                  <div className="absolute -top-3 left-6 h-6 px-2.5 bg-brand text-white rounded-md flex items-center justify-center shadow-sm">
-                    <span className="text-[11px] font-semibold font-mono tracking-wide">
-                      {step.number}
-                    </span>
-                  </div>
+        {/* Connector to Row 2 */}
+        <div className="hidden lg:block max-w-xl mx-auto pointer-events-none" aria-hidden="true">
+          <svg viewBox="0 0 500 44" className="w-full h-10" fill="none">
+            <motion.path
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              d="M125 0 V44 M375 0 V44"
+              stroke="#cbd5e1"
+              strokeWidth="1.5"
+            />
+          </svg>
+        </div>
 
-                  {/* Icon */}
-                  <div className={`w-10 h-10 rounded-lg ${step.color} flex items-center justify-center mb-4 mt-2 transition-transform duration-200 group-hover:scale-105`}>
-                    <step.icon className="w-5 h-5" aria-hidden="true" />
-                  </div>
-
-                  <h3 className="text-sm font-semibold text-text font-heading mb-2">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm text-text-muted leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+        {/* Row 2: 2 Secondary Nodes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-xl mx-auto mt-4 lg:mt-0">
+          {secondaryNodes.map((node, i) => (
+            <motion.div
+              key={node.title}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -4 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: 0.25 + i * 0.08 }}
+              className="rounded-2xl bg-white border border-border p-5 text-left shadow-xs hover:shadow-md hover:border-brand/30 transition-all"
+            >
+              <span className={`inline-block w-2 h-2 rounded-full ${node.dot} mb-4`} />
+              <p className="text-sm font-semibold text-text leading-snug">{node.title}</p>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

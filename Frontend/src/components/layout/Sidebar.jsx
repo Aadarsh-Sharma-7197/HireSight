@@ -16,6 +16,7 @@ import {
   Trophy,
   Zap,
   Building2,
+  MessageSquare,
 } from "lucide-react";
 
 const sidebarLinks = [
@@ -24,8 +25,8 @@ const sidebarLinks = [
   { label: "Career DNA", to: "/dashboard/career-dna", icon: Dna },
   { label: "Curriculum", to: "/dashboard/curriculum", icon: FileText },
   { label: "Verification", to: "/dashboard/skill-verification", icon: BadgeCheck },
-  { label: "Analytics", to: "/dashboard/reports", icon: BarChart3 },
-  { label: "Companies", to: "/dashboard/companies", icon: Building2 },  
+  { label: "Mock Interview", to: "/dashboard/mock-interview", icon: MessageSquare },
+  { label: "Companies", to: "/dashboard/companies", icon: Building2 },
   { label: "Reports", to: "/dashboard/reports", icon: FileText },
 ];
 

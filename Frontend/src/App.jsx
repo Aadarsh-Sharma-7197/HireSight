@@ -160,7 +160,7 @@ const App = () => {
             <Route
               path="/interview/:requestId"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={["student", "user", "interviewer", "admin"]}>
                   <InterviewRoom />
                 </ProtectedRoute>
               }
@@ -175,6 +175,7 @@ const App = () => {
                 </CompanyProtectedRoute>
               }
             >
+              <Route index element={<Navigate to="feedback" replace />} />
               <Route path="feedback" element={<CompanyFeedbackPage />} />
             </Route>
 

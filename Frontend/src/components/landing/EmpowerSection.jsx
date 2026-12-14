@@ -1,112 +1,161 @@
 import { motion } from 'framer-motion';
-import { GraduationCap, Building2, BarChart3, ArrowRight } from 'lucide-react';
+import { GraduationCap, Building2, Rocket, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Button from '../ui/Button';
 
-const roles = [
+const cards = [
   {
+    badge: 'Students',
+    badgeBg: 'bg-emerald-500/15 text-emerald-400',
     icon: GraduationCap,
-    title: 'For Students',
-    description: 'Get your Career DNA mapped, verify skills through real challenges, practice with AI interviews, and build a verified profile.',
-    features: ['Career DNA analysis', 'Skill verification badges', 'AI mock interviews', 'Diagnostic reports'],
-    cta: 'Start Your Journey',
+    title: 'Free',
+    subtitle: 'For students & graduates',
+    bullets: [
+      'AI Career DNA & 6-month roadmap',
+      'Live 1-on-1 skill verification',
+      'GitHub & LeetCode auto-sync',
+      'Matched campus hiring companies',
+      'Verified engineering dossier',
+    ],
+    cta: 'Get started',
     link: '/register',
-    accent: 'bg-brand text-white',
-    featureColor: 'bg-white/10 text-white',
   },
   {
+    badge: 'Placement Cells',
+    badgeBg: 'bg-amber-500/15 text-amber-400',
     icon: Building2,
-    title: 'For Colleges',
-    description: 'Get a complete batch dashboard, track student readiness, generate pitch reports for companies, and identify curriculum gaps.',
-    features: ['Batch analytics', 'Company pitch reports', 'Gap analysis', 'Placement tracking'],
-    cta: 'Learn More',
-    link: '/features',
-    accent: 'bg-surface border border-border',
-    featureColor: 'bg-brand-subtle text-brand',
+    title: 'Campus',
+    subtitle: 'Full batch intelligence suite',
+    bullets: [
+      'Live batch readiness analytics',
+      'One-click shareable Pitch Reports',
+      'AI gap analysis from feedback',
+      'Real-time student metric sync',
+      'Dedicated TPO workspace',
+    ],
+    cta: 'Get started',
+    link: '/login',
   },
   {
-    icon: BarChart3,
-    title: 'For Companies',
-    description: 'Access pre-verified student profiles, submit structured feedback, and find talent that matches your exact requirements.',
-    features: ['Verified profiles', 'Structured feedback', 'Talent matching', 'Skills data'],
-    cta: 'Learn More',
-    link: '/features',
-    accent: 'bg-surface border border-border',
-    featureColor: 'bg-success-light text-success',
+    badge: 'Recruiters',
+    badgeBg: 'bg-pink-500/15 text-pink-400',
+    icon: Rocket,
+    title: 'Direct',
+    subtitle: 'Verified campus hiring tools',
+    bullets: [
+      'Pre-verified student dossiers',
+      'Live GitHub & LeetCode proof',
+      '4-axis structured feedback forms',
+      'Domain-filtered talent pools',
+      'Instant campus coordination',
+    ],
+    cta: 'Get started',
+    link: '/login',
   },
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] } },
-};
+function CornerClover({ className }) {
+  return (
+    <div className={`hidden md:flex items-center justify-center w-28 h-28 rounded-[2.2rem] bg-white/[0.04] rotate-12 pointer-events-none ${className}`} aria-hidden="true">
+      <span className="w-2 h-2 rounded-full bg-pink-500 shadow-[0_0_12px_#ec4899]" />
+    </div>
+  );
+}
 
 export default function EmpowerSection() {
   return (
-    <section className="py-20 lg:py-28 bg-white">
-      <div className="section-container">
-        {/* Header */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeUp}
-          className="text-center mb-14"
-        >
-          <span className="inline-block px-3 py-1.5 rounded-full bg-brand-subtle text-brand text-xs font-medium mb-4 border border-brand/10">
-            Built for Everyone
-          </span>
-          <h2
-            className="font-heading font-bold text-text mb-4"
-            style={{ fontSize: 'clamp(1.5rem, 3vw, 2.25rem)' }}
-          >
-            One Platform, Three Perspectives
-          </h2>
-          <p className="text-text-muted max-w-xl mx-auto leading-relaxed">
-            Whether you are a student, placement officer, or recruiter — HireSight gives you the tools to succeed.
-          </p>
-        </motion.div>
+    <section className="bg-[#0a0a0c] text-white relative overflow-hidden">
+      {/* Part A: Community Counter Band */}
+      <div className="relative py-24 lg:py-32 border-b border-white/[0.07]">
+        <CornerClover className="absolute top-10 left-10" />
+        <CornerClover className="absolute top-10 right-10 -rotate-12" />
+        <CornerClover className="absolute bottom-10 left-16 -rotate-6" />
+        <CornerClover className="absolute bottom-10 right-16 rotate-6" />
 
-        {/* Role cards */}
-        <div className="grid md:grid-cols-3 gap-6">
-          {roles.map((role, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.4 }}
-              className={`rounded-xl p-6 ${role.accent} shadow-sm`}
+        <div className="section-container relative z-10 text-center">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="font-heading font-bold text-white leading-[1.15] tracking-tight max-w-2xl mx-auto"
+            style={{ fontSize: 'clamp(2rem, 4.5vw, 3.5rem)' }}
+          >
+            Join our community <br />
+            of{' '}
+            <span className="inline-block bg-[#fde047] text-[#0a0a0c] px-3 py-0.5 rounded-lg">
+              5,000+
+            </span>{' '}
+            students
+          </motion.h2>
+        </div>
+      </div>
+
+      {/* Part B: 3 Dark Role Cards */}
+      <div className="py-24 lg:py-28">
+        <div className="section-container">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.45 }}
+            className="text-center max-w-xl mx-auto mb-14"
+          >
+            <span className="inline-block px-4 py-1 rounded-full bg-[#fde047] text-[#0a0a0c] text-xs font-bold mb-4">
+              Built for All
+            </span>
+            <h2
+              className="font-heading font-bold text-white leading-tight"
+              style={{ fontSize: 'clamp(1.85rem, 3.6vw, 2.75rem)' }}
             >
-              <div className={`w-10 h-10 rounded-lg ${role.featureColor} flex items-center justify-center mb-4`}>
-                <role.icon className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <h3 className={`text-lg font-semibold font-heading mb-2 ${i === 0 ? 'text-white' : 'text-text'}`}>
-                {role.title}
-              </h3>
-              <p className={`text-sm leading-relaxed mb-5 ${i === 0 ? 'text-white/80' : 'text-text-muted'}`}>
-                {role.description}
-              </p>
-              <ul className="space-y-2 mb-6">
-                {role.features.map((f, fi) => (
-                  <li key={fi} className={`text-sm flex items-center gap-2 ${i === 0 ? 'text-white/90' : 'text-text-secondary'}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${i === 0 ? 'bg-white/60' : 'bg-brand'}`} />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link to={role.link}>
-                <Button
-                  variant={i === 0 ? 'secondary' : 'outline'}
-                  size="sm"
-                  iconRight={ArrowRight}
-                  className={i === 0 ? 'bg-white text-brand hover:bg-white/90 border-none' : ''}
+              Start for free. <br />
+              Scale your campus.
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {cards.map((card, i) => (
+              <motion.div
+                key={card.badge}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                whileHover={{ y: -6 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className="rounded-3xl bg-[#141417] border border-white/[0.08] p-7 flex flex-col justify-between hover:border-brand/50 transition-colors duration-300"
+              >
+                <div>
+                  <div className="flex flex-col items-center text-center mb-6">
+                    <div className={`w-11 h-11 rounded-full ${card.badgeBg} flex items-center justify-center mb-3`}>
+                      <card.icon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <span className="px-3 py-0.5 rounded-full bg-white/[0.06] text-[11px] font-medium text-white/75 mb-4">
+                      {card.badge}
+                    </span>
+                    <p className="text-4xl font-bold font-heading text-white mb-1">{card.title}</p>
+                    <p className="text-xs text-white/50">{card.subtitle}</p>
+                  </div>
+
+                  <ul className="space-y-3 mb-8 pt-5 border-t border-white/[0.08]">
+                    {card.bullets.map((b) => (
+                      <li key={b} className="flex items-center gap-2.5 text-xs sm:text-sm text-white/80">
+                        <span className="w-4 h-4 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5 text-white/80" aria-hidden="true" />
+                        </span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link
+                  to={card.link}
+                  className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold text-center transition-colors shadow-lg shadow-brand/20"
                 >
-                  {role.cta}
-                </Button>
-              </Link>
-            </motion.div>
-          ))}
+                  {card.cta}
+                </Link>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

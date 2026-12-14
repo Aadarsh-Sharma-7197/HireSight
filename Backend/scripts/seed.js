@@ -113,9 +113,9 @@ const seedBadges = async () => {
 
 const seed = async () => {
   try {
-    const mongoUri = process.env.MONGODB_URI;
+    const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
     if (!mongoUri) {
-      throw new Error("MONGODB_URI is not defined in .env");
+      throw new Error("MONGO_URI is not defined in .env");
     }
 
     console.log("Connecting to MongoDB...");

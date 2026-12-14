@@ -7,12 +7,26 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 const api = axios.create({
   baseURL: API_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const interceptor = api.interceptors.response.use(
+      (res) => res,
+      (error) => {
+        if (error.response?.status === 401) {
+          setUser(null);
+        }
+        return Promise.reject(error);
+      }
+    );
+    return () => api.interceptors.response.eject(interceptor);
+  }, []);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -34,6 +48,17 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const demoLogin = async (role = 'student') => {
+    const { data } = await api.post('/auth/demo-login', { role });
+    setUser(data);
+    return data;
+  };
+
+  const resetDemo = async () => {
+    const { data } = await api.post('/auth/demo-reset');
+    return data;
+  };
+
   const register = async (name, email, password, role = 'student') => {
     const { data } = await api.post('/auth/register', { name, email, password, role });
     setUser(data);
@@ -46,7 +71,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, api }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, demoLogin, resetDemo, register, logout, api }}>
       {children}
     </AuthContext.Provider>
   );
