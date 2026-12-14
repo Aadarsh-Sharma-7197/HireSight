@@ -2,7 +2,7 @@
 
 **HireSight is a campus placement platform that helps students see what a target role requires, build a plan to close skill gaps, and show evidence of what they can do.** Placement officers can track cohort readiness and turn recruiter feedback into training priorities.
 
-![HireSight logo](Frontend/public/images/logo.png)
+![HireSight landing page](.github/assets/hiresight-landing.png)
 
 ## Key features
 
